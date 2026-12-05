@@ -1,33 +1,109 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Astral AI - Multimodal & Game Studio</title>
+    <!-- iPhone / iPad（Safariでホーム画面に追加したとき用） -->
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png">
+
+<!-- Android / Chrome / PWA用 -->
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png">
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.5.1/dist/purify.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
     <style>
-        :root {
-            --bg-color: #0f172a;
-            --sidebar-bg: #1e293b;
-            --chat-bg: #0f172a;
-            --text-color: #f8fafc;
-            --user-bubble: #3b82f6;
-            --ai-bubble: #334155;
-            --input-bg: #1e293b;
-            --border-color: #334155;
-            --accent-purple: #8b5cf6;
+        .message .katex-display {
+            margin: 8px 0;
+            overflow-x: auto;
+            overflow-y: hidden;
+        }
+        .message .katex {
+            font-size: 1.02em;
         }
 
-        body {
-            margin: 0;
-            padding: 0;
-            font-family: sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            display: flex;
-            height: 100vh;
-            overflow: hidden;
-        }
+        :root {
+    --bg-color: #0f172a;
+    --sidebar-bg: #1e293b;
+    --chat-bg: #0f172a;
+    --text-color: #f8fafc;
+    --muted-text: #94a3b8;
+    --surface-dark: #090d16;
+    --user-bubble: #3b82f6;
+    --ai-bubble: #334155;
+    --input-bg: #1e293b;
+    --border-color: #334155;
+    --accent-purple: #8b5cf6;
+}
+
+body.light-theme {
+    --bg-color: #f8fafc;
+    --sidebar-bg: #ffffff;
+    --chat-bg: #f1f5f9;
+    --text-color: #0f172a;
+    --muted-text: #475569;
+    --surface-dark: #e2e8f0;
+    --user-bubble: #2563eb;
+    --ai-bubble: #ffffff;
+    --input-bg: #ffffff;
+    --border-color: #cbd5e1;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+}
+
+body.light-theme .mode-section,
+body.light-theme .used-passwords-box,
+body.light-theme .talk-mode-switch,
+body.light-theme .talk-style-select,
+body.light-theme .sidebar select,
+body.light-theme .sidebar input {
+    background-color: var(--surface-dark);
+    color: var(--text-color);
+}
+body.light-theme .chat-header,
+body.light-theme .talk-mode-bar,
+body.light-theme .chat-input-area {
+    background-color: rgba(255, 255, 255, 0.88);
+}
+body.light-theme #user-input {
+    color: var(--text-color);
+}
+body.light-theme .message.user {
+    color: #ffffff;
+}
+body.light-theme .message.ai {
+    color: var(--text-color);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+body.light-theme .message pre,
+body.light-theme .message code {
+    background-color: #e2e8f0;
+    color: #0f172a;
+}
+body.light-theme #current-chat-title,
+body.light-theme .mode-btn,
+body.light-theme .history-item,
+body.light-theme .more-menu-btn {
+    color: var(--text-color);
+}
+body.light-theme .history-item-row.active .more-menu-btn,
+body.light-theme .mode-btn.active,
+body.light-theme .mode-btn.game-active {
+    color: #ffffff;
+}
 
         /* --- 左側サイドバー --- */
         .sidebar {
@@ -46,6 +122,37 @@
         }
 
         .sidebar.closed { margin-left: -300px; }
+
+        @media (max-width: 820px) {
+            .sidebar {
+                position: fixed;
+                top: 0;
+                bottom: 0;
+                left: 0;
+                width: min(300px, calc(100vw - 56px));
+                height: 100dvh;
+                margin-left: 0;
+                z-index: 1000;
+                transition: transform 0.3s ease;
+                box-shadow: 8px 0 24px rgba(0, 0, 0, 0.35);
+            }
+            .sidebar.closed {
+                margin-left: 0;
+                transform: translateX(-100%);
+            }
+            .sidebar:not(.closed) ~ .main-content .sidebar-toggle-btn {
+                position: fixed;
+                top: 12px;
+                left: calc(min(300px, 100vw - 56px) + 8px);
+                z-index: 1001;
+            }
+            .sidebar.closed ~ .main-content .sidebar-toggle-btn {
+                position: fixed;
+                top: 12px;
+                left: 12px;
+                z-index: 1001;
+            }
+        }
 
         .sidebar-header {
             font-weight: bold;
@@ -138,6 +245,12 @@
             flex-shrink: 0;
         }
         .used-passwords-title { color: #f59e0b; font-weight: bold; margin-bottom: 3px; }
+        .account-note {
+            margin: 8px 0 0;
+            color: #fbbf24;
+            font-size: 0.78rem;
+            line-height: 1.5;
+        }
         .password-tag {
             display: inline-block;
             background-color: #334155;
@@ -183,6 +296,204 @@
         }
         .history-item:hover { background-color: rgba(255, 255, 255, 0.08); }
         .history-item.active { background-color: #3b82f6; color: white; font-weight: bold; }
+
+.history-item-row {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            border-radius: 6px;
+            background-color: rgba(255, 255, 255, 0.03);
+            flex-shrink: 0;
+        }
+        .history-item-row:hover {
+            background-color: rgba(255, 255, 255, 0.08);
+        }
+        .history-item-row.active {
+            background-color: #3b82f6;
+            color: white;
+            font-weight: bold;
+        }
+        .history-item {
+            flex: 1;
+            min-width: 0;
+            background: transparent !important;
+            padding: 9px 6px 9px 12px;
+        }
+        .history-item.active {
+            background: transparent !important;
+        }
+
+        .studio-history-item {
+            position: relative;
+        }
+        .studio-history-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 6px;
+        }
+        .studio-history-title {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .more-menu-btn {
+            background: transparent;
+            border: none;
+            color: #cbd5e1;
+            font-size: 1rem;
+            line-height: 1;
+            padding: 5px 7px;
+            border-radius: 6px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .more-menu-btn:hover,
+        .history-item-row.active .more-menu-btn {
+            background-color: rgba(255, 255, 255, 0.16);
+            color: #ffffff;
+        }
+
+        .history-action-popover {
+            position: fixed;
+            z-index: 100000;
+            min-width: 148px;
+            background-color: #1e293b;
+            border: 1px solid #475569;
+            border-radius: 8px;
+            padding: 4px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+            display: none;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .history-action-popover.open {
+            display: flex;
+        }
+        .history-action-item {
+            background: transparent;
+            border: none;
+            color: #f8fafc;
+            text-align: left;
+            padding: 8px 10px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .history-action-item:hover {
+            background-color: rgba(255, 255, 255, 0.08);
+        }
+        .history-action-item.danger {
+            color: #f87171;
+        }
+        .history-action-item.danger:hover {
+            background-color: rgba(248, 113, 113, 0.16);
+        }
+
+        /* 画面中央モーダル（名前変更・削除確認） */
+        .history-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(2, 6, 23, 0.72);
+            backdrop-filter: blur(3px);
+            z-index: 100001;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            box-sizing: border-box;
+        }
+        .history-modal-backdrop.open {
+            display: flex;
+        }
+        .history-modal-card {
+            width: 100%;
+            max-width: 400px;
+            background-color: #1e293b;
+            border: 1px solid #475569;
+            border-radius: 14px;
+            padding: 22px;
+            box-sizing: border-box;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .history-modal-title {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #f8fafc;
+        }
+        .history-modal-sub {
+            margin: 0;
+            font-size: 0.78rem;
+            color: #94a3b8;
+            line-height: 1.5;
+        }
+        .history-modal-input {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid #475569;
+            background-color: #090d16;
+            color: #f8fafc;
+            font-size: 0.95rem;
+            box-sizing: border-box;
+            outline: none;
+        }
+        .history-modal-input:focus {
+            border-color: #3b82f6;
+        }
+        .history-modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 4px;
+        }
+        .modal-btn-cancel {
+            background-color: #334155;
+            color: #e2e8f0;
+            border: none;
+            padding: 9px 16px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .modal-btn-cancel:hover {
+            background-color: #475569;
+        }
+        .modal-btn-confirm {
+            background-color: #3b82f6;
+            color: #ffffff;
+            border: none;
+            padding: 9px 16px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .modal-btn-confirm:hover {
+            background-color: #2563eb;
+        }
+        .modal-btn-delete {
+            background-color: #ef4444;
+            color: #ffffff;
+            border: none;
+            padding: 9px 16px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .modal-btn-delete:hover {
+            background-color: #dc2626;
+        }
 
         .sidebar-footer {
             border-top: 1px solid var(--border-color);
@@ -239,6 +550,88 @@
         }
 
         /* --- 1. 通常チャットビュー --- */
+        .talk-mode-bar {
+            padding: 8px 20px;
+            background-color: rgba(15, 23, 42, 0.85);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+        .talk-mode-switch {
+            display: none;
+            gap: 6px;
+            background-color: #090d16;
+            padding: 4px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+        .talk-switch-btn {
+            background: transparent;
+            color: #94a3b8;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .talk-switch-btn:hover {
+            color: #f8fafc;
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        .talk-switch-btn.active.assistant {
+            background-color: #3b82f6;
+            color: #ffffff;
+        }
+        .talk-switch-btn.active.chat {
+            background-color: #10b981;
+            color: #ffffff;
+        }
+        .talk-style-select-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .talk-style-select {
+            background-color: #090d16;
+            color: #f8fafc;
+            border: 1px solid var(--border-color);
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            outline: none;
+            cursor: pointer;
+        }
+        .talk-style-select:hover,
+        .talk-style-select:focus {
+            border-color: #38bdf8;
+        }
+        .talk-switch-btn.active.creative {
+            background-color: #8b5cf6;
+            color: #ffffff;
+        }
+        .talk-switch-btn.active.concise {
+            background-color: #f59e0b;
+            color: #090d16;
+        }
+        .talk-switch-btn.active.custom {
+            background-color: #ec4899;
+            color: #ffffff;
+        }
+        .talk-mode-status {
+            font-size: 0.78rem;
+            color: #94a3b8;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
         #chat-view {
             flex: 1;
             display: flex;
@@ -296,7 +689,7 @@
             border-top: 1px solid var(--border-color);
             display: flex;
             gap: 10px;
-            align-items: center;
+            align-items: flex-end;
         }
 
         .file-btn-label {
@@ -323,16 +716,81 @@
             color: white;
             outline: none;
             font-size: 1rem;
+            font-family: inherit;
+            line-height: 1.45;
+            min-width: 0;
+            min-height: 42px;
+            max-height: 180px;
+            box-sizing: border-box;
+            resize: none;
+            overflow-y: hidden;
+            overflow-wrap: anywhere;
         }
         #send-btn {
-            padding: 0 20px;
+            width: 42px;
             height: 42px;
-            background-color: #3b82f6;
-            color: white;
-            border: none;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border: 0;
             border-radius: 8px;
-            font-weight: bold;
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: #ffffff;
             cursor: pointer;
+            transition: background-color 0.2s, transform 0.15s;
+        }
+        #send-btn:hover {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+        }
+        #send-btn.is-generating {
+            background: #dc2626;
+        }
+        .stop-square-icon {
+            display: block;
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+            background: currentColor;
+        }
+        .ai-action-bar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(148, 163, 184, 0.2);
+        }
+        .ai-action-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 30px;
+            height: 30px;
+            padding: 0 7px;
+            border: 1px solid transparent;
+            border-radius: 6px;
+            background: transparent;
+            color: #94a3b8;
+            cursor: pointer;
+        }
+        .ai-action-btn:hover,
+        .ai-action-btn.active-feedback {
+    background-color: rgba(255, 255, 255, 0.22);
+    border-color: rgba(255, 255, 255, 0.45);
+    color: #090d16;
+}
+.ai-action-btn.active-feedback svg {
+    fill: #090d16;
+    stroke: #090d16;
+}
+        .ai-action-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        .ai-action-btn.copied {
+            color: #34d399;
         }
 
         /* --- 2. ゲーム作成スタジオビュー --- */
@@ -340,6 +798,7 @@
             flex: 1;
             display: none;
             flex-direction: row;
+            min-height: 0;
             overflow: hidden;
         }
 
@@ -371,7 +830,11 @@
             font-weight: bold;
             color: #cbd5e1;
         }
-        .config-group select, .config-group textarea {
+        .config-group input[type="text"],
+        .config-group select,
+        .config-group textarea {
+            width: 100%;
+            box-sizing: border-box;
             background-color: #090d16;
             color: white;
             border: 1px solid var(--border-color);
@@ -456,14 +919,20 @@
             flex: 1;
             position: relative;
             display: flex;
-            flex-direction: column;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, #162038 0%, #090d16 100%);
             overflow: hidden;
         }
 
         #game-preview-frame {
             width: 100%;
             height: 100%;
+            max-width: 100%;
+            max-height: 100%;
             border: none;
+            border-radius: 0;
+            box-shadow: none;
             background-color: #090d16;
             display: block;
         }
@@ -487,13 +956,13 @@
         #game-loading-overlay {
             position: absolute;
             inset: 0;
-            background-color: rgba(15, 23, 42, 0.9);
+            background-color: rgba(15, 23, 42, 0.94);
             display: none;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             gap: 16px;
-            z-index: 10;
+            z-index: 20;
         }
         .spinner {
             width: 48px;
@@ -505,6 +974,7 @@
         }
         @keyframes spin { to { transform: rotate(360deg); } }
 
+        /* 疑似全画面モード（端末比率に合わせて16:9を最大化し、余白を背景で埋める） */
         .game-workspace.pseudo-fullscreen {
             position: fixed;
             inset: 0;
@@ -512,23 +982,70 @@
             height: 100dvh;
             z-index: 9999;
             border-radius: 0;
+            background: radial-gradient(circle at center, #111827 0%, #050811 100%);
         }
+        .game-workspace.pseudo-fullscreen .workspace-toolbar {
+            display: none;
+        }
+        .game-workspace.pseudo-fullscreen #game-preview-frame {
+            width: min(100vw, calc(100dvh * 16 / 9));
+            max-width: 100vw;
+            max-height: 100dvh;
+            border: none;
+            border-radius: 0;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.9);
+        }
+
         #exit-pseudo-fullscreen-btn {
             display: none;
             position: fixed;
-            top: 12px;
-            right: 12px;
+            top: max(12px, env(safe-area-inset-top));
+            right: max(12px, env(safe-area-inset-right));
             z-index: 10000;
-            background: rgba(15, 23, 42, 0.88);
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(6px);
             color: #f8fafc;
-            border: 1px solid #475569;
-            border-radius: 8px;
-            padding: 8px 14px;
+            border: 1px solid rgba(148, 163, 184, 0.4);
+            border-radius: 999px;
+            padding: 8px 16px;
+            font-size: 0.85rem;
             font-weight: bold;
             cursor: pointer;
         }
         body.pseudo-fullscreen-active #exit-pseudo-fullscreen-btn {
             display: block;
+        }
+
+        /* 狭い画面の横向きでは、左にオプション・右にプレビューを維持 */
+        @media (max-width: 820px) {
+            #game-view {
+                flex-direction: row;
+            }
+            .game-config-panel {
+                width: 44%;
+                min-width: 165px;
+                max-width: 240px;
+                padding: 12px;
+                gap: 10px;
+            }
+            .game-config-panel h2 {
+                font-size: 0.95rem;
+            }
+            .config-group input[type="text"],
+            .config-group select,
+            .config-group textarea {
+                padding: 7px;
+                font-size: 0.8rem;
+            }
+            .workspace-toolbar {
+                padding: 6px 8px;
+                flex-wrap: wrap;
+                gap: 4px;
+            }
+            .tool-action-btn, .tab-btn {
+                padding: 5px 8px;
+                font-size: 0.75rem;
+            }
         }
 
         #image-view {
@@ -545,6 +1062,28 @@
             flex-direction: row;
             min-height: 0;
             overflow: hidden;
+        }
+
+        @media (max-width: 820px) and (orientation: portrait) {
+            #game-view,
+            #image-view,
+            #music-view {
+                flex-direction: column-reverse;
+            }
+            .game-config-panel {
+                width: 100%;
+                min-width: 0;
+                max-width: none;
+                max-height: 50%;
+                min-height: 160px;
+                flex: 0 1 44%;
+                border-right: 0;
+                border-top: 1px solid var(--border-color);
+            }
+            .game-workspace {
+                flex: 1 1 56%;
+                min-height: 0;
+            }
         }
 
         /* --- スタジオ履歴パネル --- */
@@ -617,9 +1156,507 @@
             display: flex;
             justify-content: space-between;
         }
+    
+        /* --- 初回起動専用フルスクリーン・セットアップ画面 --- */
+        body.onboarding-active .sidebar,
+        body.onboarding-active .main-content {
+            visibility: hidden !important;
+            pointer-events: none !important;
+        }
+
+        #onboarding-overlay {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100dvh;
+            background: radial-gradient(circle at top right, #1e1b4b 0%, #090d16 55%, #050811 100%);
+            z-index: 99999;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+            box-sizing: border-box;
+            overflow-y: auto;
+        }
+        #onboarding-overlay.active {
+            display: flex;
+        }
+
+        .onboarding-card {
+            width: 100%;
+            max-width: 560px;
+            background-color: rgba(15, 23, 42, 0.96);
+            border: 1px solid #334155;
+            border-radius: 18px;
+            padding: 32px;
+            box-sizing: border-box;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            animation: obFadeIn 0.25s ease;
+        }
+
+        @keyframes obFadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .ob-progress-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .ob-progress-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: #94a3b8;
+            font-weight: bold;
+        }
+        .ob-progress-bar {
+            width: 100%;
+            height: 6px;
+            background-color: #1e293b;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .ob-progress-fill {
+            height: 100%;
+            width: 20%;
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            transition: width 0.3s ease;
+        }
+
+        .ob-step {
+            display: none;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .ob-step.active {
+            display: flex;
+        }
+
+        .ob-step h2 {
+            margin: 0;
+            font-size: 1.45rem;
+            color: #f8fafc;
+        }
+        .ob-step p {
+            margin: 0;
+            font-size: 0.92rem;
+            color: #94a3b8;
+            line-height: 1.6;
+        }
+
+        .ob-feature-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 4px;
+        }
+        .ob-feature-item {
+            background-color: #090d16;
+            border: 1px solid #1e293b;
+            border-radius: 10px;
+            padding: 12px;
+            font-size: 0.85rem;
+            color: #cbd5e1;
+        }
+        .ob-feature-item strong {
+            display: block;
+            color: #38bdf8;
+            margin-bottom: 4px;
+        }
+
+        .ob-field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .ob-field label {
+            font-size: 0.88rem;
+            font-weight: bold;
+            color: #e2e8f0;
+        }
+        .ob-field input,
+        .ob-field select,
+        .ob-field textarea {
+            width: 100%;
+            padding: 12px 14px;
+            background-color: #090d16;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            color: #f8fafc;
+            font-size: 0.95rem;
+            font-family: inherit;
+            box-sizing: border-box;
+            outline: none;
+        }
+        .ob-field input:focus,
+        .ob-field select:focus,
+        .ob-field textarea:focus {
+            border-color: #3b82f6;
+        }
+        .ob-error-text {
+            font-size: 0.82rem;
+            color: #f87171;
+            min-height: 1.1em;
+        }
+
+        .ob-meter-box {
+    background-color: #090d16;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.ob-meter-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #1e293b;
+}
+
+.ob-meter-row:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.ob-meter-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.ob-meter-label {
+    font-size: 0.9rem;
+    font-weight: bold;
+    color: #e2e8f0;
+}
+
+.ob-meter-badge {
+    font-size: 0.78rem;
+    font-weight: bold;
+    color: #38bdf8;
+    background-color: #1e293b;
+    border: 1px solid #334155;
+    padding: 2px 10px;
+    border-radius: 6px;
+    min-width: 28px;
+    text-align: center;
+}
+
+.ob-meter-track-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.ob-meter-endpoint {
+    font-size: 0.75rem;
+    color: #94a3b8;
+    white-space: nowrap;
+}
+
+.ob-meter-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: 1;
+    height: 8px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #3b82f6 0%, #8b5cf6 50%, #ec4899 100%);
+    outline: none;
+    cursor: pointer;
+}
+
+.ob-meter-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #f8fafc;
+    border: 3px solid #38bdf8;
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.65);
+    cursor: pointer;
+    transition: transform 0.12s ease;
+}
+
+.ob-meter-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.12);
+}
+
+.ob-meter-slider::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #f8fafc;
+    border: 3px solid #38bdf8;
+    box-shadow: 0 0 10px rgba(56, 189, 248, 0.65);
+    cursor: pointer;
+}
+        .ob-persona-card:hover {
+            border-color: #60a5fa;
+        }
+        .ob-persona-card.selected {
+            border-color: #3b82f6;
+            background-color: rgba(59, 130, 246, 0.16);
+            color: #ffffff;
+        }
+        .ob-persona-card strong {
+            display: block;
+            font-size: 0.92rem;
+            margin-bottom: 4px;
+        }
+        .ob-persona-card span {
+            font-size: 0.78rem;
+            color: #94a3b8;
+        }
+
+        .ob-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-top: 6px;
+        }
+        .ob-btn-back {
+            background-color: #1e293b;
+            color: #cbd5e1;
+            border: 1px solid #334155;
+            padding: 11px 18px;
+            border-radius: 10px;
+            font-size: 0.92rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .ob-btn-back:hover {
+            background-color: #334155;
+        }
+        .ob-btn-next {
+            flex: 1;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            color: #ffffff;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .ob-btn-next:hover {
+            opacity: 0.93;
+        }
+
+        #dev-onboarding-reset-btn {
+            position: fixed;
+            bottom: 14px;
+            right: 14px;
+            z-index: 99998;
+            background-color: rgba(245, 158, 11, 0.92);
+            color: #090d16;
+            border: none;
+            border-radius: 999px;
+            padding: 7px 14px;
+            font-size: 0.78rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+        }
+        #dev-onboarding-reset-btn:hover {
+            background-color: #fbbf24;
+        }
+
     </style>
 </head>
 <body>
+
+    <!-- 初回起動専用フルスクリーンセットアップ画面 -->
+    <div id="onboarding-overlay" role="dialog" aria-modal="true" aria-labelledby="ob-title">
+        <div class="onboarding-card">
+            <div class="ob-progress-wrap">
+                <div class="ob-progress-top">
+                    <span>🌌 Astral Studio 初期セットアップ</span>
+                    <span id="ob-step-indicator">ステップ 1 / 6</span>
+                </div>
+                <div class="ob-progress-bar">
+                    <div class="ob-progress-fill" id="ob-progress-fill"></div>
+                </div>
+            </div>
+
+            <!-- ステップ 1: ようこそ画面 -->
+            <div class="ob-step active" data-step="1">
+                <h2 id="ob-title">🌌 Astral Studio へようこそ！</h2>
+                <p>最初に簡単な初期設定を行います。設定は1分ほどで完了し、次回からはすぐにスタジオを使えます。</p>
+                <div class="ob-feature-grid">
+                    <div class="ob-feature-item">
+                        <strong>💬 マルチチャット</strong>
+                        アシスタントと雑談をワンクリック切替
+                    </div>
+                    <div class="ob-feature-item">
+                        <strong>🎮 ゲーム作成</strong>
+                        ブラウザゲームを自動生成＆その場でプレイ
+                    </div>
+                    <div class="ob-feature-item">
+                        <strong>🎨 画像作成</strong>
+                        日本語プロンプトから高精細イラスト生成
+                    </div>
+                    <div class="ob-feature-item">
+                        <strong>🎵 音楽・効果音</strong>
+                        Web Audio BGM＆SEをリアルタイム作曲
+                    </div>
+                </div>
+                <div class="ob-nav">
+                    <button type="button" class="ob-btn-next" id="ob-start-btn">はじめる →</button>
+                </div>
+            </div>
+
+            <!-- ステップ 2: 言語＆テーマ設定 -->
+            <div class="ob-step" data-step="2">
+                <h2 id="ob-step2-title">🌐 ステップ 2：言語＆テーマ設定</h2>
+                <p id="ob-step2-desc">表示言語と画面テーマを選んでください。後から設定画面でもいつでも変更できます。</p>
+
+                <div class="ob-field">
+                    <label id="ob-lang-label">表示言語</label>
+                    <div class="ob-feature-grid" style="grid-template-columns: repeat(3, 1fr);">
+                        <button type="button" class="ob-btn-back" id="ob-lang-ja" data-ob-lang="ja">🇯🇵 日本語</button>
+                        <button type="button" class="ob-btn-back" id="ob-lang-en" data-ob-lang="en">🇺🇸 English</button>
+                        <button type="button" class="ob-btn-back" id="ob-lang-vi" data-ob-lang="vi">🇻🇳 Tiếng Việt</button>
+                    </div>
+                </div>
+
+                <div class="ob-field">
+                    <label id="ob-theme-label">テーマ</label>
+                    <div class="ob-feature-grid" style="grid-template-columns: repeat(3, 1fr);">
+                        <button type="button" class="ob-btn-back" id="ob-theme-system" data-ob-theme="system">🖥️ システム</button>
+                        <button type="button" class="ob-btn-back" id="ob-theme-light" data-ob-theme="light">☀️ ライト</button>
+                        <button type="button" class="ob-btn-back" id="ob-theme-dark" data-ob-theme="dark">🌙 ダーク</button>
+                    </div>
+                </div>
+
+                <div class="ob-nav">
+                    <button type="button" class="ob-btn-back" data-ob-prev id="ob-step2-back">← 戻る</button>
+                    <button type="button" class="ob-btn-next" id="ob-step2-next">次へ →</button>
+                </div>
+            </div>
+
+            <!-- ステップ 3: 初期アカウント（プロフィールキー）の作成 -->
+            <div class="ob-step" data-step="3">
+                <h2>🔑 ステップ 3：初期アカウント作成</h2>
+                <p>このブラウザー内で履歴を分けるプロフィールキーを設定してください。これはログイン認証やデータ暗号化ではありません。ほかで使っているパスワードは入力しないでください。</p>
+                <div class="ob-field">
+                    <label for="ob-password-input">プロフィールキー（4文字以上）</label>
+                    <input type="password" id="ob-password-input" placeholder="例：myastral2026" autocomplete="new-password">
+                    <div class="ob-error-text" id="ob-password-error"></div>
+                </div>
+                <div class="ob-nav">
+                    <button type="button" class="ob-btn-back" data-ob-prev>← 戻る</button>
+                    <button type="button" class="ob-btn-next" id="ob-step3-next">次へ →</button>
+                </div>
+            </div>
+
+            <!-- ステップ 4: あなたの呼び名（ニックネーム） -->
+            <div class="ob-step" data-step="4">
+                <h2>👤 ステップ 4：あなたの呼び名</h2>
+                <p>Astral があなたを呼ぶときの名前（ニックネーム）を入力してください。空欄のまま次へ進むこともできます。</p>
+                <div class="ob-field">
+                    <label for="ob-username-input">あなたの名前・ニックネーム</label>
+                    <input type="text" id="ob-username-input" placeholder="例：リュウ / ユーザー" maxlength="24">
+                </div>
+                <div class="ob-nav">
+                    <button type="button" class="ob-btn-back" data-ob-prev>← 戻る</button>
+                    <button type="button" class="ob-btn-next" id="ob-step4-next">次へ →</button>
+                </div>
+            </div>
+
+            <!-- ステップ 5: Astral の性格・スタイル選択 -->
+            <div class="ob-step" data-step="5">
+                <h2>🤖 ステップ 5：Astral の話し方</h2>
+                <p>温かさ・会話のテンポ・回答の詳しさを調整してください。自由記入の指示も追加できます。</p>
+                <div class="ob-meter-box" id="ob-param-box">
+                    <div class="ob-meter-row">
+                        <div class="ob-meter-header">
+                            <span class="ob-meter-label">温かさ</span>
+                            <span class="ob-meter-badge" id="ob-badge-warmth">中</span>
+                        </div>
+                        <div class="ob-meter-track-wrap">
+                            <span class="ob-meter-endpoint">低</span>
+                            <input type="range" class="ob-meter-slider" id="ob-slider-warmth" min="0" max="2" step="1" value="1" aria-label="温かさ">
+                            <span class="ob-meter-endpoint">高</span>
+                        </div>
+                    </div>
+
+                    <div class="ob-meter-row">
+                        <div class="ob-meter-header">
+                            <span class="ob-meter-label">テンポ・ノリ</span>
+                            <span class="ob-meter-badge" id="ob-badge-tempo">中</span>
+                        </div>
+                        <div class="ob-meter-track-wrap">
+                            <span class="ob-meter-endpoint">低</span>
+                            <input type="range" class="ob-meter-slider" id="ob-slider-tempo" min="0" max="2" step="1" value="1" aria-label="テンポ・ノリ">
+                            <span class="ob-meter-endpoint">高</span>
+                        </div>
+                    </div>
+
+                    <div class="ob-meter-row">
+                        <div class="ob-meter-header">
+                            <span class="ob-meter-label">詳しさ・具体性</span>
+                            <span class="ob-meter-badge" id="ob-badge-detail">中</span>
+                        </div>
+                        <div class="ob-meter-track-wrap">
+                            <span class="ob-meter-endpoint">低</span>
+                            <input type="range" class="ob-meter-slider" id="ob-slider-detail" min="0" max="2" step="1" value="1" aria-label="詳しさ・具体性">
+                            <span class="ob-meter-endpoint">高</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- メーターの下に配置する自由記入のカスタム指示欄 -->
+                <div class="ob-field" id="ob-custom-instruction-wrap">
+                    <label for="ob-custom-instruction">カスタム指示（性格・役割・口調を自由に記入）</label>
+                    <textarea id="ob-custom-instruction" rows="3" placeholder="例：ゲーム制作の相棒として、アイデア出しやバグ相談に一緒に乗ってください。"></textarea>
+                </div>
+                <div class="ob-nav">
+                    <button type="button" class="ob-btn-back" data-ob-prev>← 戻る</button>
+                    <button type="button" class="ob-btn-next" id="ob-step5-next">次へ →</button>
+                </div>
+            </div>
+
+            <!-- ステップ 6: モデル＆スタート画面 -->
+            <div class="ob-step" data-step="6">
+                <h2>🚀 ステップ 6：仕上げの設定</h2>
+                <p>メインで使うAIモデルと、セットアップ完了後に最初に開く画面を選んでください。</p>
+                <div class="ob-field">
+                    <label for="ob-model-select">メインで使用するモデル</label>
+                    <select id="ob-model-select">
+                        <option value="gemini-3.5-flash-lite" selected>Astral 3.5 Flash Lite（安定・高速・おすすめ）</option>
+                        <option value="gemini-3.1-flash-lite-preview">Astral 3.1 Flash Lite</option>
+                        <option value="gemini-3.8-flash">Astral 3.8 Flash</option>
+                    </select>
+                </div>
+                <div class="ob-field">
+                    <label for="ob-start-mode-select">完了後に最初に開く画面</label>
+                    <select id="ob-start-mode-select">
+                        <option value="chat" selected>💬 通常チャットから始める</option>
+                        <option value="game">🎮 ゲーム作成スタジオから始める</option>
+                    </select>
+                </div>
+                <div class="ob-nav">
+                    <button type="button" class="ob-btn-back" data-ob-prev>← 戻る</button>
+                    <button type="button" class="ob-btn-next" id="ob-finish-btn">✨ セットアップを完了する！</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
 
     <div class="sidebar" id="sidebar">
         <div class="sidebar-header">
@@ -635,16 +1672,17 @@
         </div>
 
         <div class="account-section">
-            <label for="account-select">ログイン中のアカウント</label>
+            <label for="account-select">保存先プロフィール（このブラウザー内）</label>
             <select id="account-select"></select>
             <div class="account-row" style="margin-top: 4px;">
-                <input type="password" id="new-account-input" placeholder="新パスワードを入力">
-                <button id="add-account-btn" style="background:#22c55e; border:none; color:white; padding:0 10px; border-radius:6px; cursor:pointer; font-weight:bold; white-space:nowrap;">作成</button>
+                <input type="password" id="new-account-input" placeholder="新しいプロフィールキー">
+                <button id="add-account-btn" style="background:#22c55e; border:none; color:white; padding:0 10px; border-radius:6px; cursor:pointer; font-weight:bold; white-space:nowrap;">追加</button>
             </div>
+            <p class="account-note">プロフィールキーはこの端末のブラウザーに平文で保存されます。認証・暗号化は行われないため、実際のパスワードや秘密情報は使わないでください。</p>
         </div>
 
         <div class="used-passwords-box">
-            <div class="used-passwords-title">🔑 登録済みパスワード一覧</div>
+            <div class="used-passwords-title">保存済みプロフィール</div>
             <div id="used-passwords-list"></div>
         </div>
 
@@ -661,29 +1699,37 @@
         <div class="chat-header">
             <div style="display: flex; align-items: center; gap: 12px;">
                 <button class="sidebar-toggle-btn" id="sidebar-toggle-btn" title="サイドバー開閉">☰</button>
-                <span id="current-chat-title" style="font-weight: bold; color: #e2e8f0;">新しいチャット</span>
+                <span id="current-chat-title" style="font-weight: bold;">新しいチャット</span>
             </div>
             <div>
                 <select id="header-model-select" title="使用モデル">
                    <option value="gemini-3.8-flash">Astral 3.8 Flash</option>
                    <option value="gemini-3.5-flash-lite">Astral 3.5 Flash Lite</option>
-                   <option value="gemini-2.5-flash">Astral 2.5 Flash</option>
+                   <option value="gemini-3.1-flash-lite-preview">Astral 3.1 Flash Lite</option>
                 </select>
             </div>
         </div>
 
         <div id="chat-view">
+            <div class="talk-mode-bar">
+                <div class="talk-style-select-wrap">
+                    <div class="talk-mode-switch" role="group" aria-label="トークスタイルクイック選択" id="talk-quick-buttons"></div>
+                    <select class="talk-style-select" id="talk-style-select" aria-label="トークスタイルを選択"></select>
+                </div>
+                <span class="talk-mode-status" id="talk-mode-status">モデル: Astral 3.8 Flash</span>
+            </div>
+
             <div id="chat-messages" class="chat-messages"></div>
 
-            <div id="file-preview-bar">
-                <span id="file-name-display">📎 ファイルが選択されています</span>
-                <button id="remove-file">✕ 取消</button>
+            <div id="file-preview-bar" style="gap: 8px; flex-wrap: wrap;">
+                <div id="file-name-display" style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">📎 ファイルが選択されています</div>
+                <button id="remove-file" type="button">✕ 全取消</button>
             </div>
 
             <div class="chat-input-area">
                 <label for="file-input" class="file-btn-label" title="ファイルを選択">＋</label>
-                <input type="file" id="file-input" accept="image/*,video/*,audio/*,application/pdf,text/*">
-                <input type="text" id="user-input" placeholder="メッセージを入力..." autocomplete="off">
+                <input type="file" id="file-input" accept="image/*,video/*,audio/*,application/pdf,text/*" multiple>
+                <textarea id="user-input" rows="1" placeholder="メッセージを入力..." aria-label="メッセージを入力" autocomplete="off"></textarea>
                 <button id="send-btn">送信</button>
             </div>
         </div>
@@ -693,10 +1739,19 @@
                 <h2>🎮 ゲーム設計オプション</h2>
 
                 <div class="config-group">
+                    <label for="game-name">ゲーム名（履歴に表示）</label>
+                    <input type="text" id="game-name" maxlength="60" placeholder="例：スライドアタック、パズルメイズ">
+                </div>
+
+                <div class="config-group">
                     <label for="game-engine-select">開発AIエンジン（コード生成）</label>
                     <select id="game-engine-select">
-                        <option value="auto">✨ 自動（Qwen デザイン ＋ Gemini ロジック分割）</option>
+                        <option value="auto">自動 (Qwen UI → Gemini → ERNIE → Gemma → GPT)</option>
                         <option value="gemini">🌌 Gemini（単独で長編・凝ったゲーム作成）</option>
+                        <option value="openrouter:openrouter/free">🌐 OpenRouter（マルチモデル・フォールバック対応）</option>
+                        <option value="openrouter:google/gemma-4-31b-it:free">🌐 OpenRouter - Gemma 4 31B (free)</option>
+                        <option value="openrouter:google/gemma-4-26b-a4b-it:free">⚡ OpenRouter - Gemma 4 26B A4B (free)</option>
+                        <option value="openrouter:baidu/ernie-5.5-flash-preview:free">⚡ERNIE-5.5-Flash-Preview（プレビューモデル）</option>
                         <option value="groq:openai/gpt-oss-120b">🧠 Groq - GPT-OSS 120B（超大型・高速推論）</option>
                         <option value="groq:qwen/qwen3.8-27b">⚡ Groq - Qwen 3.8 27B（1000文字以内ミニゲーム）</option>
                     </select>
@@ -768,7 +1823,7 @@
                         <div style="font-size: 0.85rem; color: #94a3b8;">Astral AIがコードをプログラミングしています</div>
                     </div>
 
-                    <iframe id="game-preview-frame" sandbox="allow-scripts" allow="fullscreen" allowfullscreen></iframe>
+                    <iframe id="game-preview-frame" sandbox="allow-scripts" allow="fullscreen"></iframe>
 
                     <textarea id="game-code-view" readonly placeholder="ここに生成されたゲームのHTML/JSコードが表示されます..."></textarea>
                 </div>
@@ -805,7 +1860,7 @@
                     <textarea id="image-prompt-input" placeholder="例：夜のサイバーパンクな都市を走る未来のスポーツカー、ネオンの光"></textarea>
                 </div>
 
-                <button class="generate-game-btn" id="generate-image-btn" style="background: linear-gradient(135deg, #0284c7, #3b82f6);">🎨 画像を生成する</button>
+                <button class="generate-game-btn" id="generate-image-btn" style="background: linear-gradient(135deg, #9333ea, #a855f7);">🎨 画像を生成する</button>
                 <div class="studio-history-section">
                     <div class="studio-history-header">
                         <span>📜 作成した画像履歴</span>
@@ -915,11 +1970,316 @@
             </div>
         </div>
 
+    <!-- 履歴メニュー（固定 / 名前を変更 / 削除） -->
+    <div id="history-action-popover" class="history-action-popover" role="menu">
+        <button type="button" class="history-action-item" id="history-pin-btn">📍 固定</button>
+        <button type="button" class="history-action-item" id="history-rename-btn">✏️ 名前を変更</button>
+        <button type="button" class="history-action-item danger" id="history-delete-btn">🗑️ 削除</button>
+    </div>
+
+    <!-- 名前を変更モーダル -->
+    <div id="rename-history-modal" class="history-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rename-modal-title">
+        <div class="history-modal-card">
+            <h3 id="rename-modal-title" class="history-modal-title">チャットの名前を変更</h3>
+            <input type="text" id="rename-history-input" class="history-modal-input" maxlength="60" placeholder="新しい名前を入力">
+            <div class="history-modal-actions">
+                <button type="button" class="modal-btn-cancel" id="rename-cancel-btn">キャンセル</button>
+                <button type="button" class="modal-btn-confirm" id="rename-confirm-btn">名前を変更</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 削除確認モーダル -->
+    <div id="delete-history-modal" class="history-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+        <div class="history-modal-card">
+            <h3 id="delete-modal-title" class="history-modal-title">チャットを削除しますか？</h3>
+            <p class="history-modal-sub">削除したチャットは完全に削除されます。復元することはできません</p>
+            <div class="history-modal-actions">
+                <button type="button" class="modal-btn-cancel" id="delete-cancel-btn">キャンセル</button>
+                <button type="button" class="modal-btn-delete" id="delete-confirm-btn">削除</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         const sidebar = document.getElementById('sidebar');
         const sidebarToggleBtn = document.getElementById('sidebar-toggle-btn');
         const headerModelSelect = document.getElementById('header-model-select');
         const currentChatTitle = document.getElementById('current-chat-title');
+
+        const THEME_STORAGE_KEY = 'astral_theme';
+const systemThemeMedia = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+function normalizeThemeChoice(raw) {
+    return (raw === 'light' || raw === 'dark' || raw === 'system') ? raw : 'dark';
+}
+
+function resolveEffectiveTheme(choice) {
+    const normalized = normalizeThemeChoice(choice);
+    if (normalized === 'system') {
+        return (systemThemeMedia && systemThemeMedia.matches) ? 'dark' : 'light';
+    }
+    return normalized;
+}
+
+function applySiteTheme() {
+    const choice = normalizeThemeChoice(localStorage.getItem(THEME_STORAGE_KEY));
+    const effective = resolveEffectiveTheme(choice);
+    document.documentElement.dataset.themeChoice = choice;
+    document.documentElement.dataset.theme = effective;
+    document.body.classList.toggle('light-theme', effective === 'light');
+}
+
+applySiteTheme();
+
+if (systemThemeMedia) {
+    const onSystemThemeChange = () => {
+        if (normalizeThemeChoice(localStorage.getItem(THEME_STORAGE_KEY)) === 'system') {
+            applySiteTheme();
+        }
+    };
+    if (typeof systemThemeMedia.addEventListener === 'function') {
+        systemThemeMedia.addEventListener('change', onSystemThemeChange);
+    } else if (typeof systemThemeMedia.addListener === 'function') {
+        systemThemeMedia.addListener(onSystemThemeChange);
+    }
+}
+
+const LANG_STORAGE_KEY = 'astral_lang';
+const SUPPORTED_LANGS = ['ja', 'en', 'vi'];
+
+function detectDeviceLang() {
+    const candidates = Array.isArray(navigator.languages) && navigator.languages.length > 0
+        ? navigator.languages
+        : [navigator.language || ''];
+
+    for (const raw of candidates) {
+        if (typeof raw !== 'string') continue;
+        const tag = raw.trim().toLowerCase();
+        if (tag === 'vi' || tag.startsWith('vi-')) return 'vi';
+        if (tag === 'en' || tag.startsWith('en-')) return 'en';
+        if (tag === 'ja' || tag.startsWith('ja-')) return 'ja';
+    }
+    return 'ja';
+}
+
+function getSavedOrDeviceLang() {
+    const saved = localStorage.getItem(LANG_STORAGE_KEY);
+    if (saved && SUPPORTED_LANGS.includes(saved)) {
+        return saved;
+    }
+    return detectDeviceLang();
+}
+
+function normalizeLang(raw) {
+    return SUPPORTED_LANGS.includes(raw) ? raw : 'ja';
+}
+
+function getCurrentLang() {
+    const saved = localStorage.getItem(LANG_STORAGE_KEY);
+    if (saved && SUPPORTED_LANGS.includes(saved)) {
+        return saved;
+    }
+    return detectDeviceLang();
+}
+
+const INDEX_I18N = {
+    ja: {
+        htmlLang: 'ja',
+        modeSectionTitle: '🚀 モード選択',
+        modeChat: '💬 通常チャット',
+        modeGame: '🎮 ゲーム作成',
+        modeImage: '🎨 画像作成',
+        modeMusic: '🎵 音楽・効果音作成',
+        newChat: '＋ 新しいチャット',
+        defaultChatTitle: '新しいチャット',
+        inputPlaceholder: 'メッセージを入力...',
+        sendTitle: '送信',
+        stopTitle: '返答を停止',
+        settingsLink: '⚙️ 設定画面',
+        obHeaderTitle: '🌌 Astral Studio 初期セットアップ',
+        obStepIndicator: (cur, total) => `ステップ ${cur} / ${total}`,
+        obStep1Title: '🌌 Astral Studio へようこそ！',
+        obStep1Desc: '最初に簡単な初期設定を行います。設定は1分ほどで完了し、次回からはすぐにスタジオを使えます。',
+        obStartBtn: 'はじめる →',
+        obStep2Title: '🌐 ステップ 2：言語＆テーマ設定',
+        obStep2Desc: '表示言語と画面テーマを選んでください。後から設定画面でもいつでも変更できます。',
+        obLangLabel: '表示言語（Language / Ngôn ngữ）',
+        obThemeLabel: 'テーマ',
+        obBackBtn: '← 戻る',
+        obNextBtn: '次へ →',
+        obFinishBtn: '✨ セットアップを完了する！',
+        levelLow: '低',
+        levelMid: '中',
+        levelHigh: '高',
+        aiLangRule: 'ユーザーには自然な日本語で返答してください。'
+    },
+    en: {
+        htmlLang: 'en',
+        modeSectionTitle: '🚀 MODES',
+        modeChat: '💬 Chat',
+        modeGame: '🎮 Game Studio',
+        modeImage: '🎨 Image Studio',
+        modeMusic: '🎵 Sound Studio',
+        newChat: '＋ New Chat',
+        defaultChatTitle: 'New Chat',
+        inputPlaceholder: 'Type a message...',
+        sendTitle: 'Send',
+        stopTitle: 'Stop generating',
+        settingsLink: '⚙️ Settings',
+        obHeaderTitle: '🌌 Astral Studio Initial Setup',
+        obStepIndicator: (cur, total) => `Step ${cur} / ${total}`,
+        obStep1Title: '🌌 Welcome to Astral Studio!',
+        obStep1Desc: 'Let’s complete a quick initial setup. It takes about a minute and you can jump right into the studio next time.',
+        obStartBtn: 'Get Started →',
+        obStep2Title: '🌐 Step 2: Language & Theme',
+        obStep2Desc: 'Choose your display language and color theme. You can change them anytime in Settings.',
+        obLangLabel: 'Display Language',
+        obThemeLabel: 'Theme',
+        obBackBtn: '← Back',
+        obNextBtn: 'Next →',
+        obFinishBtn: '✨ Finish Setup!',
+        levelLow: 'Low',
+        levelMid: 'Mid',
+        levelHigh: 'High',
+        aiLangRule: 'Respond naturally in clear, friendly English unless the user explicitly asks for another language.'
+    },
+    vi: {
+        htmlLang: 'vi',
+        modeSectionTitle: '🚀 CHẾ ĐỘ',
+        modeChat: '💬 Trò chuyện',
+        modeGame: '🎮 Tạo game',
+        modeImage: '🎨 Tạo ảnh',
+        modeMusic: '🎵 Âm thanh & Nhạc',
+        newChat: '＋ Đoạn chat mới',
+        defaultChatTitle: 'Đoạn chat mới',
+        inputPlaceholder: 'Nhập tin nhắn...',
+        sendTitle: 'Gửi',
+        stopTitle: 'Dừng tạo phản hồi',
+        settingsLink: '⚙️ Cài đặt',
+        obHeaderTitle: '🌌 Thiết lập ban đầu Astral Studio',
+        obStepIndicator: (cur, total) => `Bước ${cur} / ${total}`,
+        obStep1Title: '🌌 Chào mừng đến với Astral Studio!',
+        obStep1Desc: 'Hãy hoàn tất cài đặt nhanh ban đầu. Chỉ mất khoảng 1 phút và lần sau bạn có thể vào studio ngay.',
+        obStartBtn: 'Bắt đầu →',
+        obStep2Title: '🌐 Bước 2: Ngôn ngữ & Giao diện',
+        obStep2Desc: 'Chọn ngôn ngữ hiển thị và giao diện sáng/tối. Bạn luôn có thể đổi lại trong phần Cài đặt.',
+        obLangLabel: 'Ngôn ngữ hiển thị',
+        obThemeLabel: 'Giao diện sáng/tối',
+        obBackBtn: '← Quay lại',
+        obNextBtn: 'Tiếp theo →',
+        obFinishBtn: '✨ Hoàn tất thiết lập!',
+        levelLow: 'Thấp',
+        levelMid: 'Vừa',
+        levelHigh: 'Cao',
+        aiLangRule: 'Hãy trả lời tự nhiên bằng tiếng Việt thân thiện, rõ ràng trừ khi người dùng yêu cầu ngôn ngữ khác.'
+    }
+};
+
+function normalizeLang(raw) {
+    return SUPPORTED_LANGS.includes(raw) ? raw : 'ja';
+}
+
+function getCurrentLang() {
+    return normalizeLang(localStorage.getItem(LANG_STORAGE_KEY));
+}
+
+function tIndex(key, ...args) {
+    const lang = getCurrentLang();
+    const dict = INDEX_I18N[lang] || INDEX_I18N.ja;
+    const val = dict[key] !== undefined ? dict[key] : INDEX_I18N.ja[key];
+    return typeof val === 'function' ? val(...args) : val;
+}
+
+let obSelectedLang = getCurrentLang();
+let obSelectedTheme = normalizeThemeChoice(localStorage.getItem(THEME_STORAGE_KEY));
+
+function syncOnboardingLangThemeButtons() {
+    document.querySelectorAll('[data-ob-lang]').forEach(btn => {
+        const active = btn.dataset.obLang === obSelectedLang;
+        btn.style.borderColor = active ? '#3b82f6' : '';
+        btn.style.backgroundColor = active ? 'rgba(59, 130, 246, 0.22)' : '';
+        btn.style.color = active ? '#ffffff' : '';
+    });
+    document.querySelectorAll('[data-ob-theme]').forEach(btn => {
+        const active = btn.dataset.obTheme === obSelectedTheme;
+        btn.style.borderColor = active ? '#8b5cf6' : '';
+        btn.style.backgroundColor = active ? 'rgba(139, 92, 246, 0.22)' : '';
+        btn.style.color = active ? '#ffffff' : '';
+    });
+}
+
+document.querySelectorAll('[data-ob-lang]').forEach(btn => {
+    btn.addEventListener('click', () => {
+        obSelectedLang = normalizeLang(btn.dataset.obLang);
+        localStorage.setItem(LANG_STORAGE_KEY, obSelectedLang);
+        applyIndexLanguage();
+        syncOnboardingLangThemeButtons();
+    });
+});
+
+document.querySelectorAll('[data-ob-theme]').forEach(btn => {
+    btn.addEventListener('click', () => {
+        obSelectedTheme = normalizeThemeChoice(btn.dataset.obTheme);
+        localStorage.setItem(THEME_STORAGE_KEY, obSelectedTheme);
+        applySiteTheme();
+        syncOnboardingLangThemeButtons();
+    });
+});
+
+function applyIndexLanguage() {
+    const lang = getCurrentLang();
+    const dict = INDEX_I18N[lang] || INDEX_I18N.ja;
+    document.documentElement.lang = dict.htmlLang;
+
+    const modeTitleEl = document.querySelector('.mode-section .mode-title');
+    if (modeTitleEl) modeTitleEl.textContent = dict.modeSectionTitle;
+    if (modeChatBtn) modeChatBtn.textContent = dict.modeChat;
+    if (modeGameBtn) modeGameBtn.textContent = dict.modeGame;
+    if (modeImageBtn) modeImageBtn.textContent = dict.modeImage;
+    if (modeMusicBtn) modeMusicBtn.textContent = dict.modeMusic;
+    if (newChatBtn) newChatBtn.textContent = dict.newChat;
+    if (userInput) userInput.placeholder = dict.inputPlaceholder;
+
+    const footerLink = document.querySelector('.sidebar-footer a');
+    if (footerLink) footerLink.textContent = dict.settingsLink;
+
+    // オンボーディング文言更新
+    const obTopLabel = document.querySelector('.ob-progress-top span:first-child');
+    if (obTopLabel) obTopLabel.textContent = dict.obHeaderTitle;
+    if (document.getElementById('ob-title')) document.getElementById('ob-title').textContent = dict.obStep1Title;
+    const step1Desc = document.querySelector('.ob-step[data-step="1"] p');
+    if (step1Desc) step1Desc.textContent = dict.obStep1Desc;
+    if (document.getElementById('ob-start-btn')) document.getElementById('ob-start-btn').textContent = dict.obStartBtn;
+    if (document.getElementById('ob-step2-title')) document.getElementById('ob-step2-title').textContent = dict.obStep2Title;
+    if (document.getElementById('ob-step2-desc')) document.getElementById('ob-step2-desc').textContent = dict.obStep2Desc;
+    if (document.getElementById('ob-lang-label')) document.getElementById('ob-lang-label').textContent = dict.obLangLabel;
+    if (document.getElementById('ob-theme-label')) document.getElementById('ob-theme-label').textContent = dict.obThemeLabel;
+    if (document.getElementById('ob-step2-back')) document.getElementById('ob-step2-back').textContent = dict.obBackBtn;
+    document.querySelectorAll('#ob-step2-next, #ob-step3-next, #ob-step4-next, #ob-step5-next').forEach(button => {
+        button.textContent = dict.obNextBtn;
+    });
+    if (document.getElementById('ob-finish-btn')) document.getElementById('ob-finish-btn').textContent = dict.obFinishBtn;
+
+    METER_LEVEL_LABELS[0] = dict.levelLow;
+    METER_LEVEL_LABELS[1] = dict.levelMid;
+    METER_LEVEL_LABELS[2] = dict.levelHigh;
+    syncStep4Meters();
+    showOnboardingStep(obCurrentStep);
+    renderSendButtonState(isGeneratingChat);
+}
+window.addEventListener('storage', (event) => {
+    if (event.key === THEME_STORAGE_KEY) {
+        applySiteTheme();
+    }
+    if (event.key === LANG_STORAGE_KEY) {
+        applyIndexLanguage();
+    }
+});
+window.addEventListener('pageshow', () => {
+    applySiteTheme();
+    applyIndexLanguage();
+});
 
         const modeChatBtn = document.getElementById('mode-chat-btn');
         const modeGameBtn = document.getElementById('mode-game-btn');
@@ -946,6 +2306,7 @@
 
         const gameGenre = document.getElementById('game-genre');
         const gameStyle = document.getElementById('game-style');
+        const gameNameInput = document.getElementById('game-name');
         const gameContent = document.getElementById('game-content');
         const gameControls = document.getElementById('game-controls');
         const generateGameBtn = document.getElementById('generate-game-btn');
@@ -960,7 +2321,290 @@
         const exitPseudoFullscreenBtn = document.getElementById('exit-pseudo-fullscreen-btn');
         const gameWorkspace = document.querySelector('#game-view .game-workspace');
 
-        let selectedFile = null;
+        const talkQuickButtons = document.getElementById('talk-quick-buttons');
+        const talkStyleSelect = document.getElementById('talk-style-select');
+        const talkModeStatus = document.getElementById('talk-mode-status');
+
+        const TALK_STYLES_KEY = 'astral_talk_styles_v1';
+        const DEFAULT_ASSISTANT_MODEL = 'gemini-3.5-flash-lite';
+        const DEFAULT_CHAT_MODEL = 'gemini-3.5-flash-lite';
+        const DEFAULT_CHAT_INSTRUCTION =
+            'あなたはテンポよく親しみやすい雑談相手です。堅苦しくなりすぎず、自然な言葉で短めかつ人間味のあるリアクションを心がけてください。';
+
+        const BUILTIN_TALK_STYLES = [
+            {
+                id: 'assistant',
+                label: '🧠 アシスタント',
+                shortLabel: '🧠 アシスタント',
+                colorClass: 'assistant',
+                model: DEFAULT_ASSISTANT_MODEL,
+                instruction: ''
+            },
+            {
+                id: 'chat',
+                label: '💬 雑談',
+                shortLabel: '💬 雑談',
+                colorClass: 'chat',
+                model: DEFAULT_CHAT_MODEL,
+                instruction: DEFAULT_CHAT_INSTRUCTION
+            },
+            {
+                id: 'creative',
+                label: '🎮 創作・アイデア相棒',
+                shortLabel: '🎮 創作',
+                colorClass: 'creative',
+                model: 'gemini-3.5-flash-lite',
+                instruction: 'あなたはゲーム制作や創作活動のアイデア出し・構成整理をサポートする相棒です。ワクワクする提案を出しつつ、実装しやすい形に整理して答えてください。'
+            },
+            {
+                id: 'concise',
+                label: '⚡ 要点サクッと',
+                shortLabel: '⚡ 要点',
+                colorClass: 'concise',
+                model: 'gemini-3.5-flash-lite',
+                instruction: 'あなたは結論ファーストで要点を簡潔に伝えるアシスタントです。前置きを省き、箇条書きや短い文で分かりやすく答えてください。'
+            }
+        ];
+
+        function isValidHeaderModel(model) {
+            return Boolean(model) && Array.from(headerModelSelect.options).some(opt => opt.value === model);
+        }
+
+        function loadTalkStyles() {
+            const legacyModel = localStorage.getItem('gemini_model_name');
+            const legacyInstruction = localStorage.getItem('gemini_system_instruction');
+            const savedAssistantModel = localStorage.getItem('astral_assistant_model');
+            const savedAssistantInstruction = localStorage.getItem('astral_assistant_instruction');
+            const savedChatModel = localStorage.getItem('astral_casual_model');
+            const savedChatInstruction = localStorage.getItem('astral_casual_instruction');
+
+            const baseStyles = BUILTIN_TALK_STYLES.map(st => {
+                if (st.id === 'assistant') {
+                    return {
+                        ...st,
+                        model: isValidHeaderModel(savedAssistantModel)
+                            ? savedAssistantModel
+                            : (isValidHeaderModel(legacyModel) ? legacyModel : st.model),
+                        instruction: savedAssistantInstruction !== null ? savedAssistantInstruction : (legacyInstruction || st.instruction)
+                    };
+                }
+                if (st.id === 'chat') {
+                    return {
+                        ...st,
+                        model: isValidHeaderModel(savedChatModel) ? savedChatModel : st.model,
+                        instruction: savedChatInstruction !== null ? savedChatInstruction : st.instruction
+                    };
+                }
+                return { ...st };
+            });
+
+            try {
+                const raw = JSON.parse(localStorage.getItem(TALK_STYLES_KEY) || 'null');
+                if (Array.isArray(raw) && raw.length > 0) {
+                    const map = new Map();
+                    baseStyles.forEach(s => map.set(s.id, s));
+                    raw.forEach(item => {
+                        if (!item || typeof item.id !== 'string' || !item.id.trim()) return;
+                        const existing = map.get(item.id);
+                        map.set(item.id, {
+                            id: item.id.trim(),
+                            label: (item.label || existing?.label || item.id).trim(),
+                            shortLabel: (item.shortLabel || item.label || existing?.shortLabel || item.id).trim(),
+                            colorClass: item.colorClass || existing?.colorClass || 'custom',
+                            model: isValidHeaderModel(item.model) ? item.model : (existing?.model || DEFAULT_ASSISTANT_MODEL),
+                            instruction: typeof item.instruction === 'string' ? item.instruction : (existing?.instruction || '')
+                        });
+                    });
+                    return Array.from(map.values());
+                }
+            } catch (_) {}
+
+            return baseStyles;
+        }
+
+        function getTalkMode() {
+            const styles = loadTalkStyles();
+            const saved = localStorage.getItem('astral_talk_mode');
+            return styles.some(s => s.id === saved) ? saved : 'assistant';
+        }
+
+        function getTalkProfile(mode) {
+            const styles = loadTalkStyles();
+            return styles.find(s => s.id === mode) || styles[0];
+        }
+
+        function renderTalkStyleControls() {
+            const styles = loadTalkStyles();
+            const activeId = getTalkMode();
+
+            if (talkQuickButtons) {
+                talkQuickButtons.innerHTML = '';
+                styles.forEach(st => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `talk-switch-btn ${st.colorClass || 'custom'}` + (st.id === activeId ? ' active' : '');
+                    btn.dataset.talkMode = st.id;
+                    btn.textContent = st.shortLabel || st.label;
+                    btn.addEventListener('click', () => setTalkMode(st.id));
+                    talkQuickButtons.appendChild(btn);
+                });
+            }
+
+            if (talkStyleSelect) {
+                talkStyleSelect.innerHTML = '';
+                styles.forEach(st => {
+                    const opt = document.createElement('option');
+                    opt.value = st.id;
+                    opt.textContent = st.label;
+                    opt.selected = st.id === activeId;
+                    talkStyleSelect.appendChild(opt);
+                });
+            }
+        }
+
+        function updateTalkModeUI(syncModel = true) {
+            renderTalkStyleControls();
+            const mode = getTalkMode();
+            const profile = getTalkProfile(mode);
+
+            if (syncModel && isValidHeaderModel(profile.model)) {
+                headerModelSelect.value = profile.model;
+                localStorage.setItem('gemini_model_name', profile.model);
+            }
+
+            if (talkStyleSelect) {
+                talkStyleSelect.value = mode;
+            }
+
+            const activeOption = headerModelSelect.options[headerModelSelect.selectedIndex];
+            const modelLabel = activeOption ? activeOption.textContent : headerModelSelect.value;
+            if (talkModeStatus) {
+                talkModeStatus.textContent = `${profile.label} / ${modelLabel}`;
+            }
+        }
+
+        function setTalkMode(mode) {
+            const styles = loadTalkStyles();
+            const normalized = styles.some(s => s.id === mode) ? mode : 'assistant';
+            localStorage.setItem('astral_talk_mode', normalized);
+            updateTalkModeUI(true);
+        }
+
+        talkStyleSelect?.addEventListener('change', (e) => setTalkMode(e.target.value));
+
+        let selectedFiles = [];
+        const PHOTO_LIMITS = {
+            perSendCount: 8,
+            perFileBytes: 15 * 1024 * 1024,
+            perMinuteCount: 16,
+            perMinuteBytes: 160 * 1024 * 1024,
+            perDayCount: 50,
+            perDayBytes: 500 * 1024 * 1024,
+            resetHourJst: 3
+        };
+        const PHOTO_USAGE_STORAGE_KEY = 'astral_photo_usage_v1';
+
+        const VIDEO_LIMITS = {
+            perSendCount: 2,
+            perFileBytes: 90 * 1024 * 1024,
+            perSendOrMinuteBytes: 2 * 90 * 1024 * 1024,
+            perMinuteCount: 2,
+            perDayCount: 100,
+            perDayBytes: 1500 * 1024 * 1024,
+            resetHourJst: 3
+        };
+        const VIDEO_USAGE_STORAGE_KEY = 'astral_video_usage_v1';
+
+        function isVideoFile(file) {
+            if (!file) return false;
+            if (typeof file.type === 'string' && file.type.startsWith('video/')) return true;
+            return /\.(mp4|mov|webm|mkv|avi|m4v|ogv)$/i.test(file.name || '');
+        }
+
+        function loadVideoUsage(nowMs = Date.now()) {
+            const currentDayKey = getJstDayBucketKey(nowMs);
+            let parsed = null;
+            try {
+                parsed = JSON.parse(localStorage.getItem(VIDEO_USAGE_STORAGE_KEY) || 'null');
+            } catch (_) {
+                parsed = null;
+            }
+
+            const dayBucket = (parsed && parsed.dayKey === currentDayKey && parsed.day)
+                ? {
+                    count: Math.max(0, Number(parsed.day.count) || 0),
+                    bytes: Math.max(0, Number(parsed.day.bytes) || 0)
+                }
+                : { count: 0, bytes: 0 };
+
+            const recentEvents = (parsed && Array.isArray(parsed.events))
+                ? parsed.events.filter(ev => ev && typeof ev.ts === 'number' && ev.ts <= nowMs && (nowMs - ev.ts) < 60000)
+                : [];
+
+            return {
+                dayKey: currentDayKey,
+                day: dayBucket,
+                events: recentEvents
+            };
+        }
+
+        function saveVideoUsage(usage) {
+            try {
+                localStorage.setItem(VIDEO_USAGE_STORAGE_KEY, JSON.stringify(usage));
+            } catch (error) {
+                console.warn('Video usage could not be saved:', error);
+            }
+        }
+
+        function validateSelectedVideos(files, nowMs = Date.now()) {
+            const videoFiles = files.filter(isVideoFile);
+            if (videoFiles.length === 0) {
+                return { ok: true, videoCount: 0, videoBytes: 0 };
+            }
+
+            // 1. 1回の送信チェック（本数 -> 1本容量 -> 1回合計容量）
+            if (videoFiles.length > VIDEO_LIMITS.perSendCount) {
+                return { ok: false, message: '一回に送信できる動画は2本までです。' };
+            }
+            for (const video of videoFiles) {
+                if (video.size > VIDEO_LIMITS.perFileBytes) {
+                    return { ok: false, message: `この動画の容量が大きすぎます（上限${VIDEO_LIMITS.perFileBytes / (1024 * 1024)} MiB）。${formatMb(video.size)}` };
+                }
+            }
+            const batchVideoBytes = videoFiles.reduce((sum, file) => sum + (Number(file.size) || 0), 0);
+            if (batchVideoBytes > VIDEO_LIMITS.perSendOrMinuteBytes) {
+                return { ok: false, message: `一度に送信できる動画の容量（上限${formatMb(VIDEO_LIMITS.perSendOrMinuteBytes)}）を超えています。${formatMb(batchVideoBytes)}` };
+            }
+
+            // 2. 1分間の送信チェック（1回制限は通過済みなので、直近60秒の累計超過時に表示）
+            const usage = loadVideoUsage(nowMs);
+            const minuteCount = usage.events.reduce((sum, event) => sum + (Number(event.count) || 0), 0);
+            const minuteBytes = usage.events.reduce((sum, event) => sum + (Number(event.bytes) || 0), 0);
+            if (minuteCount + videoFiles.length > VIDEO_LIMITS.perMinuteCount) {
+                return { ok: false, message: '1分間に送信できる動画は2本までです。' };
+            }
+            if (minuteBytes + batchVideoBytes > VIDEO_LIMITS.perSendOrMinuteBytes) {
+                return { ok: false, message: `1分間の動画送信容量（上限${formatMb(VIDEO_LIMITS.perSendOrMinuteBytes)}）を超えています。${formatMb(minuteBytes + batchVideoBytes)}` };
+            }
+
+            // 3. 1日の送信チェック（JST 3:00 リセット）
+            if (usage.day.count + videoFiles.length > VIDEO_LIMITS.perDayCount ||
+                usage.day.bytes + batchVideoBytes > VIDEO_LIMITS.perDayBytes) {
+                return { ok: false, message: '1日の送信量制限を超えました。毎日3:00amに制限がリセットされます。' };
+            }
+
+            return { ok: true, videoCount: videoFiles.length, videoBytes: batchVideoBytes };
+        }
+
+        function recordVideoUsage(videoCount, videoBytes, nowMs = Date.now()) {
+            if (!videoCount || videoCount <= 0) return;
+            const usage = loadVideoUsage(nowMs);
+            usage.day.count += videoCount;
+            usage.day.bytes += videoBytes;
+            usage.events.push({ ts: nowMs, count: videoCount, bytes: videoBytes });
+            saveVideoUsage(usage);
+        }
+
         let currentGeneratedGameCode = "";
 
         // あなたのCloudflare Workers URL
@@ -1018,70 +2662,119 @@
             }
         }
 
-        // 共通のゲーム生成処理（自動分割ハイブリッド・改行強制・バグ防止版）
-        async function safeParseJsonResponse(response) {
-    const rawText = await response.text();
-    try {
-        return { ok: true, data: JSON.parse(rawText), rawText };
-    } catch (_) {
-        return { ok: false, data: null, rawText };
-    }
-}
+        async function generateLogicWithOpenRouter(genre, style, content, controls, designSkeleton, modelId = 'openrouter/free', requireCompleteHtml = false) {
+            const orSystemPrompt =
+                "あなたは熟練のHTML5/JavaScriptゲームエンジニアです。必ず '<!DOCTYPE html>' で始まり '</html>' で終わる完全な単一HTMLコードのみを出力してください。16:9画面（100vw x 100vh）に収まるレイアウトにし、思考タグや解説文は出力しないでください。";
 
-async function generateLogicWithGptFallback(genre, style, content, controls, designSkeleton) {
-    const gptSystemPrompt =
-        "あなたは熟練のHTML5/JavaScriptゲームエンジニアです。必ず '<!DOCTYPE html>' で始まり '</html>' で終わる完全な単一HTMLコードのみを出力してください。指示されたルール・操作・画面構成を必ず実装し、思考タグや解説文は出力しないでください。";
+            const orUserPrompt = designSkeleton
+                ? "以下の【ベースHTML/CSSデザイン】を活かし、指定されたゲーム仕様と操作方法をすべて反映した完全なJavaScriptゲームロジックを実装して `</html>` まで完成させてください。\n\n" +
+                  "【ベースHTML/CSSデザイン】\n```html\n" + designSkeleton + "\n```\n\n" +
+                  "【必ず守るゲーム仕様】\n" +
+                  "- ジャンル: " + genre + "\n" +
+                  "- 世界観・デザイン: " + style + "\n" +
+                  "- ゲームの内容・ルール: " + content + "\n" +
+                  "- 操作方法・難易度設定: " + controls + "\n\n" +
+                  "【実装ルール】\n" +
+                  "1. 画面（`width:100vw; height:100vh; overflow:hidden;`）にすべて収め、はみ出しやスクロールバーを出さないこと。\n" +
+                  "2. タイトル画面・プレイ画面・ゲームオーバー画面（リトライボタン付き）を必ず実装すること。\n" +
+                  "3. `resetGame()` 関数を実装し、開始時とリトライ時に全変数を初期化すること。\n" +
+                  "4. キー操作時は `e.preventDefault()` でスクロールを防ぎ、タッチ操作にも対応すること。"
+                : "以下の仕様と操作方法をすべて反映した、'<!DOCTYPE html>' から始まり '</html>' で終わる完全な単一HTMLゲームを作成してください。\n" +
+                  "- ジャンル: " + genre + "\n" +
+                  "- 世界観・デザイン: " + style + "\n" +
+                  "- ゲームの内容・ルール: " + content + "\n" +
+                  "- 操作方法・難易度設定: " + controls + "\n\n" +
+                  "【実装ルール】\n" +
+                  "1. 画面（`width:100vw; height:100vh; overflow:hidden;`）に収め、タイトル・プレイ・ゲームオーバー画面を実装すること。\n" +
+                  "2. `resetGame()` 関数で全変数を初期化し、キー操作時は `e.preventDefault()` でスクロールを防ぐこと。";
 
-    const gptUserPrompt = designSkeleton
-        ? "以下の【ベースHTML/CSSデザイン】を活かし、指定されたゲーム仕様と操作方法をすべて反映した完全なJavaScriptゲームロジックを実装して `</html>` まで完成させてください。\n\n" +
-          "【ベースHTML/CSSデザイン】\n```html\n" + designSkeleton + "\n```\n\n" +
-          "【必ず守るゲーム仕様】\n" +
-          "- ジャンル: " + genre + "\n" +
-          "- 世界観・デザイン: " + style + "\n" +
-          "- ゲームの内容・ルール: " + content + "\n" +
-          "- 操作方法・難易度設定: " + controls + "\n\n" +
-          "【実装ルール】\n" +
-          "1. タイトル画面・プレイ画面・ゲームオーバー画面（リトライボタン付き）を必ず実装すること。\n" +
-          "2. `resetGame()` 関数を実装し、開始時とリトライ時にスコア・ライフ・敵/障害物・ループ状態をすべて初期化すること。\n" +
-          "3. キーボード操作（Space / 矢印キー / WASD など）時は `e.preventDefault()` で画面スクロールを防ぐこと。\n" +
-          "4. コードは適切に改行・インデントし、途中で切れないよう簡潔かつ抜け漏れなく書くこと。"
-        : "以下の仕様と操作方法をすべて反映した、'<!DOCTYPE html>' から始まり '</html>' で終わる完全な単一HTMLゲームを作成してください。\n" +
-          "- ジャンル: " + genre + "\n" +
-          "- 世界観・デザイン: " + style + "\n" +
-          "- ゲームの内容・ルール: " + content + "\n" +
-          "- 操作方法・難易度設定: " + controls + "\n\n" +
-          "【実装ルール】\n" +
-          "1. タイトル画面・プレイ画面・ゲームオーバー画面（リトライボタン付き）を必ず実装すること。\n" +
-          "2. `resetGame()` 関数で全変数を初期化し、キー操作時は `e.preventDefault()` でスクロールを防ぐこと。";
+            const { response: orRes, ok, data: orData, rawText } = await fetchGameJson(WORKER_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    mode: 'game_openrouter',
+                    model: modelId,
+                    systemPrompt: orSystemPrompt,
+                    userPrompt: orUserPrompt
+                })
+            });
 
-    const gptRes = await fetch(WORKER_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-            mode: 'game_groq',
-            model: 'openai/gpt-oss-120b',
-            systemPrompt: gptSystemPrompt,
-            userPrompt: gptUserPrompt
-        })
-    });
+            if (!ok) {
+                throw new Error('OpenRouterの応答が不正でした: ' + rawText.slice(0, 120));
+            }
+            if (!orRes.ok || orData.error) {
+                const msg = orData.error ? (orData.error.message || JSON.stringify(orData.error)) : ('HTTP ' + orRes.status);
+                throw new Error('OpenRouter APIエラー: ' + msg);
+            }
+            const text = orData.choices?.[0]?.message?.content;
+            if (typeof text !== 'string' || !text.trim()) {
+                throw new Error('OpenRouterから有効なコードが返りませんでした。');
+            }
+            const cleanedText = text.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+            if (requireCompleteHtml) {
+                const html = extractHtmlCode(cleanedText).trim();
+                const finishReason = orData.choices?.[0]?.finish_reason;
+                if (finishReason === 'length' || finishReason === 'max_tokens' || !isCompleteGameHtml(html)) {
+                    throw new Error('OpenRouterから完全なゲームHTMLが返りませんでした。');
+                }
+                return html;
+            }
+            return cleanedText;
+        }
 
-    const parsedGpt = await safeParseJsonResponse(gptRes);
-    if (!parsedGpt.ok) {
-        throw new Error('GPTフォールバックの応答が不正でした: ' + parsedGpt.rawText.slice(0, 120));
-    }
-    const gptData = parsedGpt.data;
-    if (!gptRes.ok || gptData.error) {
-        const msg = gptData.error ? (gptData.error.message || JSON.stringify(gptData.error)) : ('HTTP ' + gptRes.status);
-        throw new Error('GPTフォールバックAPIエラー: ' + msg);
-    }
-    const text = gptData.choices?.[0]?.message?.content;
-    if (typeof text !== 'string' || !text.trim()) {
-        throw new Error('GPTフォールバックから有効なコードが返りませんでした。');
-    }
-    return text.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
-}
+        async function generateLogicWithGptFallback(genre, style, content, controls, designSkeleton) {
+            const gptSystemPrompt =
+                "あなたは熟練のHTML5/JavaScriptゲームエンジニアです。必ず '<!DOCTYPE html>' で始まり '</html>' で終わる完全な単一HTMLコードのみを出力してください。16:9画面（100vw x 100vh）に収まるレイアウトにし、思考タグや解説文は出力しないでください。";
+
+            const gptUserPrompt = designSkeleton
+                ? "以下の【ベースHTML/CSSデザイン】を活かし、指定されたゲーム仕様と操作方法をすべて反映した完全なJavaScriptゲームロジックを実装して `</html>` まで完成させてください。\n\n" +
+                  "【ベースHTML/CSSデザイン】\n```html\n" + designSkeleton + "\n```\n\n" +
+                  "【必ず守るゲーム仕様】\n" +
+                  "- ジャンル: " + genre + "\n" +
+                  "- 世界観・デザイン: " + style + "\n" +
+                  "- ゲームの内容・ルール: " + content + "\n" +
+                  "- 操作方法・難易度設定: " + controls + "\n\n" +
+                  "【実装ルール】\n" +
+                  "1. 16:9の横長画面（`width:100vw; height:100vh; overflow:hidden;`）にすべて収め、はみ出しやスクロールバーを出さないこと。\n" +
+                  "2. タイトル画面・プレイ画面・ゲームオーバー画面（リトライボタン付き）を必ず実装すること。\n" +
+                  "3. `resetGame()` 関数を実装し、開始時とリトライ時に全変数を初期化すること。\n" +
+                  "4. キー操作時は `e.preventDefault()` でスクロールを防ぎ、スマホ向けのタッチ操作にも対応すること。"
+                : "以下の仕様と操作方法をすべて反映した、'<!DOCTYPE html>' から始まり '</html>' で終わる完全な単一HTMLゲームを作成してください。\n" +
+                  "- ジャンル: " + genre + "\n" +
+                  "- 世界観・デザイン: " + style + "\n" +
+                  "- ゲームの内容・ルール: " + content + "\n" +
+                  "- 操作方法・難易度設定: " + controls + "\n\n" +
+                  "【実装ルール】\n" +
+                  "1. 16:9の横長画面（`width:100vw; height:100vh; overflow:hidden;`）に収め、タイトル・プレイ・ゲームオーバー画面を実装すること。\n" +
+                  "2. `resetGame()` 関数で全変数を初期化し、キー操作時は `e.preventDefault()` でスクロールを防ぐこと。";
+
+            const { response: gptRes, ok, data: gptData, rawText } = await fetchGameJson(WORKER_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    mode: 'game_groq',
+                    model: 'openai/gpt-oss-120b',
+                    systemPrompt: gptSystemPrompt,
+                    userPrompt: gptUserPrompt
+                })
+            });
+
+            if (!ok) {
+                throw new Error('GPTフォールバックの応答が不正でした: ' + rawText.slice(0, 120));
+            }
+            if (!gptRes.ok || gptData.error) {
+                const msg = gptData.error ? (gptData.error.message || JSON.stringify(gptData.error)) : ('HTTP ' + gptRes.status);
+                throw new Error('GPTフォールバックAPIエラー: ' + msg);
+            }
+            const text = gptData.choices?.[0]?.message?.content;
+            if (typeof text !== 'string' || !text.trim()) {
+                throw new Error('GPTフォールバックから有効なコードが返りませんでした。');
+            }
+            return text.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+        }
 
 async function executeGameGeneration() {
+    const gameName = gameNameInput.value.trim();
     const genre = gameGenre.value;
     const style = gameStyle.value;
     const content = gameContent.value.trim();
@@ -1113,7 +2806,7 @@ async function executeGameGeneration() {
         let rawResponse = "";
 
         // ==========================================
-        // パターンA：✨ 自動（Qwen デザイン ＋ Gemini ロジック → エラー時は GPT へ切替）
+        // パターンA：✨ 自動（Qwen デザイン → Gemini → Gemma → GPT）
         // ==========================================
         if (selectedEngine === 'auto') {
             setLoadingStatus('ステップ 1/2：Qwen でデザイン・UIを構築中...', 'Qwen が世界観と画面デザインを作成しています');
@@ -1131,7 +2824,7 @@ async function executeGameGeneration() {
 
             let designSkeleton = "";
             try {
-                const qwenRes = await fetch(WORKER_URL, {
+                const { response: qwenRes, ok: qwenJsonOk, data: qwenData } = await fetchGameJson(WORKER_URL, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -1141,9 +2834,11 @@ async function executeGameGeneration() {
                         userPrompt: designUserPrompt
                     })
                 });
-                const parsedQwen = await safeParseJsonResponse(qwenRes);
-                if (parsedQwen.ok && qwenRes.ok && parsedQwen.data.choices?.[0]?.message) {
-                    let rawDesign = (parsedQwen.data.choices[0].message.content || "")
+                if (!qwenJsonOk || !qwenRes.ok || (qwenData && qwenData.error)) {
+                    throw new Error('Qwenから有効なJSON応答がありませんでした。');
+                }
+                if (qwenData?.choices?.[0]?.message) {
+                    let rawDesign = (qwenData.choices[0].message.content || "")
                         .replace(/<think>[\s\S]*?<\/think>/gi, '')
                         .trim();
                     rawDesign = extractHtmlCode(rawDesign);
@@ -1153,15 +2848,19 @@ async function executeGameGeneration() {
                     } else if (rawDesign.toLowerCase().includes('<body') && !rawDesign.toLowerCase().includes('<script')) {
                         rawDesign += '\n<script>// GAME_LOGIC_HERE';
                     }
-                    if (rawDesign.toLowerCase().includes('<html')) {
+                    if (isUsableGameDesignSkeleton(rawDesign)) {
                         designSkeleton = rawDesign;
+                    } else {
+                        throw new Error('Qwenから有効なゲームデザインが返りませんでした。');
                     }
+                } else {
+                    throw new Error('Qwenから有効なゲームデザインが返りませんでした。');
                 }
             } catch (e) {
                 console.warn('Qwen step fallback:', e);
             }
 
-            const logicModel = geminiModelName.includes('lite') ? 'gemini-3.8-flash' : geminiModelName;
+            const logicModel = geminiModelName.includes('lite') ? 'gemini-3.5-flash-lite' : geminiModelName;
             setLoadingStatus('ステップ 2/2：Gemini でロジックを実装中...', 'Gemini が当たり判定・操作・演出を組み込んでいます');
 
             const logicSystemPrompt =
@@ -1181,7 +2880,7 @@ async function executeGameGeneration() {
 
             let geminiSucceeded = false;
             try {
-                const geminiRes = await fetch(WORKER_URL, {
+                const { response: geminiRes, ok: geminiJsonOk, data: geminiData } = await fetchGameJson(WORKER_URL, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -1196,24 +2895,61 @@ async function executeGameGeneration() {
                         }
                     })
                 });
-                const parsedGemini = await safeParseJsonResponse(geminiRes);
-                if (parsedGemini.ok && geminiRes.ok && !parsedGemini.data.error) {
-                    const candidate = parsedGemini.data.candidates?.[0];
+                if (!geminiJsonOk || !geminiRes.ok || (geminiData && geminiData.error)) {
+                    const errorMessage = geminiData && geminiData.error
+                        ? (geminiData.error.message || JSON.stringify(geminiData.error))
+                        : 'HTTP ' + geminiRes.status;
+                    throw new Error('Gemini APIエラー: ' + errorMessage);
+                }
+                {
+                    const candidate = geminiData?.candidates?.[0];
                     const geminiText = candidate?.content?.parts?.find(part => typeof part.text === 'string')?.text || "";
                     const candidateHtml = extractHtmlCode(geminiText).trim();
                     if (candidate?.finishReason !== 'MAX_TOKENS' && isCompleteGameHtml(candidateHtml)) {
                         rawResponse = candidateHtml;
                         geminiSucceeded = true;
+                    } else {
+                        throw new Error('Geminiから完全なゲームHTMLが返りませんでした。');
                     }
                 }
             } catch (geminiErr) {
-                console.warn('Gemini step failed, switching to GPT fallback:', geminiErr);
+                console.warn('Gemini step failed, switching to Gemma fallback:', geminiErr);
             }
 
             if (!geminiSucceeded) {
-                setLoadingStatus('Gemini 混雑のため GPT に自動切替中...', 'Qwen のデザインを活かしながら GPT がロジックを補完しています');
-                rawResponse = await generateLogicWithGptFallback(genre, style, content, controls, designSkeleton);
-                usedEngineLabel = '自動（Qwen+GPT補完）';
+                try {
+                    setLoadingStatus('Geminiの応答が不完全なため ERNIE に切替中...', 'ERNIE-5.5-Flash-Preview でゲームロジックを実装しています');
+                    rawResponse = await generateLogicWithOpenRouter(
+                        genre,
+                        style,
+                        content,
+                        controls,
+                        designSkeleton,
+                        'baidu/ernie-5.5-flash-preview:free',
+                        true
+                    );
+                    usedEngineLabel = '自動（Qwen+ERNIE補完）';
+                } catch (ernieErr) {
+                    console.warn('ERNIE step failed, switching to Gemma fallback:', ernieErr);
+                    try {
+                        setLoadingStatus('ERNIEの応答が不完全なため Gemma 4 26B に切替中...', 'Qwen のデザインを活かしてゲームロジックを実装しています');
+                        rawResponse = await generateLogicWithOpenRouter(
+                            genre,
+                            style,
+                            content,
+                            controls,
+                            designSkeleton,
+                            'google/gemma-4-26b-a4b-it:free',
+                            true
+                        );
+                        usedEngineLabel = '自動（Qwen+Gemma4-26B補完）';
+                    } catch (orErr) {
+                        console.warn('OpenRouter step failed, switching to GPT fallback:', orErr);
+                        setLoadingStatus('Gemmaの応答が不完全なため GPT に切替中...', 'Qwen のデザインを活かしてゲームロジックを実装しています');
+                        rawResponse = await generateLogicWithGptFallback(genre, style, content, controls, designSkeleton);
+                        usedEngineLabel = '自動（Qwen+GPT補完）';
+                    }
+                }
             }
 
         // ==========================================
@@ -1238,7 +2974,7 @@ async function executeGameGeneration() {
                 "3. `body` に `margin: 0; overflow: hidden;` を設定し、キー操作で画面がスクロールしないよう `e.preventDefault()` を入れること。\n" +
                 "4. `resetGame()` でリトライ時に全変数を初期化すること。";
 
-            const response = await fetch(WORKER_URL, {
+            const { response, ok: groqJsonOk, data, rawText } = await fetchGameJson(WORKER_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -1248,12 +2984,10 @@ async function executeGameGeneration() {
                     userPrompt: gamePrompt
                 })
             });
-            const parsedData = await safeParseJsonResponse(response);
-            if (!parsedData.ok) {
-                alert('⚠️ サーバー応答がタイムアウトまたは不正形式になりました（' + parsedData.rawText.slice(0, 120) + '）。');
+            if (!groqJsonOk) {
+                alert('⚠️ サーバー応答がタイムアウトまたは不正形式になりました（' + rawText.slice(0, 120) + '）。');
                 return;
             }
-            const data = parsedData.data;
             if (!response.ok || data.error) {
                 const errorMsg = data.error ? (data.error.message || JSON.stringify(data.error)) : 'ステータスコード: ' + response.status;
                 alert('Groq APIエラー:\n' + errorMsg);
@@ -1270,7 +3004,15 @@ async function executeGameGeneration() {
                 : "";
 
         // ==========================================
-        // パターンC：Gemini 単独指定
+        // パターンC：OpenRouter 単独指定
+        // ==========================================
+        } else if (selectedEngine.startsWith('openrouter:')) {
+            setLoadingStatus('ゲームを作成中...', 'OpenRouter エンジンがコードを構築しています');
+            const orModelId = selectedEngine.replace('openrouter:', '');
+            rawResponse = await generateLogicWithOpenRouter(genre, style, content, controls, '', orModelId);
+
+        // ==========================================
+        // パターンD：Gemini 単独指定
         // ==========================================
         } else {
             setLoadingStatus('ゲームを作成中...', 'Gemini がデザインとロジックを構築しています');
@@ -1286,7 +3028,7 @@ async function executeGameGeneration() {
                 "3. `resetGame()` 関数を必ず実装し、開始時とリトライ時に全変数とループを初期化して二重ループを防ぐこと。\n" +
                 "4. タイトル画面・プレイ画面・ゲームオーバー画面（リトライボタン付き）を実装し、`</html>` で完結させること。";
 
-            const response = await fetch(WORKER_URL, {
+            const { response, ok: geminiJsonOk, data, rawText } = await fetchGameJson(WORKER_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -1297,12 +3039,10 @@ async function executeGameGeneration() {
                     }
                 })
             });
-            const parsedData = await safeParseJsonResponse(response);
-            if (!parsedData.ok) {
-                alert('⚠️ サーバー応答がタイムアウトまたは不正形式になりました（' + parsedData.rawText.slice(0, 120) + '）。');
+            if (!geminiJsonOk) {
+                alert('⚠️ サーバー応答がタイムアウトまたは不正形式になりました（' + rawText.slice(0, 120) + '）。');
                 return;
             }
-            const data = parsedData.data;
             if (!response.ok || data.error) {
                 const errorMsg = typeof data.error === 'string'
                     ? data.error
@@ -1350,9 +3090,10 @@ if (!isCompleteGameHtml(cleanHtml)) {
         recreateGameBtn.disabled = false;
 
         const historySaved = saveStudioHistory('game', {
-            title: content.length > 20 ? content.substring(0, 20) + '...' : content,
+            title: gameName || (content.length > 20 ? content.substring(0, 20) + '...' : content),
             meta: genre + ' / ' + usedEngineLabel,
             code: cleanHtml,
+            gameName: gameName,
             genre: genre,
             style: style,
             content: content,
@@ -1373,6 +3114,14 @@ if (!isCompleteGameHtml(cleanHtml)) {
         gameLoadingOverlay.style.display = 'none';
     }
 }
+
+        function fitGamePreviewFrame() {
+            if (!gamePreviewFrame) return;
+            gamePreviewFrame.style.width = '100%';
+            gamePreviewFrame.style.height = '100%';
+        }
+
+        window.addEventListener('resize', fitGamePreviewFrame);
 
         // 「ゲームを作成する」ボタンを押したとき
         generateGameBtn.addEventListener('click', executeGameGeneration);
@@ -1434,17 +3183,30 @@ if (!isCompleteGameHtml(cleanHtml)) {
         });
 
         function getAccounts() {
-            let accounts = JSON.parse(localStorage.getItem('gemini_accounts'));
-            if (!accounts || accounts.length === 0) {
-                accounts = ['pass1234'];
-                localStorage.setItem('gemini_accounts', JSON.stringify(accounts));
+            let accounts = [];
+            try {
+                const parsed = JSON.parse(localStorage.getItem('gemini_accounts'));
+                if (Array.isArray(parsed)) {
+                    accounts = parsed.filter(acc => typeof acc === 'string' && acc.trim() !== '');
+                }
+            } catch (_) {
+                accounts = [];
             }
             return accounts;
         }
 
+        function getAccountDisplayName(accountName, index) {
+            const userName = localStorage.getItem('astral_user_name_' + accountName)?.trim();
+            return userName || `プロフィール ${index + 1}`;
+        }
+
         function getCurrentAccount() {
-            let current = localStorage.getItem('gemini_current_account');
             const accounts = getAccounts();
+            if (accounts.length === 0) {
+                localStorage.removeItem('gemini_current_account');
+                return '';
+            }
+            let current = localStorage.getItem('gemini_current_account');
             if (!current || !accounts.includes(current)) {
                 current = accounts[0];
                 localStorage.setItem('gemini_current_account', current);
@@ -1453,8 +3215,29 @@ if (!isCompleteGameHtml(cleanHtml)) {
         }
 
         function getChats(accountName) {
+            if (!accountName) {
+                return [{
+                    id: 'chat_guest',
+                    title: '新しいチャット',
+                    messages: [{ sender: 'ai', text: 'こんにちは！GoogleのGeminiをベースに拡張された「Astral AI」です。何かお手伝いできることはある？' }]
+                }];
+            }
             const key = 'gemini_chats_' + accountName;
-            let chats = JSON.parse(localStorage.getItem(key));
+            const storedChats = localStorage.getItem(key);
+            let chats = null;
+            if (storedChats) {
+                try {
+                    chats = JSON.parse(storedChats);
+                    if (!Array.isArray(chats)) {
+                        throw new Error('Stored chat history is not an array.');
+                    }
+                } catch (error) {
+                    console.error('Stored chat history could not be loaded:', error);
+                    const backupKey = key + '_corrupt_backup_' + Date.now();
+                    localStorage.setItem(backupKey, storedChats);
+                    chats = null;
+                }
+            }
             if (!chats || chats.length === 0) {
                 chats = [{
                     id: 'chat_' + Date.now(),
@@ -1467,6 +3250,7 @@ if (!isCompleteGameHtml(cleanHtml)) {
         }
 
         function saveChats(accountName, chats) {
+            if (!accountName) return;
             localStorage.setItem('gemini_chats_' + accountName, JSON.stringify(chats));
         }
 
@@ -1617,8 +3401,11 @@ if (!isCompleteGameHtml(cleanHtml)) {
         }
 
         function getCurrentChatId(accountName) {
-            let chatId = localStorage.getItem('gemini_current_chat_' + accountName);
             const chats = getChats(accountName);
+            if (!accountName) {
+                return chats[0].id;
+            }
+            let chatId = localStorage.getItem('gemini_current_chat_' + accountName);
             if (!chatId || !chats.find(c => c.id === chatId)) {
                 chatId = chats[0].id;
                 localStorage.setItem('gemini_current_chat_' + accountName, chatId);
@@ -1627,29 +3414,49 @@ if (!isCompleteGameHtml(cleanHtml)) {
         }
 
         function setCurrentChatId(accountName, chatId) {
+            if (!accountName) return;
             localStorage.setItem('gemini_current_chat_' + accountName, chatId);
         }
 
         function initApp() {
+            const initialMode = getTalkMode();
+            const initialProfile = getTalkProfile(initialMode);
+            if (isValidHeaderModel(initialProfile.model)) {
+                headerModelSelect.value = initialProfile.model;
+                localStorage.setItem('gemini_model_name', initialProfile.model);
+            } else {
+                headerModelSelect.value = DEFAULT_ASSISTANT_MODEL;
+                localStorage.setItem('gemini_model_name', DEFAULT_ASSISTANT_MODEL);
+            }
+            updateTalkModeUI(true);
             const savedModel = localStorage.getItem('gemini_model_name');
             if (savedModel && Array.from(headerModelSelect.options).some(opt => opt.value === savedModel)) {
                 headerModelSelect.value = savedModel;
             } else {
-                headerModelSelect.value = 'gemini-3.8-flash';
-                localStorage.setItem('gemini_model_name', 'gemini-3.8-flash');
+                headerModelSelect.value = 'gemini-3.5-flash-lite';
+                localStorage.setItem('gemini_model_name', 'gemini-3.5-flash-lite');
             }
 
             const accounts = getAccounts();
             const currentAccount = getCurrentAccount();
 
             accountSelect.innerHTML = '';
-            accounts.forEach(acc => {
+            if (accounts.length === 0) {
                 const opt = document.createElement('option');
-                opt.value = acc;
-                opt.textContent = '🔑 ' + acc;
-                if (acc === currentAccount) opt.selected = true;
+                opt.value = '';
+                opt.textContent = '（未登録）';
                 accountSelect.appendChild(opt);
-            });
+                accountSelect.disabled = true;
+            } else {
+                accountSelect.disabled = false;
+                accounts.forEach((acc, index) => {
+                    const opt = document.createElement('option');
+                    opt.value = acc;
+                    opt.textContent = '👤 ' + getAccountDisplayName(acc, index);
+                    if (acc === currentAccount) opt.selected = true;
+                    accountSelect.appendChild(opt);
+                });
+            }
 
             renderUsedPasswords();
             renderHistory();
@@ -1658,30 +3465,27 @@ if (!isCompleteGameHtml(cleanHtml)) {
 
         function renderUsedPasswords() {
             const accounts = getAccounts();
-            usedPasswordsList.innerHTML = '';
-            accounts.forEach(acc => {
-                const tag = document.createElement('span');
-                tag.classList.add('password-tag');
-                tag.textContent = acc;
-                usedPasswordsList.appendChild(tag);
-            });
+            usedPasswordsList.textContent = accounts.length
+                ? `${accounts.length}件のプロフィールキーを保存中（キーは非表示）`
+                : '未登録';
         }
 
         function renderHistory() {
             const currentAccount = getCurrentAccount();
-            const chats = getChats(currentAccount);
+            const chats = sortChatsWithPinnedFirst(getChats(currentAccount));
             const currentChatId = getCurrentChatId(currentAccount);
 
             historyList.innerHTML = '';
             chats.forEach(chat => {
+                const isActive = chat.id === currentChatId;
+                const row = document.createElement('div');
+                row.className = 'history-item-row' + (isActive ? ' active' : '');
+
                 const div = document.createElement('div');
-                div.classList.add('history-item');
-                div.textContent = chat.title;
-                if (chat.id === currentChatId) {
-                    div.classList.add('active');
-                    if (chatView.style.display !== 'none') {
-                        currentChatTitle.textContent = chat.title;
-                    }
+                div.className = 'history-item' + (isActive ? ' active' : '');
+                div.textContent = formatHistoryDisplayTitle(chat);
+                if (isActive && chatView.style.display !== 'none') {
+                    currentChatTitle.textContent = formatHistoryDisplayTitle(chat);
                 }
                 div.addEventListener('click', () => {
                     switchMode('chat');
@@ -1689,8 +3493,64 @@ if (!isCompleteGameHtml(cleanHtml)) {
                     renderHistory();
                     loadCurrentChatMessages();
                 });
-                historyList.appendChild(div);
+
+                const moreBtn = document.createElement('button');
+                moreBtn.type = 'button';
+                moreBtn.className = 'more-menu-btn';
+                moreBtn.title = '履歴の操作';
+                moreBtn.setAttribute('aria-label', '履歴の操作');
+                moreBtn.textContent = '⋮';
+                moreBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    openHistoryActionPopover(moreBtn, { kind: 'chat', id: chat.id, title: chat.title || '', pinned: Boolean(chat.pinned) });
+                });
+
+                row.appendChild(div);
+                row.appendChild(moreBtn);
+                historyList.appendChild(row);
             });
+        }
+
+function sortWithPinnedFirst(items) {
+            return (Array.isArray(items) ? items : [])
+                .filter(item => item && typeof item === 'object')
+                .map((item, idx) => ({ item, idx }))
+                .sort((a, b) => {
+                    const aPin = Boolean(a.item.pinned);
+                    const bPin = Boolean(b.item.pinned);
+                    if (aPin !== bPin) return aPin ? -1 : 1;
+                    if (aPin) {
+                        const aPinnedAt = Number(a.item.pinnedAt) || 0;
+                        const bPinnedAt = Number(b.item.pinnedAt) || 0;
+                        if (aPinnedAt !== bPinnedAt) return bPinnedAt - aPinnedAt;
+                    }
+                    return a.idx - b.idx;
+                })
+                .map(entry => entry.item);
+        }
+
+        function sortChatsWithPinnedFirst(chats) {
+            return chats
+                .map((chat, idx) => ({ chat, idx }))
+                .sort((a, b) => {
+                    const aPinned = Boolean(a.chat.pinned);
+                    const bPinned = Boolean(b.chat.pinned);
+                    if (aPinned !== bPinned) return aPinned ? -1 : 1;
+
+                    if (aPinned) {
+                        const aPinnedAt = Number(a.chat.pinnedAt) || 0;
+                        const bPinnedAt = Number(b.chat.pinnedAt) || 0;
+                        if (aPinnedAt !== bPinnedAt) return bPinnedAt - aPinnedAt;
+                    }
+
+                    return a.idx - b.idx;
+                })
+                .map(entry => entry.chat);
+        }
+
+        function formatHistoryDisplayTitle(item) {
+            const base = item.title || '無題';
+            return item.pinned ? `📍 ${base}` : base;
         }
 
         function loadCurrentChatMessages() {
@@ -1726,7 +3586,7 @@ if (!isCompleteGameHtml(cleanHtml)) {
             for (const message of chat.messages) {
                 if (renderToken !== chatRenderToken) return;
                 try {
-                    await renderChatMessage(message, renderToken);
+                    await renderChatMessage(message, renderToken, new Map(), chat, chats, accountName);
                 } catch (error) {
                     console.error('Chat message rendering failed:', error);
                     addMessageElement('添付ファイルを表示できませんでした。', 'error');
@@ -1734,9 +3594,13 @@ if (!isCompleteGameHtml(cleanHtml)) {
             }
         }
 
-        async function renderChatMessage(message, renderToken, transientAttachments = new Map()) {
+        async function renderChatMessage(message, renderToken, transientAttachments = new Map(), chat = null, chats = null, accountName = '') {
             if (message.sender !== 'user') {
-                return addMessageElement(message.text || '', message.sender);
+                const messageDiv = addMessageElement(message.text || '', message.sender);
+                if (message.sender === 'ai' && chat && chats && accountName) {
+                    messageDiv.appendChild(createAiActionBar(message, messageDiv, chat, accountName, chats));
+                }
+                return messageDiv;
             }
 
             const messageDiv = document.createElement('div');
@@ -1804,15 +3668,45 @@ if (!isCompleteGameHtml(cleanHtml)) {
             return messageDiv;
         }
 
+        function renderMarkdownWithMath(targetEl, rawText) {
+            const text = String(rawText ?? '');
+            const mathBlocks = [];
+
+            // $$...$$ と $...$ を一時プレースホルダーに退避して Markdown の干渉を防ぐ
+            const protectedText = text.replace(/\$\$([\s\S]+?)\$\$|\$(?!\$)((?:\\.|[^$\n])+?)\$/g, (match) => {
+                const token = `@@KATEX_TOKEN_${mathBlocks.length}@@`;
+                mathBlocks.push(match);
+                return token;
+            });
+
+            let html = (window.marked && typeof window.marked.parse === 'function')
+                ? window.marked.parse(protectedText)
+                : escapeHtml(protectedText).replace(/\n/g, '<br>');
+
+            // 退避した数式を復元
+            html = html.replace(/@@KATEX_TOKEN_(\d+)@@/g, (_, idx) => mathBlocks[Number(idx)] ?? '');
+            html = window.DOMPurify && typeof window.DOMPurify.sanitize === 'function'
+                ? window.DOMPurify.sanitize(html)
+                : escapeHtml(text).replace(/\n/g, '<br>');
+            targetEl.innerHTML = html;
+
+            if (typeof window.renderMathInElement === 'function') {
+                window.renderMathInElement(targetEl, {
+                    delimiters: [
+                        { left: '$$', right: '$$', display: true },
+                        { left: '$', right: '$', display: false }
+                    ],
+                    throwOnError: false,
+                    ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+                });
+            }
+        }
+
         function addMessageElement(content, sender) {
             const messageDiv = document.createElement('div');
             messageDiv.classList.add('message', sender);
             if (sender === 'ai') {
-                if (window.marked && typeof window.marked.parse === 'function') {
-                    messageDiv.innerHTML = window.marked.parse(content);
-                } else {
-                    messageDiv.textContent = content;
-                }
+                renderMarkdownWithMath(messageDiv, content);
             } else {
                 messageDiv.textContent = content;
             }
@@ -1832,22 +3726,33 @@ if (!isCompleteGameHtml(cleanHtml)) {
         }
 
         headerModelSelect.addEventListener('change', (e) => {
-            localStorage.setItem('gemini_model_name', e.target.value);
+            const selectedModel = e.target.value;
+            const currentMode = getTalkMode();
+            localStorage.setItem('gemini_model_name', selectedModel);
+            localStorage.setItem(
+                currentMode === 'chat' ? 'astral_casual_model' : 'astral_assistant_model',
+                selectedModel
+            );
+            updateTalkModeUI(false);
         });
 
         accountSelect.addEventListener('change', (e) => {
-            localStorage.setItem('gemini_current_account', e.target.value);
-            renderHistory();
-            loadCurrentChatMessages();
-            renderAllStudioHistories(); // ← この1行を追加
-        });
+        localStorage.setItem('gemini_current_account', e.target.value);
+        renderHistory();
+        loadCurrentChatMessages();
+        renderAllStudioHistories();
+    });
 
         addAccountBtn.addEventListener('click', () => {
             const newPass = newAccountInput.value.trim();
             if (!newPass) return;
+            if (newPass.length < 4) {
+                alert('プロフィールキーは4文字以上で入力してください。');
+                return;
+            }
             const accounts = getAccounts();
             if (accounts.includes(newPass)) {
-                alert('⚠️ そのパスワード「' + newPass + '」はすでに使用されています！');
+                alert('⚠️ このプロフィールキーはすでに登録されています。');
                 return;
             }
             accounts.push(newPass);
@@ -1873,246 +3778,910 @@ if (!isCompleteGameHtml(cleanHtml)) {
             loadCurrentChatMessages();
         });
 
-        fileInput.addEventListener('change', (e) => {
-            if (e.target.files && e.target.files[0]) {
-                selectedFile = e.target.files[0];
-                fileNameDisplay.textContent = '📎 ' + selectedFile.name;
-                filePreviewBar.style.display = 'flex';
+        function isPhotoFile(file) {
+            if (!file) return false;
+            if (typeof file.type === 'string' && file.type.startsWith('image/')) return true;
+            return /\.(jpe?g|png|gif|webp|bmp|heic|heif|avif)$/i.test(file.name || '');
+        }
+
+        function formatMb(bytes) {
+            return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+        }
+
+        function getJstDayBucketKey(nowMs = Date.now()) {
+            const jstOffsetMs = 9 * 60 * 60 * 1000;
+            const shifted = new Date(nowMs + jstOffsetMs - PHOTO_LIMITS.resetHourJst * 60 * 60 * 1000);
+            const y = shifted.getUTCFullYear();
+            const m = String(shifted.getUTCMonth() + 1).padStart(2, '0');
+            const d = String(shifted.getUTCDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function loadPhotoUsage(nowMs = Date.now()) {
+            const currentDayKey = getJstDayBucketKey(nowMs);
+            let parsed = null;
+            try {
+                parsed = JSON.parse(localStorage.getItem(PHOTO_USAGE_STORAGE_KEY) || 'null');
+            } catch (_) {
+                parsed = null;
             }
+
+            const dayBucket = (parsed && parsed.dayKey === currentDayKey && parsed.day)
+                ? {
+                    count: Math.max(0, Number(parsed.day.count) || 0),
+                    bytes: Math.max(0, Number(parsed.day.bytes) || 0)
+                }
+                : { count: 0, bytes: 0 };
+
+            const recentEvents = (parsed && Array.isArray(parsed.events))
+                ? parsed.events.filter(ev => ev && typeof ev.ts === 'number' && ev.ts <= nowMs && (nowMs - ev.ts) < 60000)
+                : [];
+
+            return {
+                dayKey: currentDayKey,
+                day: dayBucket,
+                events: recentEvents
+            };
+        }
+
+        function savePhotoUsage(usage) {
+            try {
+                localStorage.setItem(PHOTO_USAGE_STORAGE_KEY, JSON.stringify(usage));
+            } catch (error) {
+                console.warn('Photo usage could not be saved:', error);
+            }
+        }
+
+        function validateSelectedFiles(files, nowMs = Date.now()) {
+            const videoCheck = validateSelectedVideos(files, nowMs);
+            if (!videoCheck.ok) {
+                return videoCheck;
+            }
+
+            const photoFiles = files.filter(isPhotoFile);
+            if (photoFiles.length === 0) {
+                return {
+                    ok: true,
+                    photoCount: 0,
+                    photoBytes: 0,
+                    videoCount: videoCheck.videoCount || 0,
+                    videoBytes: videoCheck.videoBytes || 0
+                };
+            }
+
+            if (photoFiles.length > PHOTO_LIMITS.perSendCount) {
+                return { ok: false, message: `一回に送信できる量は${PHOTO_LIMITS.perSendCount}枚までです。` };
+            }
+            for (const photo of photoFiles) {
+                if (photo.size > PHOTO_LIMITS.perFileBytes) {
+                    return { ok: false, message: `この写真の容量が大きすぎます。${formatMb(photo.size)}` };
+                }
+            }
+
+            const batchPhotoBytes = photoFiles.reduce((sum, file) => sum + (Number(file.size) || 0), 0);
+            const usage = loadPhotoUsage(nowMs);
+
+            const minuteCount = usage.events.reduce((sum, event) => sum + (Number(event.count) || 0), 0);
+            const minuteBytes = usage.events.reduce((sum, event) => sum + (Number(event.bytes) || 0), 0);
+            if (minuteCount + photoFiles.length > PHOTO_LIMITS.perMinuteCount) {
+                return { ok: false, message: `1分間に送信できる量は${PHOTO_LIMITS.perMinuteCount}枚までです。` };
+            }
+            if (minuteBytes + batchPhotoBytes > PHOTO_LIMITS.perMinuteBytes) {
+                return { ok: false, message: `1分間の写真送信容量（${formatMb(PHOTO_LIMITS.perMinuteBytes)}）を超えています。${formatMb(batchPhotoBytes)}` };
+            }
+
+            if (usage.day.count + photoFiles.length > PHOTO_LIMITS.perDayCount ||
+                usage.day.bytes + batchPhotoBytes > PHOTO_LIMITS.perDayBytes) {
+                return { ok: false, message: '1日の送信量制限を超えました。毎日3:00amに制限がリセットされます。' };
+            }
+
+            return {
+                ok: true,
+                photoCount: photoFiles.length,
+                photoBytes: batchPhotoBytes,
+                videoCount: videoCheck.videoCount || 0,
+                videoBytes: videoCheck.videoBytes || 0
+            };
+        }
+
+        function recordPhotoUsage(photoCount, photoBytes, nowMs = Date.now()) {
+            if (!photoCount || photoCount <= 0) return;
+            const usage = loadPhotoUsage(nowMs);
+            usage.day.count += photoCount;
+            usage.day.bytes += photoBytes;
+            usage.events.push({ ts: nowMs, count: photoCount, bytes: photoBytes });
+            savePhotoUsage(usage);
+        }
+
+        function renderSelectedFilesPreview() {
+            if (!selectedFiles.length) {
+                filePreviewBar.style.display = 'none';
+                fileNameDisplay.innerHTML = '';
+                return;
+            }
+
+            fileNameDisplay.innerHTML = '';
+            selectedFiles.forEach((file, idx) => {
+                const chip = document.createElement('span');
+                chip.style.cssText = 'display:inline-flex;align-items:center;gap:6px;background:#0f172a;border:1px solid #334155;padding:3px 8px;border-radius:6px;color:#e2e8f0;';
+
+                const label = document.createElement('span');
+                label.textContent = `📎 ${file.name} (${formatMb(file.size)})`;
+
+                const deleteButton = document.createElement('button');
+                deleteButton.type = 'button';
+                deleteButton.textContent = '×';
+                deleteButton.style.cssText = 'background:none;border:none;color:#f87171;cursor:pointer;font-weight:bold;padding:0 2px;';
+                deleteButton.addEventListener('click', () => {
+                    selectedFiles.splice(idx, 1);
+                    fileInput.value = '';
+                    renderSelectedFilesPreview();
+                });
+
+                chip.appendChild(label);
+                chip.appendChild(deleteButton);
+                fileNameDisplay.appendChild(chip);
+            });
+            filePreviewBar.style.display = 'flex';
+        }
+
+        fileInput.addEventListener('change', (e) => {
+            const incoming = Array.from(e.target.files || []);
+            if (!incoming.length) return;
+
+            const merged = selectedFiles.concat(incoming);
+            const check = validateSelectedFiles(merged);
+            if (!check.ok) {
+                alert(check.message);
+                fileInput.value = '';
+                return;
+            }
+
+            selectedFiles = merged;
+            fileInput.value = '';
+            renderSelectedFilesPreview();
         });
 
         removeFileBtn.addEventListener('click', () => {
-            selectedFile = null;
+            selectedFiles = [];
             fileInput.value = '';
-            filePreviewBar.style.display = 'none';
+            renderSelectedFilesPreview();
         });
 
-        function convertFileToBase64(file) {
+        function convertFileToBase64(file, signal = null) {
             return new Promise((resolve, reject) => {
                 const reader = new FileReader();
+                const cleanup = () => signal?.removeEventListener('abort', handleAbort);
+                const handleAbort = () => reader.abort();
+                if (signal?.aborted) {
+                    reject(new DOMException('The operation was aborted.', 'AbortError'));
+                    return;
+                }
+                signal?.addEventListener('abort', handleAbort, { once: true });
                 reader.readAsDataURL(file);
-                reader.onload = () => resolve(reader.result);
-                reader.onerror = (error) => reject(error);
+                reader.onload = () => {
+                    cleanup();
+                    resolve(reader.result);
+                };
+                reader.onerror = () => {
+                    cleanup();
+                    reject(reader.error || new Error('ファイルを読み込めませんでした。'));
+                };
+                reader.onabort = () => {
+                    cleanup();
+                    reject(new DOMException('The operation was aborted.', 'AbortError'));
+                };
             });
         }
 
-        async function getGeminiResponse(userPrompt, fileObj, historyMessages) {
-            const modelName = headerModelSelect.value;
-            const userInstruction = localStorage.getItem('gemini_system_instruction') || '';
-
-            let systemInstruction = 
-                "【基本プロフィール】\n" +
-                "・名前: Astral（アストラル）\n" +
-                "・開発拠点: Astral Lab（開発者: Ryu）\n" +
-                "・正体: GoogleのGeminiをベースに、独自のUIやゲーム・画像生成スタジオ機能などがコードで拡張された次世代AIアシスタント。\n\n" +
-                "【会話のスタイル・多様性ルール】\n" +
-                "・毎回同じようなテンプレートを使わず、質問のニュアンスに合わせて表現や語尾を柔軟に変えてください。\n" +
-                "・自分の開発経緯や『Geminiベースである』という設定は、ユーザーから直接質問されたときだけ答えてください。普段の会話で自分から名乗ったり前置きしたりするのは禁止です。";
-
-            if (userInstruction.trim() !== "") {
-                systemInstruction += "\n\n【ユーザー指定の性格・口調（最優先で演じること）】\n" + userInstruction;
-            }
-
-            const loadingDiv = addMessageElement('考え中...', 'ai');
-            
-            const parts = [];
-            if (fileObj) {
-                try {
-                    const dataUrl = await convertFileToBase64(fileObj);
-                    const fileBase64ForApi = dataUrl.split(',')[1];
-                    parts.push({ inline_data: { mime_type: fileObj.type, data: fileBase64ForApi } });
-                } catch (err) {
-                    loadingDiv.remove();
-                    return { error: 'ファイルの読み込みに失敗しました。' };
-                }
-            }
-
-            if (userPrompt) {
-                parts.push({ text: userPrompt });
-            } else if (fileObj && !userPrompt) {
-                parts.push({ text: "このファイルについて説明してください。" });
-            }
-
-            const contentsHistory = [];
-            try {
-                if (historyMessages) {
-                    for (const msg of historyMessages) {
-                        if (msg.sender === 'user') {
-                            const historicalParts = [];
-                            const attachments = Array.isArray(msg.attachments) ? msg.attachments : [];
-                            if (attachments.length) {
-                                for (const attachment of attachments) {
-                                    const stored = await getChatAttachment(attachment.id);
-                                    if (!stored || !stored.blob) {
-                                        throw new Error('会話履歴の添付ファイルを読み込めませんでした: ' + (attachment.name || '添付ファイル'));
-                                    }
-                                    const dataUrl = await convertFileToBase64(stored.blob);
-                                    historicalParts.push({
-                                        inline_data: {
-                                            mime_type: attachment.type || stored.type || 'application/octet-stream',
-                                            data: dataUrl.split(',')[1]
-                                        }
-                                    });
-                                }
-                            } else {
-                                getLegacyChatMedia(msg).forEach(media => {
-                                    historicalParts.push({
-                                        inline_data: {
-                                            mime_type: getDataUrlMimeType(media.dataUrl),
-                                            data: media.dataUrl.split(',')[1]
-                                        }
-                                    });
-                                });
-                            }
-
-                            const text = getLegacyChatText(msg);
-                            if (text) historicalParts.push({ text: text });
-                            if (historicalParts.length) {
-                                contentsHistory.push({ role: 'user', parts: historicalParts });
-                            }
-                        } else if (msg.sender === 'ai') {
-                            contentsHistory.push({ role: 'model', parts: [{ text: msg.text }] });
-                        }
-                    }
-                }
-            } catch (err) {
-                console.error('Chat history attachment load failed:', err);
-                loadingDiv.remove();
-                return { error: '過去の添付ファイルを読み込めませんでした。添付を再選択して送信してください。' };
-            }
-            contentsHistory.push({ role: 'user', parts: parts });
-
-            const payload = {
-                contents: contentsHistory,
-                system_instruction: { parts: [{ text: systemInstruction }] }
+        async function uploadVideoFileToWorker(file, signal = null) {
+            const fileName = file.name || 'video.mp4';
+            const mimeType = file.type || 'video/mp4';
+            const fileSize = file.size;
+            const getErrorMessage = (error, fallback) => {
+                if (typeof error === 'string' && error.trim()) return error;
+                if (error && typeof error.message === 'string' && error.message.trim()) return error.message;
+                return fallback;
             };
 
+            let uploadRes;
             try {
-                const response = await fetch(WORKER_URL, {
+                uploadRes = await fetch(`${WORKER_URL}?mode=proxy_video_upload`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/octet-stream',
+                        'X-File-Name': encodeURIComponent(fileName),
+                        'X-Mime-Type': mimeType,
+                        'X-File-Size': String(fileSize)
+                    },
+                    body: file,
+                    signal: signal || undefined
+                });
+            } catch (error) {
+                throw new Error(`動画をWorkerへ転送できませんでした: ${getErrorMessage(error, '通信エラー')}`);
+            }
+
+            let uploadData;
+            try {
+                uploadData = await uploadRes.json();
+            } catch (_) {
+                throw new Error(`Workerの動画アップロード応答を解析できませんでした（HTTP ${uploadRes.status}）。`);
+            }
+
+            if (!uploadRes.ok || uploadData.error || !uploadData.name) {
+                throw new Error(getErrorMessage(
+                    uploadData.error,
+                    `Worker経由の動画アップロードに失敗しました（HTTP ${uploadRes.status}）。`
+                ));
+            }
+
+            const resourceName = uploadData.name;
+
+            let waitRes;
+            try {
+                waitRes = await fetch(`${WORKER_URL}?mode=wait_video_active`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ model: modelName, payload: payload })
+                    body: JSON.stringify({ name: resourceName, mimeType: uploadData.mimeType || mimeType }),
+                    signal: signal || undefined
                 });
-                const data = await response.json();
-                loadingDiv.remove();
-
-                if (!response.ok || data.error) {
-                    const errorDetail = typeof data.error === 'string'
-                        ? data.error
-                        : data.error && data.error.message;
-                    return { error: 'APIエラー: ' + (errorDetail || 'HTTP ' + response.status) };
-                }
-
-                const text = data.candidates?.[0]?.content?.parts?.find(part => typeof part.text === 'string')?.text;
-                if (typeof text !== 'string' || !text.trim()) {
-                    return { error: 'AIから有効なテキスト応答が得られませんでした。' };
-                }
-                return { text: text };
-            } catch (err) {
-                loadingDiv.remove();
-                return { error: '通信エラーが発生しました。' };
-            }
-        }
-
-        let isSending = false;
-        async function handleSend() {
-            if (isSending) return;
-            const text = userInput.value.trim();
-            const currentFile = selectedFile;
-            if (!text && !currentFile) return;
-            if (!checkRateLimit()) return;
-
-            isSending = true;
-            sendBtn.disabled = true;
-            let currentAccount;
-            let chats;
-            let chat;
-            let historyMessages = [];
-            let storedAttachment = null;
-            let attachmentPersisted = false;
-
-            try {
-                currentAccount = getCurrentAccount();
-                chats = getChats(currentAccount);
-                const currentChatId = getCurrentChatId(currentAccount);
-                chat = chats.find(c => c.id === currentChatId);
-                historyMessages = chat ? chat.messages.slice() : [];
-
-                if (currentFile) storedAttachment = await storeChatAttachment(currentFile);
-                const userMessage = {
-                    sender: 'user',
-                    text: text,
-                    promptText: text || 'このファイルについて説明してください。',
-                    attachments: storedAttachment ? [storedAttachment] : []
-                };
-                const transientAttachments = storedAttachment
-                    ? new Map([[storedAttachment.id, currentFile]])
-                    : new Map();
-                await renderChatMessage(userMessage, chatRenderToken, transientAttachments);
-
-                if (chat) {
-                    if (chat.title === '新しいチャット' && text) {
-                        chat.title = text.length > 15 ? text.substring(0, 15) + '...' : text;
-                    }
-                    chat.messages.push(userMessage);
-                    try {
-                        saveChats(currentAccount, chats);
-                        attachmentPersisted = true;
-                    } catch (storageError) {
-                        chat.messages.pop();
-                        throw new Error('会話履歴を保存できませんでした。ブラウザーの保存容量を確認してください。');
-                    }
-                    renderHistory();
-                }
-
-                userInput.value = '';
-                selectedFile = null;
-                fileInput.value = '';
-                filePreviewBar.style.display = 'none';
-
-                const result = await getGeminiResponse(text, currentFile, historyMessages);
-                if (result.error) {
-                    addMessageElement(result.error, 'error');
-                    if (chat) chat.messages.push({ sender: 'error', text: result.error });
-                } else {
-                    addMessageElement(result.text, 'ai');
-                    if (chat) chat.messages.push({ sender: 'ai', text: result.text });
-                }
-                if (chat) saveChats(currentAccount, chats);
             } catch (error) {
-                console.error('Message send failed:', error);
-                if (storedAttachment && !attachmentPersisted) {
-                    try {
-                        await deleteChatAttachment(storedAttachment.id);
-                    } catch (cleanupError) {
-                        console.error('Unreferenced chat attachment cleanup failed:', cleanupError);
-                    }
+                throw new Error(`動画処理状態の確認でWorkerに接続できませんでした: ${getErrorMessage(error, '通信エラー')}`);
+            }
+
+            let activeData;
+            try {
+                activeData = await waitRes.json();
+            } catch (_) {
+                throw new Error(`動画処理状態の応答を解析できませんでした（HTTP ${waitRes.status}）。`);
+            }
+
+            if (!waitRes.ok || activeData.error || !activeData.fileUri) {
+                throw new Error(getErrorMessage(
+                    activeData.error,
+                    `動画の有効化待ちに失敗しました（HTTP ${waitRes.status}）。`
+                ));
+            }
+
+            return {
+                fileUri: activeData.fileUri,
+                mimeType: activeData.mimeType || mimeType,
+                name: activeData.name || resourceName
+            };
+        }
+
+async function saveAttachmentFileDataCache(attachmentId, fileDataInfo) {
+    if (!attachmentId || !fileDataInfo?.fileUri) return;
+    try {
+        const db = await openChatAttachmentDb();
+        await new Promise((resolve) => {
+            const tx = db.transaction(CHAT_ATTACHMENT_STORE_NAME, 'readwrite');
+            const store = tx.objectStore(CHAT_ATTACHMENT_STORE_NAME);
+            const getReq = store.get(attachmentId);
+            getReq.onsuccess = () => {
+                const record = getReq.result;
+                if (record) {
+                    record.fileData = {
+                        fileUri: fileDataInfo.fileUri,
+                        mimeType: fileDataInfo.mimeType
+                    };
+                    store.put(record);
                 }
-                const errorText = error instanceof Error
-                    ? error.message
-                    : 'メッセージを送信できませんでした。もう一度お試しください。';
-                addMessageElement(errorText, 'error');
-                if (chat) {
-                    chat.messages.push({ sender: 'error', text: errorText });
-                    try {
-                        saveChats(currentAccount, chats);
-                    } catch (storageError) {
-                        console.error('Chat error message could not be saved:', storageError);
-                        addMessageElement('エラー内容を会話履歴に保存できませんでした。', 'error');
+            };
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+            tx.onabort = () => resolve();
+        });
+    } catch (e) {
+        console.warn('fileData cache save skipped:', e);
+    }
+}
+
+async function buildVideoPartFromBlobOrRecord(blob, fallbackMimeType, attachmentId = null, existingFileData = null, signal = null) {
+    if (existingFileData && existingFileData.fileUri) {
+        return {
+            file_data: {
+                file_uri: existingFileData.fileUri,
+                mime_type: existingFileData.mimeType || fallbackMimeType || 'video/mp4'
+            }
+        };
+    }
+
+    const fileForUpload = (blob instanceof File)
+        ? blob
+        : new File([blob], 'video.mp4', { type: fallbackMimeType || blob.type || 'video/mp4' });
+
+    const uploaded = await uploadVideoFileToWorker(fileForUpload, signal);
+    if (attachmentId) {
+        await saveAttachmentFileDataCache(attachmentId, uploaded);
+    }
+
+    return {
+        file_data: {
+            file_uri: uploaded.fileUri,
+            mime_type: uploaded.mimeType
+        }
+    };
+}
+
+const CHAT_TIMEOUT_MS = 120000; // 120秒タイムアウト
+let activeChatAbortController = null;
+let isGeneratingChat = false;
+
+function renderSendButtonState(generating) {
+    isGeneratingChat = generating;
+    if (!sendBtn) return;
+    sendBtn.disabled = false;
+    if (generating) {
+        sendBtn.classList.add('is-generating');
+        sendBtn.title = '返答を停止';
+        sendBtn.setAttribute('aria-label', '返答を停止');
+        sendBtn.innerHTML = '<span class="stop-square-icon" aria-hidden="true"></span>';
+    } else {
+        sendBtn.classList.remove('is-generating');
+        sendBtn.title = '送信';
+        sendBtn.setAttribute('aria-label', '送信');
+        sendBtn.innerHTML = `
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+        `;
+    }
+}
+renderSendButtonState(false);
+
+function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) {
+    const bar = document.createElement('div');
+    bar.className = 'ai-action-bar';
+
+    const makeBtn = (title, ariaLabel, svgHtml) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'ai-action-btn';
+        btn.title = title;
+        btn.setAttribute('aria-label', ariaLabel);
+        btn.innerHTML = svgHtml;
+        return btn;
+    };
+
+    // ① コピーボタン（一番左）
+    const copyBtn = makeBtn(
+        '回答をコピー',
+        '回答をコピー',
+        `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>`
+    );
+    copyBtn.addEventListener('click', async () => {
+        const plain = messageObj.text || '';
+        try {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(plain);
+            } else {
+                const ta = document.createElement('textarea');
+                ta.value = plain;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                ta.remove();
+            }
+            copyBtn.classList.add('copied');
+            setTimeout(() => copyBtn.classList.remove('copied'), 1400);
+        } catch (err) {
+            console.error('Copy failed:', err);
+        }
+    });
+
+    // ② いい回答（押すと黒く塗りつぶし）
+    const likeBtn = makeBtn(
+        'いい回答',
+        'いい回答',
+        `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"></path>
+        </svg>`
+    );
+
+    // ③ 悪い回答（押すと黒く塗りつぶし）
+    const dislikeBtn = makeBtn(
+        '悪い回答',
+        '悪い回答',
+        `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"></path>
+        </svg>`
+    );
+
+    const syncFeedbackState = () => {
+        likeBtn.classList.toggle('active-feedback', messageObj.feedback === 'like');
+        dislikeBtn.classList.toggle('active-feedback', messageObj.feedback === 'dislike');
+    };
+    syncFeedbackState();
+
+    likeBtn.addEventListener('click', () => {
+        messageObj.feedback = messageObj.feedback === 'like' ? null : 'like';
+        syncFeedbackState();
+        if (chat && currentAccount && chats) saveChats(currentAccount, chats);
+    });
+
+    dislikeBtn.addEventListener('click', () => {
+        messageObj.feedback = messageObj.feedback === 'dislike' ? null : 'dislike';
+        syncFeedbackState();
+        if (chat && currentAccount && chats) saveChats(currentAccount, chats);
+    });
+
+    // ④ やり直しボタン（現在の回答を消して、もう一回データを送り新しい回答を生成）
+    const retryBtn = makeBtn(
+        'やり直す',
+        'やり直す',
+        `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+        </svg>`
+    );
+    const isLatestResponse = () => chat?.messages?.[chat.messages.length - 1] === messageObj;
+    retryBtn.disabled = !isLatestResponse();
+    if (retryBtn.disabled) {
+        retryBtn.title = '最新の回答のみ再生成できます';
+        retryBtn.setAttribute('aria-label', '最新の回答のみ再生成できます');
+    }
+    retryBtn.addEventListener('click', async () => {
+        if (isGeneratingChat || !chat || !currentAccount || !chats) return;
+        const aiIndex = chat.messages.indexOf(messageObj);
+        if (aiIndex === -1) return;
+        if (aiIndex !== chat.messages.length - 1) {
+            retryBtn.disabled = true;
+            retryBtn.title = '最新の回答のみ再生成できます';
+            retryBtn.setAttribute('aria-label', '最新の回答のみ再生成できます');
+            return;
+        }
+
+        // 直前のユーザーメッセージを特定（添付ファイルがあれば復元）
+        let targetUserIndex = -1;
+        for (let i = aiIndex - 1; i >= 0; i--) {
+            if (chat.messages[i]?.sender === 'user') {
+                targetUserIndex = i;
+                break;
+            }
+        }
+        if (targetUserIndex === -1) return;
+
+        const targetUserMsg = chat.messages[targetUserIndex];
+        const historyBeforeUser = chat.messages.slice(0, targetUserIndex);
+        const retryRenderToken = chatRenderToken;
+        const isSelectedConversation = () =>
+            currentAccount === getCurrentAccount() &&
+            chat.id === getCurrentChatId(currentAccount);
+        const isCurrentConversation = () =>
+            isSelectedConversation() && retryRenderToken === chatRenderToken;
+
+        const promptText = typeof targetUserMsg.text === 'string' ? targetUserMsg.text : '';
+        renderSendButtonState(true);
+        const controller = new AbortController();
+        activeChatAbortController = controller;
+
+        try {
+            const restoredFiles = [];
+            if (Array.isArray(targetUserMsg.attachments)) {
+                for (const att of targetUserMsg.attachments) {
+                    if (controller.signal.aborted) {
+                        if (isCurrentConversation()) addMessageElement('回答の生成を停止しました。元の回答は保持されています。', 'error');
+                        return;
                     }
+                    let rec;
+                    try {
+                        rec = await getChatAttachment(att.id);
+                    } catch (error) {
+                        throw new Error(`添付ファイル「${att.name || 'ファイル'}」を再読み込みできませんでした。元の回答は保持されています。`);
+                    }
+                    if (!rec?.blob) {
+                        throw new Error(`添付ファイル「${att.name || 'ファイル'}」が見つかりません。元の回答は保持されています。`);
+                    }
+                    restoredFiles.push(new File([rec.blob], att.name || 'file', { type: att.type || rec.type || 'application/octet-stream' }));
                 }
-            } finally {
-                isSending = false;
-                sendBtn.disabled = false;
+            }
+
+            const res = await getGeminiResponse(promptText, restoredFiles, historyBeforeUser, controller.signal, isCurrentConversation);
+            if (res.aborted) {
+                if (isCurrentConversation()) addMessageElement('回答の生成を停止しました。元の回答は保持されています。', 'error');
+            } else if (res.error) {
+                if (isCurrentConversation()) addMessageElement(`${res.error} 元の回答は保持されています。`, 'error');
+            } else {
+                const newAiMsg = { sender: 'ai', text: res.text, feedback: null };
+                chat.messages.splice(aiIndex, 1, newAiMsg);
+                saveChats(currentAccount, chats);
+                if (isCurrentConversation()) {
+                    const newDiv = addMessageElement(newAiMsg.text, 'ai');
+                    newDiv.appendChild(createAiActionBar(newAiMsg, newDiv, chat, currentAccount, chats));
+                    messageDiv.remove();
+                }
+            }
+            if (isSelectedConversation() && retryRenderToken !== chatRenderToken) {
+                loadCurrentChatMessages();
+            }
+        } catch (error) {
+            console.error('Retrying AI response failed:', error);
+            if (isCurrentConversation()) {
+                addMessageElement(error instanceof Error ? error.message : '回答を再生成できませんでした。元の回答は保持されています。', 'error');
+            }
+        } finally {
+            if (activeChatAbortController === controller) {
+                activeChatAbortController = null;
+            }
+            renderSendButtonState(false);
+        }
+    });
+
+    // ⑤ 横向きの三点リーダー（まずはボタンのみ）
+    const moreDotsBtn = makeBtn(
+        'その他',
+        'その他',
+        `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <circle cx="5" cy="12" r="2"></circle>
+            <circle cx="12" cy="12" r="2"></circle>
+            <circle cx="19" cy="12" r="2"></circle>
+        </svg>`
+    );
+
+    bar.append(copyBtn, likeBtn, dislikeBtn, retryBtn, moreDotsBtn);
+    return bar;
+}
+
+        async function getGeminiResponse(userPrompt, files, historyMessages, externalSignal = null, isCurrentConversation = () => true) {
+    const currentFiles = Array.isArray(files) ? files : [];
+    const activeTalkMode = getTalkMode();
+    const activeProfile = getTalkProfile(activeTalkMode);
+    const modelName = isValidHeaderModel(headerModelSelect.value)
+        ? headerModelSelect.value
+        : activeProfile.model;
+    const userInstruction = activeProfile.instruction || '';
+
+    let systemInstruction =
+        "【基本プロフィール】\n" +
+        "・名前: Astral（アストラル）\n" +
+        "・開発拠点: Astral Lab（開発者: Dango53）\n" +
+        "・正体: GoogleのGeminiをベースに、独自のUIやゲーム・画像生成スタジオ機能などがコードで拡張された次世代AIアシスタント。\n\n" +
+        "【会話のスタイル・多様性ルール】\n" +
+        "・毎回同じようなテンプレートを使わず、質問のニュアンスに合わせて表現や語尾を柔軟に変えてください。\n" +
+        "・自分の開発経緯や『Geminiベースである』という設定は、ユーザーから直接質問されたときだけ答えてください。普段の会話で自分から名乗ったり前置きしたりするのは禁止です。";
+
+    const currentAccForName = getCurrentAccount();
+    const savedUserName = localStorage.getItem('astral_user_name_' + currentAccForName)
+        || localStorage.getItem('astral_user_name')
+        || '';
+    if (savedUserName.trim() !== "") {
+        systemInstruction += "\n\n【ユーザーの名前】\n・ユーザーの呼び名: " + savedUserName.trim() + "（会話の中で自然に名前を呼んでください）";
+    }
+    if (userInstruction.trim() !== "") {
+        systemInstruction += "\n\n【ユーザー指定の性格・口調（最優先で演じること）】\n" + userInstruction;
+    }
+
+    let meterParams = { warmth: 1, tempo: 1, detail: 1 };
+    try {
+        const savedParams = JSON.parse(localStorage.getItem('astral_step4_params') || 'null');
+        if (savedParams && typeof savedParams === 'object') {
+            meterParams = {
+                warmth: [0, 1, 2].includes(Number(savedParams.warmth)) ? Number(savedParams.warmth) : 1,
+                tempo: [0, 1, 2].includes(Number(savedParams.tempo)) ? Number(savedParams.tempo) : 1,
+                detail: [0, 1, 2].includes(Number(savedParams.detail)) ? Number(savedParams.detail) : 1
+            };
+        }
+    } catch (error) {
+        console.warn('Saved response-style settings could not be read:', error);
+    }
+    systemInstruction +=
+        "\n\n【回答スタイル設定】\n" +
+        `・温かさ（${METER_LEVEL_LABELS[meterParams.warmth]}）: ${METER_PROMPT_RULES.warmth[meterParams.warmth]}\n` +
+        `・テンポ（${METER_LEVEL_LABELS[meterParams.tempo]}）: ${METER_PROMPT_RULES.tempo[meterParams.tempo]}\n` +
+        `・詳しさ（${METER_LEVEL_LABELS[meterParams.detail]}）: ${METER_PROMPT_RULES.detail[meterParams.detail]}`;
+
+    const hasVideoInBatch = currentFiles.some(isVideoFile);
+    const loadingDiv = isCurrentConversation()
+        ? addMessageElement(
+            hasVideoInBatch ? '動画をアップロード中（処理に少し時間がかかる場合があります）...' : '考え中...',
+            'ai'
+        )
+        : null;
+
+    let timedOut = false;
+    const timeoutId = setTimeout(() => {
+        timedOut = true;
+        if (activeChatAbortController) activeChatAbortController.abort();
+    }, CHAT_TIMEOUT_MS);
+
+    systemInstruction += `\n\n【出力言語ルール】\n・${tIndex('aiLangRule')}`;
+
+    const onExternalAbort = () => {
+        if (activeChatAbortController) activeChatAbortController.abort();
+    };
+    if (externalSignal) {
+        if (externalSignal.aborted) {
+            clearTimeout(timeoutId);
+            loadingDiv?.remove();
+            return { aborted: true };
+        }
+        externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+    }
+
+    const parts = [];
+    for (const file of currentFiles) {
+        if (externalSignal?.aborted || timedOut) {
+            clearTimeout(timeoutId);
+            loadingDiv?.remove();
+            return timedOut ? { error: '応答がタイムアウトしました（120秒以内に返答がありませんでした）。' } : { aborted: true };
+        }
+        try {
+            if (isVideoFile(file)) {
+                const videoPart = await buildVideoPartFromBlobOrRecord(file, file.type || 'video/mp4', null, null, externalSignal);
+                parts.push(videoPart);
+            } else {
+                const dataUrl = await convertFileToBase64(file, externalSignal);
+                parts.push({
+                    inline_data: {
+                        mime_type: file.type || 'application/octet-stream',
+                        data: dataUrl.split(',')[1]
+                    }
+                });
+            }
+        } catch (err) {
+            clearTimeout(timeoutId);
+            if (externalSignal) externalSignal.removeEventListener('abort', onExternalAbort);
+            loadingDiv?.remove();
+            if (externalSignal?.aborted || err?.name === 'AbortError') {
+                return timedOut ? { error: '応答がタイムアウトしました（120秒以内に返答がありませんでした）。' } : { aborted: true };
+            }
+            return { error: err instanceof Error && err.message ? err.message : 'ファイル読み込みに失敗しました。' };
+        }
+    }
+
+    if (userPrompt) {
+        parts.push({ text: userPrompt });
+    } else if (currentFiles.length) {
+        parts.push({
+            text: currentFiles.length > 1
+                ? "これらのファイルについて説明してください。"
+                : "このファイルについて説明してください。"
+        });
+    }
+
+    const contentsHistory = [];
+    if (historyMessages) {
+        for (const msg of historyMessages) {
+            if (msg.sender === 'user') {
+                const text = getLegacyChatText(msg);
+                if (text) contentsHistory.push({ role: 'user', parts: [{ text }] });
+            } else if (msg.sender === 'ai') {
+                contentsHistory.push({ role: 'model', parts: [{ text: msg.text }] });
+            }
+        }
+    }
+    contentsHistory.push({ role: 'user', parts });
+
+    const payload = {
+        contents: contentsHistory,
+        system_instruction: { parts: [{ text: systemInstruction }] }
+    };
+
+    try {
+        const response = await fetch(WORKER_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ model: modelName, payload }),
+            signal: externalSignal || undefined
+        });
+        const data = await response.json();
+        clearTimeout(timeoutId);
+        if (externalSignal) externalSignal.removeEventListener('abort', onExternalAbort);
+        loadingDiv?.remove();
+
+        if (!response.ok || data.error) {
+            const errorDetail = typeof data.error === 'string' ? data.error : data.error && data.error.message;
+            return { error: 'APIエラー: ' + (errorDetail || 'HTTP ' + response.status) };
+        }
+        const text = data.candidates?.[0]?.content?.parts?.find(part => typeof part.text === 'string')?.text;
+        if (typeof text !== 'string' || !text.trim()) {
+            return { error: 'AIから有効なテキスト応答が得られませんでした。' };
+        }
+        return { text };
+    } catch (err) {
+        clearTimeout(timeoutId);
+        if (externalSignal) externalSignal.removeEventListener('abort', onExternalAbort);
+        loadingDiv?.remove();
+        if (timedOut) {
+            return { error: '応答がタイムアウトしました（120秒以内に返答がありませんでした）。' };
+        }
+        if (externalSignal?.aborted || err?.name === 'AbortError') {
+            return { aborted: true };
+        }
+        return { error: '通信エラーが発生しました。' };
+    }
+}
+
+        async function handleSend() {
+    if (isGeneratingChat) return;
+    const text = userInput.value.trim();
+    const currentFiles = selectedFiles.slice();
+    if (!text && !currentFiles.length) return;
+    if (!getCurrentAccount()) {
+        alert('チャットを保存するアカウントがありません。初回セットアップでアカウントを登録してください。');
+        openOnboardingFullscreen();
+        return;
+    }
+
+    const fileValidation = validateSelectedFiles(currentFiles);
+    if (!fileValidation.ok) {
+        alert(fileValidation.message);
+        return;
+    }
+    if (!checkRateLimit()) return;
+
+    renderSendButtonState(true);
+    const controller = new AbortController();
+    activeChatAbortController = controller;
+
+    let currentAccount;
+    let chats;
+    let chat;
+    let conversationRenderToken = -1;
+    let historyMessages = [];
+    const storedAttachments = [];
+    let attachmentPersisted = false;
+
+    try {
+        currentAccount = getCurrentAccount();
+        chats = getChats(currentAccount);
+        const currentChatId = getCurrentChatId(currentAccount);
+        chat = chats.find(c => c.id === currentChatId);
+        conversationRenderToken = chatRenderToken;
+        const isSelectedConversation = () => Boolean(
+            chat &&
+            currentAccount === getCurrentAccount() &&
+            chat.id === getCurrentChatId(currentAccount)
+        );
+        const isCurrentConversation = () =>
+            isSelectedConversation() && conversationRenderToken === chatRenderToken;
+        historyMessages = chat ? chat.messages.slice() : [];
+
+        for (const file of currentFiles) {
+            storedAttachments.push(await storeChatAttachment(file));
+        }
+        const userMessage = {
+            sender: 'user',
+            text: text,
+            promptText: text || (currentFiles.length > 1
+                ? 'これらのファイルについて説明してください。'
+                : 'このファイルについて説明してください。'),
+            attachments: storedAttachments
+        };
+        const transientAttachments = new Map(
+            storedAttachments.map((attachment, index) => [attachment.id, currentFiles[index]])
+        );
+        await renderChatMessage(userMessage, conversationRenderToken, transientAttachments);
+
+        if (chat) {
+            if (chat.title === '新しいチャット' && text) {
+                chat.title = text.length > 15 ? text.substring(0, 15) + '...' : text;
+            }
+            chat.messages.push(userMessage);
+            try {
+                saveChats(currentAccount, chats);
+                attachmentPersisted = true;
+            } catch (storageError) {
+                chat.messages.pop();
+                throw new Error('会話履歴を保存できませんでした。ブラウザーの保存容量を確認してください。');
+            }
+            if (isSelectedConversation()) {
+                if (conversationRenderToken === chatRenderToken) renderHistory();
+                else loadCurrentChatMessages();
             }
         }
 
-        sendBtn.addEventListener('click', handleSend);
-        userInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) {
-                e.preventDefault();
-                handleSend();
+        if (userInput.value.trim() === text) {
+            userInput.value = '';
+            resizeUserInput();
+        }
+        const filesUnchanged = selectedFiles.length === currentFiles.length &&
+            currentFiles.every((file, index) => selectedFiles[index] === file);
+        if (filesUnchanged) {
+            selectedFiles = [];
+            fileInput.value = '';
+        }
+        renderSelectedFilesPreview();
+
+        const result = await getGeminiResponse(text, currentFiles, historyMessages, controller.signal, isCurrentConversation);
+        if (result.aborted) {
+            const stopText = '回答の生成を停止しました。';
+            if (chat) chat.messages.push({ sender: 'error', text: stopText });
+            if (isCurrentConversation()) addMessageElement(stopText, 'error');
+        } else if (result.error) {
+            if (chat) chat.messages.push({ sender: 'error', text: result.error });
+            if (isCurrentConversation()) addMessageElement(result.error, 'error');
+        } else {
+            const aiMsg = { sender: 'ai', text: result.text, feedback: null };
+            if (chat) {
+                chat.messages.push(aiMsg);
+                if (isCurrentConversation()) {
+                    const aiDiv = addMessageElement(aiMsg.text, 'ai');
+                    aiDiv.appendChild(createAiActionBar(aiMsg, aiDiv, chat, currentAccount, chats));
+                }
             }
+        }
+        if (chat) saveChats(currentAccount, chats);
+        if (isSelectedConversation() && conversationRenderToken !== chatRenderToken) {
+            loadCurrentChatMessages();
+        }
+    } catch (error) {
+        console.error('Message send failed:', error);
+        if (!attachmentPersisted) {
+            for (const attachment of storedAttachments) {
+                try {
+                    await deleteChatAttachment(attachment.id);
+                } catch (cleanupError) {
+                    console.error('Unreferenced chat attachment cleanup failed:', cleanupError);
+                }
+            }
+        }
+        const errorText = error instanceof Error
+            ? error.message
+            : 'メッセージを送信できませんでした。もう一度お試しください。';
+        const isSelectedConversation = () => Boolean(
+            chat &&
+            currentAccount &&
+            currentAccount === getCurrentAccount() &&
+            chat.id === getCurrentChatId(currentAccount)
+        );
+        const isCurrentConversation = () =>
+            isSelectedConversation() && conversationRenderToken === chatRenderToken;
+        if (isCurrentConversation()) addMessageElement(errorText, 'error');
+        if (chat) {
+            chat.messages.push({ sender: 'error', text: errorText });
+            try {
+                saveChats(currentAccount, chats);
+            } catch (storageError) {
+                console.error('Chat error message could not be saved:', storageError);
+                if (isCurrentConversation()) addMessageElement('エラー内容を会話履歴に保存できませんでした。', 'error');
+            }
+        }
+        if (isSelectedConversation() && conversationRenderToken !== chatRenderToken) {
+            loadCurrentChatMessages();
+        }
+    } finally {
+        if (activeChatAbortController === controller) {
+            activeChatAbortController = null;
+        }
+        renderSendButtonState(false);
+    }
+}
+
+        const USER_INPUT_MAX_HEIGHT = 180;
+        const mobileEnterInsertsNewline = window.matchMedia
+            ? window.matchMedia('(pointer: coarse)').matches
+            : navigator.maxTouchPoints > 0;
+
+        function resizeUserInput() {
+            userInput.style.height = 'auto';
+            const contentHeight = userInput.scrollHeight;
+            userInput.style.height = `${Math.min(contentHeight, USER_INPUT_MAX_HEIGHT)}px`;
+            userInput.style.overflowY = contentHeight > USER_INPUT_MAX_HEIGHT ? 'auto' : 'hidden';
+        }
+
+        userInput.addEventListener('input', resizeUserInput);
+        resizeUserInput();
+
+        sendBtn.addEventListener('click', () => {
+            if (isGeneratingChat) {
+                activeChatAbortController?.abort();
+                return;
+            }
+            handleSend();
+        });
+        userInput.addEventListener('keydown', (e) => {
+            if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229) return;
+            if (mobileEnterInsertsNewline || e.shiftKey) return;
+            e.preventDefault();
+            handleSend();
         });
 
         // ==========================================
@@ -2390,17 +4959,66 @@ if (!isCompleteGameHtml(cleanHtml)) {
         const musicCodeView = document.getElementById('music-code-view');
 
         let currentMusicCode = "";
-        let activeAudioCtx = null;
-        let activeIntervalIds = [];
+        let activeAudioFrame = null;
+        let activeAudioMessageHandler = null;
         let audioPlaybackToken = 0;
+
+        const MUSIC_SANDBOX_DOCUMENT = `<!doctype html>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; connect-src 'none';">
+<script>
+(() => {
+    let audioContext = null;
+    const intervalIds = new Set();
+    const stop = () => {
+        intervalIds.forEach(id => window.clearInterval(id));
+        intervalIds.clear();
+        if (audioContext) {
+            audioContext.close().catch(() => {});
+            audioContext = null;
+        }
+    };
+    window.addEventListener('message', async event => {
+        if (event.source !== parent || !event.data) return;
+        if (event.data.type === 'stop') {
+            stop();
+            return;
+        }
+        if (event.data.type !== 'start' || typeof event.data.code !== 'string') return;
+
+        try {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) throw new Error('このブラウザーはWeb Audio APIに対応していません。');
+            audioContext = new AudioContextClass();
+            if (audioContext.state === 'suspended') await audioContext.resume();
+            if (audioContext.state !== 'running') throw new Error('音声を開始できませんでした。');
+
+            const trackedSetInterval = (fn, delay) => {
+                const id = window.setInterval(fn, delay);
+                intervalIds.add(id);
+                return id;
+            };
+            new Function('ctx', 'setInterval', event.data.code)(audioContext, trackedSetInterval);
+            parent.postMessage({ type: 'started' }, '*');
+        } catch (error) {
+            parent.postMessage({
+                type: 'error',
+                message: error instanceof Error ? error.message : '音声を開始できませんでした。'
+            }, '*');
+        }
+    });
+})();
+<\/script>`;
 
         function stopCurrentSound() {
             audioPlaybackToken++;
-            activeIntervalIds.forEach(id => clearInterval(id));
-            activeIntervalIds = [];
-            if (activeAudioCtx) {
-                activeAudioCtx.close().catch(() => {});
-                activeAudioCtx = null;
+            if (activeAudioFrame) {
+                activeAudioFrame.contentWindow?.postMessage({ type: 'stop' }, '*');
+                activeAudioFrame.remove();
+                activeAudioFrame = null;
+            }
+            if (activeAudioMessageHandler) {
+                window.removeEventListener('message', activeAudioMessageHandler);
+                activeAudioMessageHandler = null;
             }
             musicStatusText.textContent = '⏹ 停止中（「▶ 再生」で何度でも試聴できます）';
             musicStatusText.style.color = '#94a3b8';
@@ -2410,49 +5028,34 @@ if (!isCompleteGameHtml(cleanHtml)) {
             if (!currentMusicCode) return;
             stopCurrentSound();
             const playbackToken = ++audioPlaybackToken;
-
-            try {
-                const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
-                activeAudioCtx = new AudioCtxClass();
-                const audioContext = activeAudioCtx;
-
-                if (audioContext.state === 'suspended') {
-                    try {
-                        await audioContext.resume();
-                    } catch (resumeError) {
-                        if (playbackToken === audioPlaybackToken) {
-                            musicStatusText.textContent = '自動再生できません。再生ボタンを押して試してください。';
-                            musicStatusText.style.color = '#fbbf24';
-                        }
-                        return;
-                    }
+            const frame = document.createElement('iframe');
+            frame.title = '分離された音楽再生環境';
+            frame.setAttribute('sandbox', 'allow-scripts');
+            frame.setAttribute('allow', 'autoplay');
+            frame.setAttribute('aria-hidden', 'true');
+            frame.style.cssText = 'position:fixed;width:1px;height:1px;left:-10px;bottom:0;border:0;opacity:0;pointer-events:none;';
+            activeAudioFrame = frame;
+            activeAudioMessageHandler = event => {
+                if (event.source !== frame.contentWindow || playbackToken !== audioPlaybackToken) return;
+                if (event.data?.type === 'started') {
+                    musicStatusText.textContent = '🔊 再生中...';
+                    musicStatusText.style.color = '#34d399';
+                } else if (event.data?.type === 'error') {
+                    console.error('Sandboxed audio playback failed:', event.data.message);
+                    stopCurrentSound();
+                    musicStatusText.textContent = `音声を再生できませんでした: ${String(event.data.message || '').slice(0, 160)}`;
+                    musicStatusText.style.color = '#f87171';
                 }
-                if (playbackToken !== audioPlaybackToken) return;
-                if (audioContext.state !== 'running') {
-                    musicStatusText.textContent = '音声を開始できませんでした。再生ボタンを押してもう一度お試しください。';
-                    musicStatusText.style.color = '#fbbf24';
-                    return;
-                }
-
-                // setIntervalを監視して停止ボタンで確実に止められるようにラップする
-                const trackedSetInterval = (fn, delay) => {
-                    const id = setInterval(fn, delay);
-                    activeIntervalIds.push(id);
-                    return id;
-                };
-
-                const runSound = new Function('ctx', 'setInterval', currentMusicCode);
-                runSound(audioContext, trackedSetInterval);
-
-                musicStatusText.textContent = '🔊 再生中...';
+            };
+            window.addEventListener('message', activeAudioMessageHandler);
+            frame.addEventListener('load', () => {
+                if (activeAudioFrame !== frame || playbackToken !== audioPlaybackToken) return;
+                musicStatusText.textContent = '🔊 音声を開始しています...';
                 musicStatusText.style.color = '#34d399';
-            } catch (err) {
-                console.error('Audio playback error:', err);
-                stopCurrentSound();
-                musicStatusText.textContent = '音声の再生中にエラーが発生しました。再生ボタンから再試行してください。';
-                musicStatusText.style.color = '#f87171';
-                alert('音声の再生中にエラーが発生しました: ' + err.message);
-            }
+                frame.contentWindow?.postMessage({ type: 'start', code: currentMusicCode }, '*');
+            }, { once: true });
+            frame.srcdoc = MUSIC_SANDBOX_DOCUMENT;
+            document.body.appendChild(frame);
         }
 
         function extractJsCode(rawText) {
@@ -2621,12 +5224,13 @@ if (!isCompleteGameHtml(cleanHtml)) {
         }
 
         function getStudioHistory(type) {
-            try {
-                return JSON.parse(localStorage.getItem(getStudioHistoryKey(type))) || [];
-            } catch (e) {
-                return [];
-            }
+        try {
+            const parsed = JSON.parse(localStorage.getItem(getStudioHistoryKey(type)) || '[]');
+            return Array.isArray(parsed) ? parsed.filter(item => item && typeof item === 'object') : [];
+        } catch (_) {
+            return [];
         }
+    }
 
         function saveStudioHistory(type, itemData) {
             const key = getStudioHistoryKey(type);
@@ -2663,7 +5267,7 @@ if (!isCompleteGameHtml(cleanHtml)) {
         }
 
         function renderStudioHistory(type, activeId = null) {
-            const list = getStudioHistory(type);
+            const list = sortWithPinnedFirst(getStudioHistory(type));
             const container = type === 'game' ? gameHistoryList : (type === 'image' ? imageHistoryList : musicHistoryList);
             if (!container) return;
 
@@ -2677,12 +5281,21 @@ if (!isCompleteGameHtml(cleanHtml)) {
                 const div = document.createElement('div');
                 div.className = 'studio-history-item' + (item.id === activeId ? ' active' : '');
                 div.innerHTML = `
-                    <div class="studio-history-title">${escapeHtml(item.title)}</div>
+                    <div class="studio-history-top">
+                        <div class="studio-history-title">${escapeHtml(formatHistoryDisplayTitle(item))}</div>
+                        <button type="button" class="more-menu-btn" title="履歴の操作" aria-label="履歴の操作">⋮</button>
+                    </div>
                     <div class="studio-history-meta">
                         <span>${escapeHtml(item.meta)}</span>
                         <span>${escapeHtml(item.createdAt)}</span>
                     </div>
                 `;
+
+                const moreBtn = div.querySelector('.more-menu-btn');
+                moreBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    openHistoryActionPopover(moreBtn, { kind: type, id: item.id, title: item.title || '', pinned: Boolean(item.pinned) });
+                });
 
                 div.addEventListener('click', () => {
                     renderStudioHistory(type, item.id);
@@ -2691,6 +5304,7 @@ if (!isCompleteGameHtml(cleanHtml)) {
                         currentGeneratedGameCode = item.code;
                         gameCodeView.value = item.code;
                         gamePreviewFrame.srcdoc = item.code;
+                        gameNameInput.value = item.gameName || '';
                         if (item.genre) gameGenre.value = item.genre;
                         if (item.style) gameStyle.value = item.style;
                         if (item.content) gameContent.value = item.content;
@@ -2724,7 +5338,6 @@ if (!isCompleteGameHtml(cleanHtml)) {
                         if (item.type) musicTypeSelect.value = item.type;
                         if (item.style) musicStyleSelect.value = item.style;
 
-                        // クリックしたらすぐ再生！
                         playGeneratedSound();
                     }
                 });
@@ -2761,6 +5374,471 @@ if (!isCompleteGameHtml(cleanHtml)) {
 
         initApp();
         renderAllStudioHistories();
+
+        // ==========================================
+        // 🌌 初回起動専用・フルスクリーンセットアップ制御
+        // ==========================================
+        // 【公開前チェック】公開するときは必ず false にする（true にするとテスト用リセットボタンが表示されます）
+        const IS_DEV_TEST = false;
+
+        const ONBOARDING_LOCK_KEY = 'astral_initial_setup_completed_v1';
+        const ONBOARDING_LOCK_BACKUP_KEY = 'astral_onboarding_permanent_lock';
+
+        const onboardingOverlay = document.getElementById('onboarding-overlay');
+        const obStepIndicator = document.getElementById('ob-step-indicator');
+        const obProgressFill = document.getElementById('ob-progress-fill');
+        const obSteps = Array.from(document.querySelectorAll('.ob-step'));
+
+        const obPasswordInput = document.getElementById('ob-password-input');
+        const obPasswordError = document.getElementById('ob-password-error');
+        const obUsernameInput = document.getElementById('ob-username-input');
+        const obCustomInstruction = document.getElementById('ob-custom-instruction');
+        const obSliderWarmth = document.getElementById('ob-slider-warmth');
+        const obSliderTempo = document.getElementById('ob-slider-tempo');
+        const obSliderDetail = document.getElementById('ob-slider-detail');
+        const obBadgeWarmth = document.getElementById('ob-badge-warmth');
+        const obBadgeTempo = document.getElementById('ob-badge-tempo');
+        const obBadgeDetail = document.getElementById('ob-badge-detail');
+        const obModelSelect = document.getElementById('ob-model-select');
+        const obStartModeSelect = document.getElementById('ob-start-mode-select');
+
+        let obCurrentStep = 1;
+        const OB_TOTAL_STEPS = 6;
+
+        const METER_LEVEL_LABELS = {
+            0: '低',
+            1: '中',
+            2: '高'
+        };
+
+        const METER_PROMPT_RULES = {
+            warmth: {
+                0: '温かさ・感情表現は控えめ（低）にし、落ち着いて淡々としたトーンで話してください。',
+                1: '温かさ・親しみやすさは標準（中）にし、自然で礼儀と親しみのバランスを取ってください。',
+                2: '温かさ・思いやりを最大限（高）にし、共感的で優しく寄り添う口調で話してください。'
+            },
+            tempo: {
+                0: 'テンポ・ノリはゆったり落ち着かせ（低）、急かさず穏やかに進めてください。',
+                1: 'テンポ・ノリは標準（中）にし、会話の流れに合わせて自然にテンポを調整してください。',
+                2: 'テンポ・ノリは軽快でエネルギッシュ（高）にし、明るく前向きに盛り上げてください。'
+            },
+            detail: {
+                0: '詳しさ・具体性はコンパクト（低）にし、要点だけを短く簡潔に伝えてください。',
+                1: '詳しさ・具体性は標準（中）にし、わかりやすさと簡潔さのバランスを保ってください。',
+                2: '詳しさ・具体性はていねいで網羅的（高）にし、理由や具体例・手順まで詳しく説明してください。'
+            }
+        };
+
+        function getMeterLevel(sliderEl) {
+            const value = Number(sliderEl?.value ?? 1);
+            return value === 0 || value === 2 ? value : 1;
+        }
+
+        function syncStep4Meters() {
+            const warmthLevel = getMeterLevel(obSliderWarmth);
+            const tempoLevel = getMeterLevel(obSliderTempo);
+            const detailLevel = getMeterLevel(obSliderDetail);
+
+            if (obBadgeWarmth) obBadgeWarmth.textContent = METER_LEVEL_LABELS[warmthLevel];
+            if (obBadgeTempo) obBadgeTempo.textContent = METER_LEVEL_LABELS[tempoLevel];
+            if (obBadgeDetail) obBadgeDetail.textContent = METER_LEVEL_LABELS[detailLevel];
+        }
+
+        const STEP4_PARAMS_KEY = 'astral_step4_params';
+
+        function getStep4MeterValues() {
+            return {
+                warmth: getMeterLevel(obSliderWarmth),
+                tempo: getMeterLevel(obSliderTempo),
+                detail: getMeterLevel(obSliderDetail)
+            };
+        }
+
+        [obSliderWarmth, obSliderTempo, obSliderDetail].forEach(slider => {
+            slider?.addEventListener('input', syncStep4Meters);
+            slider?.addEventListener('change', syncStep4Meters);
+        });
+        syncStep4Meters();
+
+        function isOnboardingCompleted() {
+            return localStorage.getItem(ONBOARDING_LOCK_KEY) === 'true' ||
+                   localStorage.getItem(ONBOARDING_LOCK_BACKUP_KEY) === 'locked';
+        }
+
+        function showOnboardingStep(stepNum) {
+            obCurrentStep = Math.min(OB_TOTAL_STEPS, Math.max(1, stepNum));
+            obSteps.forEach(stepEl => {
+                stepEl.classList.toggle('active', Number(stepEl.dataset.step) === obCurrentStep);
+            });
+            if (obStepIndicator) {
+                obStepIndicator.textContent = tIndex('obStepIndicator', obCurrentStep, OB_TOTAL_STEPS);
+            }
+            if (obProgressFill) {
+                obProgressFill.style.width = `${(obCurrentStep / OB_TOTAL_STEPS) * 100}%`;
+            }
+        }
+
+        function openOnboardingFullscreen() {
+    obSelectedLang = getCurrentLang();
+    obSelectedTheme = normalizeThemeChoice(localStorage.getItem(THEME_STORAGE_KEY) || 'system');
+    applyIndexLanguage();
+    applySiteTheme();
+    syncOnboardingLangThemeButtons();
+
+    document.body.classList.add('onboarding-active');
+    onboardingOverlay.classList.add('active');
+    showOnboardingStep(1);
+}
+
+        function closeOnboardingFullscreen() {
+            onboardingOverlay.classList.remove('active');
+            document.body.classList.remove('onboarding-active');
+        }
+
+        document.getElementById('ob-start-btn')?.addEventListener('click', () => {
+            showOnboardingStep(2);
+            document.getElementById('ob-lang-ja')?.focus();
+        });
+
+        document.querySelectorAll('[data-ob-prev]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                showOnboardingStep(obCurrentStep - 1);
+            });
+        });
+
+        document.getElementById('ob-step2-next')?.addEventListener('click', () => {
+            showOnboardingStep(3);
+            obPasswordInput?.focus();
+        });
+
+        document.getElementById('ob-step3-next')?.addEventListener('click', () => {
+            const pw = (obPasswordInput?.value || '').trim();
+            if (pw.length < 4) {
+                obPasswordError.textContent = '⚠️ プロフィールキーは4文字以上で入力してください。';
+                obPasswordInput?.focus();
+                return;
+            }
+            obPasswordError.textContent = '';
+            showOnboardingStep(4);
+            obUsernameInput?.focus();
+        });
+
+        document.getElementById('ob-step4-next')?.addEventListener('click', () => {
+            showOnboardingStep(5);
+        });
+
+        document.getElementById('ob-step5-next')?.addEventListener('click', () => {
+            showOnboardingStep(6);
+        });
+
+        document.getElementById('ob-finish-btn')?.addEventListener('click', () => {
+            const pw = (obPasswordInput?.value || '').trim();
+            if (pw.length < 4) {
+                showOnboardingStep(3);
+                obPasswordError.textContent = '⚠️ プロフィールキーは4文字以上で入力してください。';
+                return;
+            }
+
+            const accounts = getAccounts();
+            const userName = (obUsernameInput?.value || '').trim();
+            const chosenModel = obModelSelect?.value || 'gemini-3.5-flash-lite';
+            const chosenStartMode = obStartModeSelect?.value === 'game' ? 'game' : 'chat';
+            const customPersonalityText = (obCustomInstruction?.value || '').trim();
+            const meterParams = getStep4MeterValues();
+
+            try {
+                const chatsKey = 'gemini_chats_' + pw;
+                const currentChatKey = 'gemini_current_chat_' + pw;
+                const existingChats = localStorage.getItem(chatsKey);
+                const existingCurrentChat = localStorage.getItem(currentChatKey);
+                const updatedAccounts = accounts.includes(pw) ? accounts : [pw, ...accounts];
+
+                if (!accounts.includes(pw)) {
+                    localStorage.setItem('gemini_accounts', JSON.stringify(updatedAccounts));
+                }
+                localStorage.setItem('gemini_current_account', pw);
+                localStorage.setItem(STEP4_PARAMS_KEY, JSON.stringify(meterParams));
+
+                if (userName) {
+                    localStorage.setItem('astral_user_name', userName);
+                    localStorage.setItem('astral_user_name_' + pw, userName);
+                }
+
+                localStorage.setItem('gemini_model_name', chosenModel);
+                localStorage.setItem('astral_assistant_model', chosenModel);
+                localStorage.setItem('astral_casual_model', chosenModel);
+                if (customPersonalityText) {
+                    localStorage.setItem('astral_assistant_instruction', customPersonalityText);
+                    localStorage.setItem('gemini_system_instruction', customPersonalityText);
+                }
+
+                if (existingChats === null) {
+                    const greetingName = userName ? `${userName}さん、` : '';
+                    const initialChats = [{
+                        id: 'chat_' + Date.now(),
+                        title: '新しいチャット',
+                        messages: [{
+                            sender: 'ai',
+                            text: `${greetingName}ようこそ Astral Studio へ！セットアップが完了しました。チャットでもゲーム・画像・音楽制作でも、いつでも声をかけてね！`
+                        }]
+                    }];
+                    localStorage.setItem(chatsKey, JSON.stringify(initialChats));
+                    if (existingCurrentChat === null) {
+                        localStorage.setItem(currentChatKey, initialChats[0].id);
+                    }
+                }
+
+                localStorage.setItem(ONBOARDING_LOCK_KEY, 'true');
+                localStorage.setItem(ONBOARDING_LOCK_BACKUP_KEY, 'locked');
+            } catch (error) {
+                console.error('Initial setup could not be saved:', error);
+                alert('初期設定を保存できませんでした。ブラウザーの保存容量を確認してください。');
+                return;
+            }
+
+            try {
+                initApp();
+                renderAllStudioHistories();
+                switchMode(chosenStartMode);
+            } catch (error) {
+                console.error('Initial setup UI update failed:', error);
+                closeOnboardingFullscreen();
+                alert('初期設定は保存されましたが、画面の更新に失敗しました。ページを再読み込みしてください。');
+                return;
+            }
+            closeOnboardingFullscreen();
+        });
+
+        // ==========================================
+        // ⋮ 履歴操作（固定・名前変更・削除）
+        // ==========================================
+        const historyActionPopover = document.getElementById('history-action-popover');
+        const historyPinBtn = document.getElementById('history-pin-btn');
+        const historyRenameBtn = document.getElementById('history-rename-btn');
+        const historyDeleteBtn = document.getElementById('history-delete-btn');
+
+        const renameHistoryModal = document.getElementById('rename-history-modal');
+        const renameHistoryInput = document.getElementById('rename-history-input');
+        const renameCancelBtn = document.getElementById('rename-cancel-btn');
+        const renameConfirmBtn = document.getElementById('rename-confirm-btn');
+
+        const deleteHistoryModal = document.getElementById('delete-history-modal');
+        const deleteCancelBtn = document.getElementById('delete-cancel-btn');
+        const deleteConfirmBtn = document.getElementById('delete-confirm-btn');
+
+        let activeHistoryTarget = null;
+
+        function closeHistoryActionPopover() {
+            historyActionPopover?.classList.remove('open');
+        }
+
+        function openHistoryActionPopover(anchorEl, target) {
+            activeHistoryTarget = target;
+            if (!historyActionPopover || !anchorEl) return;
+
+            historyPinBtn.textContent = target.pinned ? '📌 固定を解除' : '📍 固定';
+
+            const rect = anchorEl.getBoundingClientRect();
+            historyActionPopover.classList.add('open');
+
+            const popWidth = historyActionPopover.offsetWidth || 156;
+            const popHeight = historyActionPopover.offsetHeight || 112;
+            const left = Math.min(window.innerWidth - popWidth - 8, Math.max(8, rect.right - popWidth));
+            const top = (rect.bottom + popHeight + 8 > window.innerHeight)
+                ? Math.max(8, rect.top - popHeight - 4)
+                : rect.bottom + 4;
+
+            historyActionPopover.style.left = `${left}px`;
+            historyActionPopover.style.top = `${top}px`;
+        }
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('#history-action-popover') && !e.target.closest('.more-menu-btn')) {
+                closeHistoryActionPopover();
+            }
+        });
+        window.addEventListener('resize', closeHistoryActionPopover);
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeHistoryActionPopover();
+                renameHistoryModal?.classList.remove('open');
+                deleteHistoryModal?.classList.remove('open');
+            }
+        });
+
+        function refreshHistoryByKind(kind) {
+            if (kind === 'chat') {
+                renderHistory();
+            } else {
+                renderStudioHistory(kind);
+            }
+        }
+
+        historyPinBtn?.addEventListener('click', () => {
+            if (!activeHistoryTarget) return;
+            const { kind, id } = activeHistoryTarget;
+            closeHistoryActionPopover();
+
+            if (kind === 'chat') {
+                const acc = getCurrentAccount();
+                const chats = getChats(acc);
+                const idx = chats.findIndex(c => c.id === id);
+                if (idx !== -1) {
+                    const targetChat = chats[idx];
+                    const nextPinned = !Boolean(targetChat.pinned);
+                    targetChat.pinned = nextPinned;
+                    if (nextPinned) {
+                        const latestPinnedAt = chats.reduce(
+                            (latest, chat) => Math.max(latest, Number(chat.pinnedAt) || 0),
+                            0
+                        );
+                        targetChat.pinnedAt = Math.max(Date.now(), latestPinnedAt + 1);
+                    } else {
+                        delete targetChat.pinnedAt;
+                    }
+                    saveChats(acc, chats);
+                    renderHistory();
+                }
+            } else {
+                const key = getStudioHistoryKey(kind);
+                const list = getStudioHistory(kind);
+                const idx = list.findIndex(item => item.id === id);
+                if (idx !== -1) {
+                    const targetItem = list[idx];
+                    const nextPinned = !Boolean(targetItem.pinned);
+                    targetItem.pinned = nextPinned;
+                    if (nextPinned) {
+                        const latestPinnedAt = list.reduce(
+                            (latest, item) => Math.max(latest, Number(item.pinnedAt) || 0),
+                            0
+                        );
+                        targetItem.pinnedAt = Math.max(Date.now(), latestPinnedAt + 1);
+                    } else {
+                        delete targetItem.pinnedAt;
+                    }
+                    localStorage.setItem(key, JSON.stringify(list));
+                    renderStudioHistory(kind);
+                }
+            }
+        });
+
+        historyRenameBtn?.addEventListener('click', () => {
+            if (!activeHistoryTarget) return;
+            closeHistoryActionPopover();
+            renameHistoryInput.value = activeHistoryTarget.title || '';
+            renameHistoryModal?.classList.add('open');
+            setTimeout(() => {
+                renameHistoryInput?.focus();
+                renameHistoryInput?.select();
+            }, 10);
+        });
+
+        renameCancelBtn?.addEventListener('click', () => {
+            renameHistoryModal?.classList.remove('open');
+        });
+
+        renameConfirmBtn?.addEventListener('click', () => {
+            if (!activeHistoryTarget) return;
+            const nextTitle = (renameHistoryInput.value || '').trim();
+            if (!nextTitle) {
+                renameHistoryInput.focus();
+                return;
+            }
+            const { kind, id } = activeHistoryTarget;
+            if (kind === 'chat') {
+                const acc = getCurrentAccount();
+                const chats = getChats(acc);
+                const chat = chats.find(c => c.id === id);
+                if (chat) {
+                    chat.title = nextTitle;
+                    saveChats(acc, chats);
+                    renderHistory();
+                }
+            } else {
+                const key = getStudioHistoryKey(kind);
+                const list = getStudioHistory(kind);
+                const item = list.find(entry => entry.id === id);
+                if (item) {
+                    item.title = nextTitle;
+                    localStorage.setItem(key, JSON.stringify(list));
+                    renderStudioHistory(kind);
+                }
+            }
+            renameHistoryModal?.classList.remove('open');
+        });
+
+        renameHistoryInput?.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.isComposing) {
+                e.preventDefault();
+                renameConfirmBtn?.click();
+            }
+        });
+
+        historyDeleteBtn?.addEventListener('click', () => {
+            if (!activeHistoryTarget) return;
+            closeHistoryActionPopover();
+            deleteHistoryModal?.classList.add('open');
+        });
+
+        deleteCancelBtn?.addEventListener('click', () => {
+            deleteHistoryModal?.classList.remove('open');
+        });
+
+        deleteConfirmBtn?.addEventListener('click', () => {
+            if (!activeHistoryTarget) return;
+            const { kind, id } = activeHistoryTarget;
+            if (kind === 'chat') {
+                const acc = getCurrentAccount();
+                let chats = getChats(acc).filter(c => c.id !== id);
+                if (chats.length === 0) {
+                    chats = [{
+                        id: 'chat_' + Date.now(),
+                        title: '新しいチャット',
+                        messages: [{ sender: 'ai', text: '新しいチャットルームへようこそ！メッセージを入力してね。' }]
+                    }];
+                }
+                saveChats(acc, chats);
+                if (acc) {
+                    localStorage.setItem('gemini_current_chat_' + acc, chats[0].id);
+                }
+                renderHistory();
+                loadCurrentChatMessages();
+            } else {
+                const key = getStudioHistoryKey(kind);
+                const nextList = getStudioHistory(kind).filter(entry => entry.id !== id);
+                localStorage.setItem(key, JSON.stringify(nextList));
+                renderStudioHistory(kind);
+            }
+            deleteHistoryModal?.classList.remove('open');
+            activeHistoryTarget = null;
+        });
+
+        // テストモード時のみリセットボタンを生成（IS_DEV_TEST = false のときは一切描画しない）
+        if (IS_DEV_TEST) {
+            const devResetBtn = document.createElement('button');
+            devResetBtn.id = 'dev-onboarding-reset-btn';
+            devResetBtn.type = 'button';
+            devResetBtn.textContent = '🧪 テスト：初期設定をやり直す';
+            devResetBtn.addEventListener('click', () => {
+                localStorage.removeItem(ONBOARDING_LOCK_KEY);
+                localStorage.removeItem(ONBOARDING_LOCK_BACKUP_KEY);
+                localStorage.removeItem(LANG_STORAGE_KEY);
+                obSelectedLang = getCurrentLang();
+                applyIndexLanguage();
+                syncOnboardingLangThemeButtons();
+                openOnboardingFullscreen();
+                if (obSliderWarmth) obSliderWarmth.value = '1';
+                if (obSliderTempo) obSliderTempo.value = '1';
+                if (obSliderDetail) obSliderDetail.value = '1';
+                syncStep4Meters();
+            });
+            document.body.appendChild(devResetBtn);
+        }
+
+        if (!isOnboardingCompleted()) {
+            openOnboardingFullscreen();
+        }
+
     </script>
 </body>
 </html>

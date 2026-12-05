@@ -51,61 +51,921 @@
             border-radius: 6px;
             display: none;
         }
+        .theme-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+}
+.theme-option-btn {
+    padding: 11px 12px;
+    background-color: #1e293b;
+    color: #cbd5e1;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    font-size: 0.92rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.theme-option-btn:hover {
+    background-color: #273549;
+}
+.theme-option-btn.active {
+    background-color: #3b82f6;
+    color: #ffffff;
+    border-color: #3b82f6;
+}
+body.light-theme {
+    background-color: #f8fafc;
+    color: #0f172a;
+}
+body.light-theme h1 {
+    border-bottom-color: #cbd5e1;
+}
+body.light-theme input[type="text"],
+body.light-theme input[type="password"],
+body.light-theme select,
+body.light-theme textarea {
+    background-color: #ffffff;
+    color: #0f172a;
+    border-color: #cbd5e1;
+}
+body.light-theme select option {
+    background-color: #ffffff;
+    color: #0f172a;
+}
+body.light-theme .mode-tab-btn,
+body.light-theme .theme-option-btn {
+    background-color: #e2e8f0;
+    color: #1e293b;
+    border-color: #cbd5e1;
+}
+body.light-theme .mode-tab-btn.active,
+body.light-theme .theme-option-btn.active {
+    background-color: #2563eb;
+    color: #ffffff;
+    border-color: #2563eb;
+}
+body.light-theme .meter-box {
+    background-color: #ffffff;
+    border-color: #cbd5e1;
+}
+body.light-theme .meter-row {
+    border-bottom-color: #e2e8f0;
+}
+body.light-theme .meter-title,
+body.light-theme #custom-style-list {
+    color: #0f172a !important;
+}
+body.light-theme .meter-badge {
+    background-color: #f1f5f9;
+    color: #0284c7;
+    border-color: #cbd5e1;
+}
+body.light-theme .mode-hint,
+body.light-theme .meter-endpoint {
+    color: #475569;
+}
+.style-name-input {
+    flex: 1;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+    background-color: #1e293b;
+    color: #f8fafc;
+    font-size: 0.95rem;
+}
+body.light-theme .style-name-input {
+    background-color: #ffffff;
+    color: #0f172a;
+    border-color: #cbd5e1;
+}
         .success { background-color: #15803d; color: white; }
+        .error { background-color: #b91c1c; color: white; }
+        .mode-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .mode-tab-btn {
+            padding: 12px;
+            background-color: #1e293b;
+            color: #cbd5e1;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .mode-tab-btn:hover {
+            background-color: #273549;
+        }
+        .mode-tab-btn.active {
+            background-color: #3b82f6;
+            color: #ffffff;
+            border-color: #3b82f6;
+        }
+        .mode-hint {
+            margin-top: 8px;
+            font-size: 0.85rem;
+            color: #94a3b8;
+        }
+        .meter-box {
+            background-color: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .meter-row {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #334155;
+        }
+        .meter-row:last-child {
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+        .meter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .meter-title {
+            font-size: 0.92rem;
+            font-weight: bold;
+            color: #e2e8f0;
+        }
+        .meter-badge {
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #38bdf8;
+            background-color: #0f172a;
+            border: 1px solid #334155;
+            padding: 2px 10px;
+            border-radius: 6px;
+            min-width: 28px;
+            text-align: center;
+        }
+        .meter-track-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .meter-endpoint {
+            font-size: 0.78rem;
+            color: #94a3b8;
+        }
+        .meter-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            flex: 1;
+            height: 8px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #3b82f6 0%, #8b5cf6 50%, #ec4899 100%);
+            outline: none;
+            cursor: pointer;
+        }
+        .meter-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #f8fafc;
+            border: 3px solid #38bdf8;
+            cursor: pointer;
+        }
+        .meter-slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #f8fafc;
+            border: 3px solid #38bdf8;
+            cursor: pointer;
+        }
     </style>
 </head>
 <body>
 
-    <h1>🤖 AI Studio - 設定画面</h1>
+    <h1 data-i18n="pageTitle">🤖 AI Studio - 設定画面</h1>
+
+    <div class="form-group" id="language-setting-group">
+        <label data-i18n="languageLabel">🌐 表示言語（Language / Ngôn ngữ）</label>
+        <select id="language-select" aria-label="Language selection">
+            <option value="ja">🇯🇵 日本語</option>
+            <option value="en">🇺🇸 English</option>
+            <option value="vi">🇻🇳 Tiếng Việt</option>
+        </select>
+        <div class="mode-hint" id="language-mode-hint"></div>
+    </div>
     
     <div class="form-group">
-        <label for="model-select">1. 使用するモデルを選択</label>
+        <label>1. 対話（トーク）スタイルを選択</label>
+        <div class="form-group">
+        <label for="new-style-name">新しいトークスタイルを追加（設定画面から増やせます）</label>
+        <div style="display: flex; gap: 8px;">
+            <input type="text" id="new-style-name" class="style-name-input" placeholder="例: 🔥 鬼コーチ / 🌙 夜更かし相談" maxlength="20">
+            <button type="button" id="add-style-btn" class="btn-primary">＋ 追加</button>
+            <button type="button" id="cancel-style-edit-btn" class="btn-secondary" style="display: none;">キャンセル</button>
+        </div>
+        <div id="custom-style-list" aria-live="polite" style="margin-top: 8px; color: #cbd5e1; font-size: 0.9rem;"></div>
+    </div>
+        <div class="mode-tabs" role="group" aria-label="対話スタイル">
+            <button type="button" class="mode-tab-btn active" id="tab-assistant" data-mode="assistant">
+                🧠 アシスタント
+            </button>
+            <button type="button" class="mode-tab-btn" id="tab-chat" data-mode="chat">
+                💬 雑談
+            </button>
+        </div>
+        <div class="mode-hint" id="talk-mode-hint">
+            調べもの・作業・コード相談向け（しっかり整理して回答）
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label for="model-select" id="model-label">2. アシスタントで使用するモデル</label>
         <select id="model-select">
             <option value="gemini-3.8-flash">Astral 3.8 Flash</option>
             <option value="gemini-3.5-flash-lite">Astral 3.5 Flash Lite</option>
-            <option value="gemini-2.5-flash">Astral 2.5 Flash</option>
+            <option value="gemini-3.1-flash-lite-preview">Astral 3.1 Flash Lite</option>
         </select>
     </div>
 
     <div class="form-group">
-        <label for="system-instruction">2. AIの性格・役割（システム指示書）</label>
-        <textarea id="system-instruction" placeholder="例: あなたは親しみやすいチャットAIです。丁寧にわかりやすく答えてください。"></textarea>
+        <label for="system-instruction" id="instruction-label">3. アシスタントの性格・役割（システム指示書）</label>
+        <textarea id="system-instruction" placeholder="例: あなたは優秀なアシスタントです。論理的でわかりやすく整理して答えてください。"></textarea>
     </div>
 
-    <button id="save-btn">設定を保存する</button>
-    <div id="msg" class="message-box success">保存しました！</div>
+    <div class="form-group">
+        <label>4. Astral の話し方パラメータ（裏側システム調整）</label>
+        <div class="meter-box">
+            <div class="meter-row">
+                <div class="meter-header">
+                    <span class="meter-title">温かさ</span>
+                    <span class="meter-badge" id="badge-warmth">中</span>
+                </div>
+                <div class="meter-track-wrap">
+                    <span class="meter-endpoint">低</span>
+                    <input type="range" class="meter-slider" id="slider-warmth" min="0" max="2" step="1" value="1" aria-label="温かさ">
+                    <span class="meter-endpoint">高</span>
+                </div>
+            </div>
+
+            <div class="meter-row">
+                <div class="meter-header">
+                    <span class="meter-title">テンポ・ノリ</span>
+                    <span class="meter-badge" id="badge-tempo">中</span>
+                </div>
+                <div class="meter-track-wrap">
+                    <span class="meter-endpoint">低</span>
+                    <input type="range" class="meter-slider" id="slider-tempo" min="0" max="2" step="1" value="1" aria-label="テンポ・ノリ">
+                    <span class="meter-endpoint">高</span>
+                </div>
+            </div>
+
+            <div class="meter-row">
+                <div class="meter-header">
+                    <span class="meter-title">詳しさ・具体性</span>
+                    <span class="meter-badge" id="badge-detail">中</span>
+                </div>
+                <div class="meter-track-wrap">
+                    <span class="meter-endpoint">低</span>
+                    <input type="range" class="meter-slider" id="slider-detail" min="0" max="2" step="1" value="1" aria-label="詳しさ・具体性">
+                    <span class="meter-endpoint">高</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-group" id="theme-setting-group">
+        <label data-i18n="themeLabel">テーマ</label>
+        <div class="theme-options" role="group" aria-label="テーマ選択">
+            <button type="button" class="theme-option-btn" id="theme-btn-system" data-theme="system" data-i18n="themeSystem">🖥️ システム</button>
+            <button type="button" class="theme-option-btn" id="theme-btn-light" data-theme="light" data-i18n="themeLight">☀️ ライト</button>
+            <button type="button" class="theme-option-btn active" id="theme-btn-dark" data-theme="dark" data-i18n="themeDark">🌙 ダーク</button>
+        </div>
+        <div class="mode-hint" id="theme-mode-hint"></div>
+    </div>
+
+    <button id="save-btn" data-i18n="saveBtn">設定を保存する</button>
+    <div id="msg" class="message-box success"></div>
 
     <br>
-    <a href="index.html" class="nav-link">👉 チャット画面（index.html）へ戻る</a>
+    <a href="index.html" class="nav-link" data-i18n="backToChat">👉 チャット画面（index.html）へ戻る</a>
 
     <script>
+        const tabAssistant = document.getElementById('tab-assistant');
+        const tabChat = document.getElementById('tab-chat');
+        const talkModeHint = document.getElementById('talk-mode-hint');
+        const modelLabel = document.getElementById('model-label');
+        const instructionLabel = document.getElementById('instruction-label');
         const modelSelect = document.getElementById('model-select');
         const instructionInput = document.getElementById('system-instruction');
         const saveBtn = document.getElementById('save-btn');
         const msg = document.getElementById('msg');
 
-        window.addEventListener('DOMContentLoaded', () => {
-            const savedModel = localStorage.getItem('gemini_model_name');
-            const savedInstruction = localStorage.getItem('gemini_system_instruction');
+        const sliderWarmth = document.getElementById('slider-warmth');
+        const sliderTempo = document.getElementById('slider-tempo');
+        const sliderDetail = document.getElementById('slider-detail');
+        const badgeWarmth = document.getElementById('badge-warmth');
+        const badgeTempo = document.getElementById('badge-tempo');
+        const badgeDetail = document.getElementById('badge-detail');
 
-            if (savedModel && Array.from(modelSelect.options).some(option => option.value === savedModel)) {
-                modelSelect.value = savedModel;
+        const STEP4_PARAMS_KEY = 'astral_step4_params';
+        const LEVEL_LABELS = { 0: '低', 1: '中', 2: '高' };
+
+        function normalizeLevel(val) {
+            const num = Number(val);
+            return num === 0 || num === 2 ? num : 1;
+        }
+
+        function syncParamBadges() {
+            badgeWarmth.textContent = LEVEL_LABELS[normalizeLevel(sliderWarmth.value)];
+            badgeTempo.textContent = LEVEL_LABELS[normalizeLevel(sliderTempo.value)];
+            badgeDetail.textContent = LEVEL_LABELS[normalizeLevel(sliderDetail.value)];
+        }
+
+        [sliderWarmth, sliderTempo, sliderDetail].forEach(slider => {
+            slider.addEventListener('input', syncParamBadges);
+            slider.addEventListener('change', syncParamBadges);
+        });
+
+        const DEFAULT_ASSISTANT_MODEL = 'gemini-3.5-flash-lite';
+        const DEFAULT_CHAT_MODEL = 'gemini-3.5-flash-lite';
+        const DEFAULT_CHAT_INSTRUCTION =
+            'あなたはテンポよく親しみやすい雑談相手です。堅苦しくなりすぎず、自然な言葉で短めかつ人間味のあるリアクションを心がけてください。';
+
+        let currentTalkMode = 'assistant';
+        let hasExplicitTalkModeSelection = false;
+        const profiles = {
+            assistant: {
+                model: DEFAULT_ASSISTANT_MODEL,
+                instruction: ''
+            },
+            chat: {
+                model: DEFAULT_CHAT_MODEL,
+                instruction: DEFAULT_CHAT_INSTRUCTION
             }
-            if (savedInstruction) {
-                instructionInput.value = savedInstruction;
+        };
+
+        function isValidModel(value) {
+            return Array.from(modelSelect.options).some(option => option.value === value);
+        }
+
+        function syncCurrentFormToProfile() {
+            profiles[currentTalkMode].model = modelSelect.value;
+            profiles[currentTalkMode].instruction = instructionInput.value;
+        }
+
+        function applyTalkModeUI(mode) {
+            currentTalkMode = mode === 'chat' ? 'chat' : 'assistant';
+            const isAssistant = currentTalkMode === 'assistant';
+
+            tabAssistant.classList.toggle('active', isAssistant);
+            tabChat.classList.toggle('active', !isAssistant);
+
+            if (isAssistant) {
+                talkModeHint.textContent = '調べもの・作業・コード相談向け（しっかり整理して回答）';
+                modelLabel.textContent = '2. アシスタントで使用するモデル';
+                instructionLabel.textContent = '3. アシスタントの性格・役割（システム指示書）';
+                instructionInput.placeholder = '例: あなたは優秀なアシスタントです。論理的でわかりやすく整理して答えてください。';
+            } else {
+                talkModeHint.textContent = 'ちょっとした会話・気分転換向け（軽量モデルで軽快＆人間味のある返し）';
+                modelLabel.textContent = '2. 雑談で使用するモデル';
+                instructionLabel.textContent = '3. 雑談の性格・口調（システム指示書）';
+                instructionInput.placeholder = '例: テンポよく親しみやすく、自然な会話で返してください。';
+            }
+
+            const profile = profiles[currentTalkMode];
+            modelSelect.value = isValidModel(profile.model)
+                ? profile.model
+                : (isAssistant ? DEFAULT_ASSISTANT_MODEL : DEFAULT_CHAT_MODEL);
+            instructionInput.value = profile.instruction || '';
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const legacyModel = localStorage.getItem('gemini_model_name');
+            const legacyInstruction = localStorage.getItem('gemini_system_instruction');
+
+            const savedAssistantModel = localStorage.getItem('astral_assistant_model');
+            const savedAssistantInstruction = localStorage.getItem('astral_assistant_instruction');
+            const savedChatModel = localStorage.getItem('astral_casual_model');
+            const savedChatInstruction = localStorage.getItem('astral_casual_instruction');
+
+            profiles.assistant.model = isValidModel(savedAssistantModel)
+                ? savedAssistantModel
+                : (isValidModel(legacyModel) ? legacyModel : DEFAULT_ASSISTANT_MODEL);
+
+            profiles.assistant.instruction = savedAssistantInstruction !== null
+                ? savedAssistantInstruction
+                : (legacyInstruction || '');
+
+            profiles.chat.model = isValidModel(savedChatModel)
+                ? savedChatModel
+                : DEFAULT_CHAT_MODEL;
+
+            profiles.chat.instruction = savedChatInstruction !== null
+                ? savedChatInstruction
+                : DEFAULT_CHAT_INSTRUCTION;
+
+            const savedMode = localStorage.getItem('astral_talk_mode');
+            applyTalkModeUI(savedMode === 'chat' ? 'chat' : 'assistant');
+            try {
+                const savedParams = JSON.parse(localStorage.getItem(STEP4_PARAMS_KEY) || 'null');
+                if (savedParams && typeof savedParams === 'object') {
+                    sliderWarmth.value = String(normalizeLevel(savedParams.warmth));
+                    sliderTempo.value = String(normalizeLevel(savedParams.tempo));
+                    sliderDetail.value = String(normalizeLevel(savedParams.detail));
+                }
+            } catch (_) {}
+            syncParamBadges();
+        });
+
+        tabAssistant.addEventListener('click', () => {
+            syncCurrentFormToProfile();
+            applyTalkModeUI('assistant');
+            hasExplicitTalkModeSelection = true;
+        });
+
+        tabChat.addEventListener('click', () => {
+            syncCurrentFormToProfile();
+            applyTalkModeUI('chat');
+            hasExplicitTalkModeSelection = true;
+        });
+
+        const LANG_STORAGE_KEY = 'astral_lang';
+const SUPPORTED_LANGS = ['ja', 'en', 'vi'];
+        const languageSelect = document.getElementById('language-select');
+
+function detectDeviceLang() {
+    const candidates = Array.isArray(navigator.languages) && navigator.languages.length > 0
+        ? navigator.languages
+        : [navigator.language || ''];
+
+    for (const raw of candidates) {
+        if (typeof raw !== 'string') continue;
+        const tag = raw.trim().toLowerCase();
+        if (tag === 'vi' || tag.startsWith('vi-')) return 'vi';
+        if (tag === 'en' || tag.startsWith('en-')) return 'en';
+        if (tag === 'ja' || tag.startsWith('ja-')) return 'ja';
+    }
+    return 'ja';
+}
+
+function getSavedOrDeviceLang() {
+    const saved = localStorage.getItem(LANG_STORAGE_KEY);
+    if (saved && SUPPORTED_LANGS.includes(saved)) {
+        return saved;
+    }
+    return detectDeviceLang();
+}
+
+const SETTING_I18N = {
+    ja: {
+        htmlLang: 'ja',
+        pageTitle: '🤖 AI Studio - 設定画面',
+        languageLabel: '🌐 表示言語',
+        languageHint: '画面の表示言語を切り替えます（日本語 / English / Tiếng Việt）',
+        themeLabel: 'テーマ',
+        themeSystem: '🖥️ システム',
+        themeLight: '☀️ ライト',
+        themeDark: '🌙 ダーク',
+        themeHintLight: '常に明るいライトテーマを表示します。',
+        themeHintDark: '常に暗いダークテーマを表示します。',
+        themeHintSystem: (eff) => `端末（OS）のテーマ設定に自動で合わせます（現在：${eff === 'dark' ? 'ダーク' : 'ライト'}）。`,
+        saveBtn: '設定を保存する',
+        savedAssistant: 'アシスタント設定を保存しました！',
+        savedChat: '雑談設定を保存しました！',
+        savedGeneric: '設定を保存しました！',
+        backToChat: '👉 チャット画面（index.html）へ戻る',
+        levelLow: '低',
+        levelMid: '中',
+        levelHigh: '高'
+    },
+    en: {
+        htmlLang: 'en',
+        pageTitle: '🤖 AI Studio - Settings',
+        languageLabel: '🌐 Display Language',
+        languageHint: 'Switch the UI language (Japanese / English / Vietnamese)',
+        themeLabel: 'Theme',
+        themeSystem: '🖥️ System',
+        themeLight: '☀️ Light',
+        themeDark: '🌙 Dark',
+        themeHintLight: 'Always use the bright light theme.',
+        themeHintDark: 'Always use the dark theme.',
+        themeHintSystem: (eff) => `Automatically follows your device theme (currently: ${eff === 'dark' ? 'Dark' : 'Light'}).`,
+        saveBtn: 'Save Settings',
+        savedAssistant: 'Assistant settings saved!',
+        savedChat: 'Casual chat settings saved!',
+        savedGeneric: 'Settings saved!',
+        backToChat: '👉 Back to Chat (index.html)',
+        levelLow: 'Low',
+        levelMid: 'Mid',
+        levelHigh: 'High'
+    },
+    vi: {
+        htmlLang: 'vi',
+        pageTitle: '🤖 AI Studio - Cài đặt',
+        languageLabel: '🌐 Ngôn ngữ hiển thị',
+        languageHint: 'Đổi ngôn ngữ giao diện (Tiếng Nhật / Tiếng Anh / Tiếng Việt)',
+        themeLabel: 'Giao diện sáng/tối',
+        themeSystem: '🖥️ Hệ thống',
+        themeLight: '☀️ Sáng',
+        themeDark: '🌙 Tối',
+        themeHintLight: 'Luôn sử dụng giao diện sáng.',
+        themeHintDark: 'Luôn sử dụng giao diện tối.',
+        themeHintSystem: (eff) => `Tự động theo cài đặt của thiết bị (hiện tại: ${eff === 'dark' ? 'Tối' : 'Sáng'}).`,
+        saveBtn: 'Lưu cài đặt',
+        savedAssistant: 'Đã lưu cài đặt Trợ lý!',
+        savedChat: 'Đã lưu cài đặt Trò chuyện!',
+        savedGeneric: 'Đã lưu cài đặt!',
+        backToChat: '👉 Quay lại màn hình Chat (index.html)',
+        levelLow: 'Thấp',
+        levelMid: 'Vừa',
+        levelHigh: 'Cao'
+    }
+};
+
+function normalizeLang(raw) {
+    return SUPPORTED_LANGS.includes(raw) ? raw : 'ja';
+}
+
+function getSavedLang() {
+    return normalizeLang(localStorage.getItem(LANG_STORAGE_KEY));
+}
+
+function tSetting(key, ...args) {
+    const lang = getSavedLang();
+    const dict = SETTING_I18N[lang] || SETTING_I18N.ja;
+    const val = dict[key] !== undefined ? dict[key] : SETTING_I18N.ja[key];
+    return typeof val === 'function' ? val(...args) : val;
+}
+
+function applySettingLanguage(lang, persist = false) {
+    const normalized = normalizeLang(lang);
+    if (persist) {
+        localStorage.setItem(LANG_STORAGE_KEY, normalized);
+    }
+    const dict = SETTING_I18N[normalized] || SETTING_I18N.ja;
+    document.documentElement.lang = dict.htmlLang;
+
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (k && typeof dict[k] === 'string') {
+            el.textContent = dict[k];
+        }
+    });
+
+    const langHintEl = document.getElementById('language-mode-hint');
+    if (langHintEl) langHintEl.textContent = dict.languageHint;
+
+    if (languageSelect) languageSelect.value = normalized;
+
+    // レベルバッジとテーマ説明も最新言語で再描画
+    LEVEL_LABELS[0] = dict.levelLow;
+    LEVEL_LABELS[1] = dict.levelMid;
+    LEVEL_LABELS[2] = dict.levelHigh;
+    syncParamBadges();
+    applyThemeChoice(selectedThemeChoice, false);
+}
+
+languageSelect?.addEventListener('change', () => applySettingLanguage(languageSelect.value, true));
+
+window.addEventListener('storage', (e) => {
+    if (e.key === LANG_STORAGE_KEY) applySettingLanguage(getSavedLang(), false);
+    if (e.key === THEME_STORAGE_KEY) applyThemeChoice(getSavedThemeChoice(), false);
+});
+window.addEventListener('pageshow', () => {
+    applyThemeChoice(getSavedThemeChoice(), false);
+    applySettingLanguage(getSavedLang(), false);
+});
+
+// applyThemeChoice 内の themeModeHint 更新部分を差し替え：
+// if (themeModeHint) {
+//     if (selectedThemeChoice === 'light') themeModeHint.textContent = tSetting('themeHintLight');
+//     else if (selectedThemeChoice === 'dark') themeModeHint.textContent = tSetting('themeHintDark');
+//     else themeModeHint.textContent = tSetting('themeHintSystem', effective);
+// }
+
+// saveBtn クリック時にも言語とテーマを確実に保存：
+// localStorage.setItem(LANG_STORAGE_KEY, getSavedLang());
+// localStorage.setItem(THEME_STORAGE_KEY, selectedThemeChoice);
+
+        const THEME_STORAGE_KEY = 'astral_theme';
+const themeBtnSystem = document.getElementById('theme-btn-system');
+const themeBtnLight = document.getElementById('theme-btn-light');
+const themeBtnDark = document.getElementById('theme-btn-dark');
+const themeModeHint = document.getElementById('theme-mode-hint');
+const systemThemeMedia = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+function normalizeThemeChoice(raw) {
+    return (raw === 'light' || raw === 'dark' || raw === 'system') ? raw : 'dark';
+}
+
+function getSavedThemeChoice() {
+    return normalizeThemeChoice(localStorage.getItem(THEME_STORAGE_KEY));
+}
+
+function resolveEffectiveTheme(choice) {
+    const normalized = normalizeThemeChoice(choice);
+    if (normalized === 'system') {
+        return (systemThemeMedia && systemThemeMedia.matches) ? 'dark' : 'light';
+    }
+    return normalized;
+}
+
+let selectedThemeChoice = getSavedThemeChoice();
+
+function applyThemeChoice(choice, persist = false) {
+    selectedThemeChoice = normalizeThemeChoice(choice);
+    if (persist) {
+        localStorage.setItem(THEME_STORAGE_KEY, selectedThemeChoice);
+    }
+
+    const effective = resolveEffectiveTheme(selectedThemeChoice);
+    document.documentElement.dataset.themeChoice = selectedThemeChoice;
+    document.documentElement.dataset.theme = effective;
+    document.body.classList.toggle('light-theme', effective === 'light');
+
+    themeBtnSystem?.classList.toggle('active', selectedThemeChoice === 'system');
+    themeBtnLight?.classList.toggle('active', selectedThemeChoice === 'light');
+    themeBtnDark?.classList.toggle('active', selectedThemeChoice === 'dark');
+
+    if (themeModeHint) {
+        if (selectedThemeChoice === 'light') {
+            themeModeHint.textContent = '常に明るいライトテーマを表示します。';
+        } else if (selectedThemeChoice === 'dark') {
+            themeModeHint.textContent = '常に暗いダークテーマを表示します。';
+        } else {
+            themeModeHint.textContent = `端末（OS）のテーマ設定に自動で合わせます（現在：${effective === 'dark' ? 'ダーク' : 'ライト'}）。`;
+        }
+    }
+}
+
+themeBtnSystem?.addEventListener('click', () => applyThemeChoice('system', true));
+themeBtnLight?.addEventListener('click', () => applyThemeChoice('light', true));
+themeBtnDark?.addEventListener('click', () => applyThemeChoice('dark', true));
+
+if (systemThemeMedia) {
+    const handleSystemThemeChange = () => {
+        if (selectedThemeChoice === 'system') {
+            applyThemeChoice('system', false);
+        }
+    };
+    if (typeof systemThemeMedia.addEventListener === 'function') {
+        systemThemeMedia.addEventListener('change', handleSystemThemeChange);
+    } else if (typeof systemThemeMedia.addListener === 'function') {
+        systemThemeMedia.addListener(handleSystemThemeChange);
+    }
+}
+
+// 保存済みの選択を適用し、未設定の場合はダークを使用する
+applyThemeChoice(getSavedThemeChoice(), false);
+
+        const TALK_STYLES_KEY = 'astral_talk_styles_v1';
+        const newStyleNameInput = document.getElementById('new-style-name');
+        const addStyleBtn = document.getElementById('add-style-btn');
+        const cancelStyleEditBtn = document.getElementById('cancel-style-edit-btn');
+
+        const BASE_STYLES = [
+            { id: 'assistant', label: '🧠 アシスタント', shortLabel: '🧠 アシスタント', colorClass: 'assistant', model: DEFAULT_ASSISTANT_MODEL, instruction: '', hint: '調べもの・作業・コード相談向け（しっかり整理して回答）' },
+            { id: 'chat', label: '💬 雑談', shortLabel: '💬 雑談', colorClass: 'chat', model: DEFAULT_CHAT_MODEL, instruction: DEFAULT_CHAT_INSTRUCTION, hint: 'ちょっとした会話・気分転換向け（軽量モデルで軽快＆人間味のある返し）' },
+            { id: 'creative', label: '🎮 創作・アイデア相棒', shortLabel: '🎮 創作', colorClass: 'creative', model: 'gemini-3.5-flash-lite', instruction: 'あなたはゲーム制作や創作活動のアイデア出し・構成整理をサポートする相棒です。ワクワクする提案を出しつつ、実装しやすい形に整理して答えてください。', hint: 'ゲーム・企画・アイデア出し向け（発想を広げて整理）' },
+            { id: 'concise', label: '⚡ 要点サクッと', shortLabel: '⚡ 要点', colorClass: 'concise', model: 'gemini-3.5-flash-lite', instruction: 'あなたは結論ファーストで要点を簡潔に伝えるアシスタントです。前置きを省き、箇条書きや短い文で分かりやすく答えてください。', hint: '短く結論だけ知りたいとき向け（コンパクトに回答）' }
+        ];
+
+        const customStyleList = document.getElementById('custom-style-list');
+        let messageTimeout;
+        let editingStyleId = null;
+
+        function showMessage(text, isError = false) {
+            msg.className = `message-box ${isError ? 'error' : 'success'}`;
+            msg.textContent = text;
+            msg.style.display = 'block';
+            clearTimeout(messageTimeout);
+            messageTimeout = setTimeout(() => { msg.style.display = 'none'; }, 3000);
+        }
+
+        function loadSavedTalkStyles() {
+            const raw = localStorage.getItem(TALK_STYLES_KEY);
+            if (!raw) return [];
+
+            let styles;
+            try {
+                styles = JSON.parse(raw);
+            } catch (_) {
+                throw new Error('保存済みトークスタイルのデータを読み取れません。');
+            }
+            if (!Array.isArray(styles)) {
+                throw new Error('保存済みトークスタイルのデータ形式が正しくありません。');
+            }
+            return styles.filter(style => style && typeof style.id === 'string' && style.id.trim());
+        }
+
+        function normalizeTalkModeId(modeId) {
+            if (typeof modeId !== 'string' || !modeId.trim()) return 'assistant';
+            const normalizedId = modeId.trim();
+            if (BASE_STYLES.some(style => style.id === normalizedId)) return normalizedId;
+
+            try {
+                return loadSavedTalkStyles().some(style => style.id === normalizedId)
+                    ? normalizedId
+                    : 'assistant';
+            } catch (error) {
+                console.error('Saved talk mode could not be validated:', error);
+                return 'assistant';
+            }
+        }
+
+        function renderSavedTalkStyles(styles) {
+            customStyleList.replaceChildren();
+            const builtInIds = new Set(BASE_STYLES.map(style => style.id));
+            const customStyles = styles.filter(style => !builtInIds.has(style.id));
+            if (!customStyles.length) {
+                customStyleList.textContent = '追加したスタイルはありません。';
+                return;
+            }
+
+            const list = document.createElement('ul');
+            list.style.cssText = 'margin: 0; padding-left: 22px;';
+            customStyles.forEach(style => {
+                const item = document.createElement('li');
+                item.style.cssText = 'margin: 8px 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;';
+                const name = document.createElement('span');
+                name.textContent = `${style.label || style.id}（index.htmlで選択できます）`;
+                name.style.flex = '1';
+
+                const editButton = document.createElement('button');
+                editButton.type = 'button';
+                editButton.textContent = '編集';
+                editButton.style.cssText = 'padding: 5px 10px; background-color: #475569; font-size: 0.85rem;';
+                editButton.addEventListener('click', () => beginStyleEdit(style));
+
+                const deleteButton = document.createElement('button');
+                deleteButton.type = 'button';
+                deleteButton.textContent = '削除';
+                deleteButton.style.cssText = 'padding: 5px 10px; background-color: #b91c1c; font-size: 0.85rem;';
+                deleteButton.addEventListener('click', () => deleteTalkStyle(style.id));
+
+                item.append(name, editButton, deleteButton);
+                list.appendChild(item);
+            });
+            customStyleList.appendChild(list);
+        }
+
+        function resetStyleEditor() {
+            editingStyleId = null;
+            newStyleNameInput.value = '';
+            addStyleBtn.textContent = '＋ 追加';
+            cancelStyleEditBtn.style.display = 'none';
+            applyTalkModeUI(currentTalkMode);
+        }
+
+        function beginStyleEdit(style) {
+            editingStyleId = style.id;
+            newStyleNameInput.value = style.label || '';
+            modelSelect.value = isValidModel(style.model) ? style.model : DEFAULT_ASSISTANT_MODEL;
+            instructionInput.value = typeof style.instruction === 'string' ? style.instruction : '';
+            addStyleBtn.textContent = '変更を保存';
+            cancelStyleEditBtn.style.display = 'inline-block';
+            newStyleNameInput.focus();
+        }
+
+        function deleteTalkStyle(styleId) {
+            const style = loadSavedTalkStyles().find(item => item.id === styleId);
+            if (!style || !window.confirm(`「${style.label || style.id}」を削除しますか？`)) return;
+
+            const styles = loadSavedTalkStyles().filter(item => item.id !== styleId);
+            try {
+                localStorage.setItem(TALK_STYLES_KEY, JSON.stringify(styles));
+            } catch (error) {
+                console.error('Talk style could not be deleted:', error);
+                showMessage('トークスタイルを削除できませんでした。', true);
+                return;
+            }
+
+            if (localStorage.getItem('astral_talk_mode') === styleId) {
+                localStorage.setItem('astral_talk_mode', 'assistant');
+            }
+            if (editingStyleId === styleId) resetStyleEditor();
+            renderSavedTalkStyles(styles);
+            showMessage(`「${style.label || style.id}」を削除しました。`);
+        }
+
+        try {
+            renderSavedTalkStyles(loadSavedTalkStyles());
+        } catch (error) {
+            showMessage(error.message, true);
+        }
+
+        addStyleBtn.addEventListener('click', () => {
+            const label = newStyleNameInput.value.trim();
+            if (!label) {
+                showMessage('追加するトークスタイル名を入力してください。', true);
+                newStyleNameInput.focus();
+                return;
+            }
+
+            let styles;
+            try {
+                styles = loadSavedTalkStyles();
+            } catch (error) {
+                showMessage(error.message, true);
+                return;
+            }
+
+            const duplicateBuiltIn = BASE_STYLES.some(style =>
+                style.label === label || style.shortLabel === label
+            );
+            const duplicateSaved = styles.some(style =>
+                style.id !== editingStyleId &&
+                typeof style.label === 'string' &&
+                style.label.trim().toLocaleLowerCase() === label.toLocaleLowerCase()
+            );
+            if (duplicateBuiltIn || duplicateSaved) {
+                showMessage('同じ名前のトークスタイルがすでにあります。', true);
+                return;
+            }
+
+            const existingStyle = styles.find(style => style.id === editingStyleId);
+            const updatedStyle = {
+                id: editingStyleId || `custom_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`,
+                label,
+                shortLabel: label,
+                colorClass: existingStyle?.colorClass || 'custom',
+                model: isValidModel(modelSelect.value) ? modelSelect.value : DEFAULT_ASSISTANT_MODEL,
+                instruction: instructionInput.value.trim()
+            };
+            if (existingStyle) {
+                styles = styles.map(style => style.id === editingStyleId ? updatedStyle : style);
+            } else {
+                styles.push(updatedStyle);
+            }
+
+            try {
+                localStorage.setItem(TALK_STYLES_KEY, JSON.stringify(styles));
+            } catch (error) {
+                console.error('Talk style could not be saved:', error);
+                showMessage('トークスタイルを保存できませんでした。ブラウザーの保存容量を確認してください。', true);
+                return;
+            }
+
+            resetStyleEditor();
+            renderSavedTalkStyles(styles);
+            showMessage(existingStyle
+                ? `「${label}」を更新しました。`
+                : `「${label}」を追加しました。index.htmlに戻ると選択できます。`);
+        });
+
+        cancelStyleEditBtn.addEventListener('click', resetStyleEditor);
+
+        newStyleNameInput.addEventListener('keydown', event => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                addStyleBtn.click();
             }
         });
 
         saveBtn.addEventListener('click', () => {
-            const modelName = modelSelect.value;
-            const instruction = instructionInput.value.trim();
+            if (editingStyleId) {
+                showMessage('編集中のトークスタイルを先に保存するか、キャンセルしてください。', true);
+                return;
+            }
+            syncCurrentFormToProfile();
 
-            localStorage.setItem('gemini_model_name', modelName);
-            localStorage.setItem('gemini_system_instruction', instruction);
+            const activeProfile = profiles[currentTalkMode];
+            const modeToPersist = hasExplicitTalkModeSelection
+                ? currentTalkMode
+                : normalizeTalkModeId(localStorage.getItem('astral_talk_mode'));
+            localStorage.setItem('astral_talk_mode', modeToPersist);
+            localStorage.setItem('astral_assistant_model', profiles.assistant.model);
+            localStorage.setItem('astral_assistant_instruction', profiles.assistant.instruction.trim());
+            localStorage.setItem('astral_casual_model', profiles.chat.model);
+            localStorage.setItem('astral_casual_instruction', profiles.chat.instruction.trim());
 
-            msg.style.display = 'block';
-            setTimeout(() => { msg.style.display = 'none'; }, 2000);
+            // 既存キーも現在選択中の対話モードに合わせて更新
+            localStorage.setItem('gemini_model_name', activeProfile.model);
+            localStorage.setItem('gemini_system_instruction', activeProfile.instruction.trim());
+            localStorage.setItem(STEP4_PARAMS_KEY, JSON.stringify({
+                warmth: normalizeLevel(sliderWarmth.value),
+                tempo: normalizeLevel(sliderTempo.value),
+                detail: normalizeLevel(sliderDetail.value)
+            }));
+
+            showMessage(modeToPersist === 'assistant'
+                ? 'アシスタント設定を保存しました！'
+                : modeToPersist === 'chat'
+                    ? '雑談設定を保存しました！'
+                    : '設定を保存しました！');
         });
+        
     </script>
 </body>
 </html>
