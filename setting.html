@@ -2,9 +2,13 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>AI Studio - 育成・設定</title>
     <style>
+        html {
+            overflow-x: hidden;
+            overscroll-behavior-x: none;
+        }
         body {
             font-family: sans-serif;
             background-color: #0f172a;
@@ -12,6 +16,8 @@
             max-width: 650px;
             margin: 40px auto;
             padding: 0 20px;
+            overflow-x: hidden;
+            overscroll-behavior-x: none;
         }
         h1 { border-bottom: 2px solid #334155; padding-bottom: 10px; }
         .form-group { margin-bottom: 20px; }
@@ -39,11 +45,31 @@
             cursor: pointer;
         }
         button:hover { background-color: #16a34a; }
-        .nav-link {
-            display: inline-block;
-            margin-top: 20px;
-            color: #3b82f6;
+        .back-button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            margin-bottom: 12px;
+            border: 1px solid #334155;
+            border-radius: 50%;
+            background-color: #1e293b;
+            color: #f8fafc;
+            font-size: 1.7rem;
+            line-height: 1;
             text-decoration: none;
+        }
+        .back-button:hover {
+            background-color: #334155;
+        }
+        body.light-theme .back-button {
+            background-color: #e2e8f0;
+            border-color: #cbd5e1;
+            color: #1e293b;
+        }
+        body.light-theme .back-button:hover {
+            background-color: #cbd5e1;
         }
         .message-box {
             margin-top: 15px;
@@ -94,13 +120,11 @@ body.light-theme select option {
     background-color: #ffffff;
     color: #0f172a;
 }
-body.light-theme .mode-tab-btn,
 body.light-theme .theme-option-btn {
     background-color: #e2e8f0;
     color: #1e293b;
     border-color: #cbd5e1;
 }
-body.light-theme .mode-tab-btn.active,
 body.light-theme .theme-option-btn.active {
     background-color: #2563eb;
     color: #ffffff;
@@ -113,8 +137,7 @@ body.light-theme .meter-box {
 body.light-theme .meter-row {
     border-bottom-color: #e2e8f0;
 }
-body.light-theme .meter-title,
-body.light-theme #custom-style-list {
+body.light-theme .meter-title {
     color: #0f172a !important;
 }
 body.light-theme .meter-badge {
@@ -126,46 +149,8 @@ body.light-theme .mode-hint,
 body.light-theme .meter-endpoint {
     color: #475569;
 }
-.style-name-input {
-    flex: 1;
-    padding: 10px;
-    border-radius: 8px;
-    border: 1px solid #334155;
-    background-color: #1e293b;
-    color: #f8fafc;
-    font-size: 0.95rem;
-}
-body.light-theme .style-name-input {
-    background-color: #ffffff;
-    color: #0f172a;
-    border-color: #cbd5e1;
-}
         .success { background-color: #15803d; color: white; }
         .error { background-color: #b91c1c; color: white; }
-        .mode-tabs {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-        }
-        .mode-tab-btn {
-            padding: 12px;
-            background-color: #1e293b;
-            color: #cbd5e1;
-            border: 1px solid #334155;
-            border-radius: 8px;
-            font-size: 0.95rem;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-        .mode-tab-btn:hover {
-            background-color: #273549;
-        }
-        .mode-tab-btn.active {
-            background-color: #3b82f6;
-            color: #ffffff;
-            border-color: #3b82f6;
-        }
         .mode-hint {
             margin-top: 8px;
             font-size: 0.85rem;
@@ -249,41 +234,109 @@ body.light-theme .style-name-input {
             border: 3px solid #38bdf8;
             cursor: pointer;
         }
+        @media (max-width: 600px), (max-width: 820px) and (max-height: 600px) {
+            body {
+                margin: 16px auto;
+                padding: 0 12px;
+                font-size: 0.9rem;
+            }
+            html {
+                scrollbar-width: thin;
+                scrollbar-color: #475569 transparent;
+            }
+            html::-webkit-scrollbar {
+                width: 5px;
+            }
+            html::-webkit-scrollbar-thumb {
+                background-color: #475569;
+                border-radius: 999px;
+            }
+            h1 {
+                font-size: 1.35rem;
+                padding-bottom: 8px;
+            }
+            .form-group {
+                margin-bottom: 16px;
+            }
+            label {
+                margin-bottom: 6px;
+                font-size: 0.88rem;
+            }
+            input[type="password"],
+            select,
+            textarea {
+                padding: 8px;
+                font-size: 0.9rem;
+            }
+            textarea {
+                height: 100px;
+            }
+            button {
+                padding: 9px 14px;
+                font-size: 0.9rem;
+            }
+            .theme-options,
+            .theme-option-btn {
+                padding: 8px 6px;
+                font-size: 0.8rem;
+            }
+            .meter-box {
+                padding: 10px 12px;
+                gap: 10px;
+            }
+            .meter-row {
+                gap: 4px;
+                padding-bottom: 8px;
+            }
+            .meter-title {
+                font-size: 0.84rem;
+            }
+            .meter-badge {
+                padding: 2px 7px;
+                font-size: 0.72rem;
+            }
+            .meter-track-wrap {
+                gap: 6px;
+            }
+            .meter-endpoint {
+                font-size: 0.7rem;
+            }
+            .meter-slider {
+                height: 6px;
+            }
+            .meter-slider::-webkit-slider-thumb,
+            .meter-slider::-moz-range-thumb {
+                width: 16px;
+                height: 16px;
+                border-width: 2px;
+            }
+            .back-button {
+                width: 36px;
+                height: 36px;
+                margin-bottom: 10px;
+                font-size: 1.5rem;
+            }
+        }
     </style>
 </head>
 <body>
 
+    <a href="index.html" class="back-button" aria-label="戻る" title="戻る">‹</a>
     <h1 data-i18n="pageTitle">🤖 AI Studio - 設定画面</h1>
 
     <div class="form-group" id="language-setting-group">
         <label data-i18n="languageLabel">🌐 表示言語（Language / Ngôn ngữ）</label>
         <select id="language-select" aria-label="Language selection">
-            <option value="ja">🇯🇵 日本語</option>
-            <option value="en">🇺🇸 English</option>
-            <option value="vi">🇻🇳 Tiếng Việt</option>
+            <option value="ja" data-desktop-label="🇯🇵 日本語" data-mobile-label="日本語">🇯🇵 日本語</option>
+            <option value="en" data-desktop-label="🇺🇸 English" data-mobile-label="English">🇺🇸 English</option>
+            <option value="vi" data-desktop-label="🇻🇳 Tiếng Việt" data-mobile-label="Tiếng Việt">🇻🇳 Tiếng Việt</option>
         </select>
         <div class="mode-hint" id="language-mode-hint"></div>
     </div>
     
     <div class="form-group">
-        <label>1. 対話（トーク）スタイルを選択</label>
-        <div class="form-group">
-        <label for="new-style-name">新しいトークスタイルを追加（設定画面から増やせます）</label>
-        <div style="display: flex; gap: 8px;">
-            <input type="text" id="new-style-name" class="style-name-input" placeholder="例: 🔥 鬼コーチ / 🌙 夜更かし相談" maxlength="20">
-            <button type="button" id="add-style-btn" class="btn-primary">＋ 追加</button>
-            <button type="button" id="cancel-style-edit-btn" class="btn-secondary" style="display: none;">キャンセル</button>
-        </div>
-        <div id="custom-style-list" aria-live="polite" style="margin-top: 8px; color: #cbd5e1; font-size: 0.9rem;"></div>
-    </div>
-        <div class="mode-tabs" role="group" aria-label="対話スタイル">
-            <button type="button" class="mode-tab-btn active" id="tab-assistant" data-mode="assistant">
-                🧠 アシスタント
-            </button>
-            <button type="button" class="mode-tab-btn" id="tab-chat" data-mode="chat">
-                💬 雑談
-            </button>
-        </div>
+        <label for="talk-style-select">1. 対話（トーク）スタイルを選択</label>
+        <select id="talk-style-select" aria-label="対話スタイル"></select>
         <div class="mode-hint" id="talk-mode-hint">
             調べもの・作業・コード相談向け（しっかり整理して回答）
         </div>
@@ -357,12 +410,8 @@ body.light-theme .style-name-input {
     <button id="save-btn" data-i18n="saveBtn">設定を保存する</button>
     <div id="msg" class="message-box success"></div>
 
-    <br>
-    <a href="index.html" class="nav-link" data-i18n="backToChat">👉 チャット画面（index.html）へ戻る</a>
-
     <script>
-        const tabAssistant = document.getElementById('tab-assistant');
-        const tabChat = document.getElementById('tab-chat');
+        const talkStyleSelect = document.getElementById('talk-style-select');
         const talkModeHint = document.getElementById('talk-mode-hint');
         const modelLabel = document.getElementById('model-label');
         const instructionLabel = document.getElementById('instruction-label');
@@ -403,6 +452,7 @@ body.light-theme .style-name-input {
             'あなたはテンポよく親しみやすい雑談相手です。堅苦しくなりすぎず、自然な言葉で短めかつ人間味のあるリアクションを心がけてください。';
 
         let currentTalkMode = 'assistant';
+        let selectedTalkStyleId = 'assistant';
         let hasExplicitTalkModeSelection = false;
         const profiles = {
             assistant: {
@@ -420,34 +470,46 @@ body.light-theme .style-name-input {
         }
 
         function syncCurrentFormToProfile() {
+            if (selectedTalkStyleId !== 'assistant' && selectedTalkStyleId !== 'chat') return;
             profiles[currentTalkMode].model = modelSelect.value;
             profiles[currentTalkMode].instruction = instructionInput.value;
         }
 
-        function applyTalkModeUI(mode) {
-            currentTalkMode = mode === 'chat' ? 'chat' : 'assistant';
-            const isAssistant = currentTalkMode === 'assistant';
+        function applyTalkStyleUI(mode) {
+            selectedTalkStyleId = normalizeTalkModeId(mode);
+            talkStyleSelect.value = selectedTalkStyleId;
+            const style = availableTalkStyles.find(item => item.id === selectedTalkStyleId) || BASE_STYLES[0];
+            const hasEditableProfile = selectedTalkStyleId === 'assistant' || selectedTalkStyleId === 'chat';
+            talkModeHint.textContent = style.hint || 'このトークスタイルの設定は変更できません。';
+            modelSelect.disabled = !hasEditableProfile;
+            instructionInput.disabled = !hasEditableProfile;
 
-            tabAssistant.classList.toggle('active', isAssistant);
-            tabChat.classList.toggle('active', !isAssistant);
+            if (hasEditableProfile) {
+                currentTalkMode = selectedTalkStyleId;
+                const isAssistant = currentTalkMode === 'assistant';
+                modelLabel.textContent = isAssistant
+                    ? '2. アシスタントで使用するモデル'
+                    : '2. 雑談で使用するモデル';
+                instructionLabel.textContent = isAssistant
+                    ? '3. アシスタントの性格・役割（システム指示書）'
+                    : '3. 雑談の性格・口調（システム指示書）';
+                instructionInput.placeholder = isAssistant
+                    ? '例: あなたは優秀なアシスタントです。論理的でわかりやすく整理して答えてください。'
+                    : '例: テンポよく親しみやすく、自然な会話で返してください。';
 
-            if (isAssistant) {
-                talkModeHint.textContent = '調べもの・作業・コード相談向け（しっかり整理して回答）';
-                modelLabel.textContent = '2. アシスタントで使用するモデル';
-                instructionLabel.textContent = '3. アシスタントの性格・役割（システム指示書）';
-                instructionInput.placeholder = '例: あなたは優秀なアシスタントです。論理的でわかりやすく整理して答えてください。';
-            } else {
-                talkModeHint.textContent = 'ちょっとした会話・気分転換向け（軽量モデルで軽快＆人間味のある返し）';
-                modelLabel.textContent = '2. 雑談で使用するモデル';
-                instructionLabel.textContent = '3. 雑談の性格・口調（システム指示書）';
-                instructionInput.placeholder = '例: テンポよく親しみやすく、自然な会話で返してください。';
+                const profile = profiles[currentTalkMode];
+                modelSelect.value = isValidModel(profile.model)
+                    ? profile.model
+                    : (isAssistant ? DEFAULT_ASSISTANT_MODEL : DEFAULT_CHAT_MODEL);
+                instructionInput.value = profile.instruction || '';
+                return;
             }
 
-            const profile = profiles[currentTalkMode];
-            modelSelect.value = isValidModel(profile.model)
-                ? profile.model
-                : (isAssistant ? DEFAULT_ASSISTANT_MODEL : DEFAULT_CHAT_MODEL);
-            instructionInput.value = profile.instruction || '';
+            modelLabel.textContent = `2. ${style.label}の使用モデル（変更不可）`;
+            instructionLabel.textContent = `3. ${style.label}の指示内容（変更不可）`;
+            instructionInput.placeholder = '';
+            modelSelect.value = isValidModel(style.model) ? style.model : DEFAULT_ASSISTANT_MODEL;
+            instructionInput.value = style.instruction || '';
         }
 
         window.addEventListener('DOMContentLoaded', () => {
@@ -475,8 +537,15 @@ body.light-theme .style-name-input {
                 ? savedChatInstruction
                 : DEFAULT_CHAT_INSTRUCTION;
 
-            const savedMode = localStorage.getItem('astral_talk_mode');
-            applyTalkModeUI(savedMode === 'chat' ? 'chat' : 'assistant');
+            try {
+                availableTalkStyles = getAvailableTalkStyles();
+            } catch (error) {
+                console.error('Talk styles could not be loaded:', error);
+                showMessage(error.message, true);
+                availableTalkStyles = [...BASE_STYLES];
+            }
+            renderTalkStyleOptions();
+            applyTalkStyleUI(localStorage.getItem('astral_talk_mode'));
             try {
                 const savedParams = JSON.parse(localStorage.getItem(STEP4_PARAMS_KEY) || 'null');
                 if (savedParams && typeof savedParams === 'object') {
@@ -488,21 +557,31 @@ body.light-theme .style-name-input {
             syncParamBadges();
         });
 
-        tabAssistant.addEventListener('click', () => {
+        talkStyleSelect.addEventListener('change', () => {
             syncCurrentFormToProfile();
-            applyTalkModeUI('assistant');
-            hasExplicitTalkModeSelection = true;
-        });
-
-        tabChat.addEventListener('click', () => {
-            syncCurrentFormToProfile();
-            applyTalkModeUI('chat');
+            applyTalkStyleUI(talkStyleSelect.value);
             hasExplicitTalkModeSelection = true;
         });
 
         const LANG_STORAGE_KEY = 'astral_lang';
 const SUPPORTED_LANGS = ['ja', 'en', 'vi'];
         const languageSelect = document.getElementById('language-select');
+        const compactLanguageMedia = window.matchMedia('(max-width: 820px), (pointer: coarse)');
+
+        function updateLanguageOptionLabels() {
+            languageSelect.querySelectorAll('option').forEach(option => {
+                option.textContent = compactLanguageMedia.matches
+                    ? option.dataset.mobileLabel
+                    : option.dataset.desktopLabel;
+            });
+        }
+
+        updateLanguageOptionLabels();
+        if (compactLanguageMedia.addEventListener) {
+            compactLanguageMedia.addEventListener('change', updateLanguageOptionLabels);
+        } else {
+            compactLanguageMedia.addListener(updateLanguageOptionLabels);
+        }
 
 function detectDeviceLang() {
     const candidates = Array.isArray(navigator.languages) && navigator.languages.length > 0
@@ -544,7 +623,6 @@ const SETTING_I18N = {
         savedAssistant: 'アシスタント設定を保存しました！',
         savedChat: '雑談設定を保存しました！',
         savedGeneric: '設定を保存しました！',
-        backToChat: '👉 チャット画面（index.html）へ戻る',
         levelLow: '低',
         levelMid: '中',
         levelHigh: '高'
@@ -565,7 +643,6 @@ const SETTING_I18N = {
         savedAssistant: 'Assistant settings saved!',
         savedChat: 'Casual chat settings saved!',
         savedGeneric: 'Settings saved!',
-        backToChat: '👉 Back to Chat (index.html)',
         levelLow: 'Low',
         levelMid: 'Mid',
         levelHigh: 'High'
@@ -586,7 +663,6 @@ const SETTING_I18N = {
         savedAssistant: 'Đã lưu cài đặt Trợ lý!',
         savedChat: 'Đã lưu cài đặt Trò chuyện!',
         savedGeneric: 'Đã lưu cài đặt!',
-        backToChat: '👉 Quay lại màn hình Chat (index.html)',
         levelLow: 'Thấp',
         levelMid: 'Vừa',
         levelHigh: 'Cao'
@@ -730,9 +806,6 @@ if (systemThemeMedia) {
 applyThemeChoice(getSavedThemeChoice(), false);
 
         const TALK_STYLES_KEY = 'astral_talk_styles_v1';
-        const newStyleNameInput = document.getElementById('new-style-name');
-        const addStyleBtn = document.getElementById('add-style-btn');
-        const cancelStyleEditBtn = document.getElementById('cancel-style-edit-btn');
 
         const BASE_STYLES = [
             { id: 'assistant', label: '🧠 アシスタント', shortLabel: '🧠 アシスタント', colorClass: 'assistant', model: DEFAULT_ASSISTANT_MODEL, instruction: '', hint: '調べもの・作業・コード相談向け（しっかり整理して回答）' },
@@ -741,9 +814,43 @@ applyThemeChoice(getSavedThemeChoice(), false);
             { id: 'concise', label: '⚡ 要点サクッと', shortLabel: '⚡ 要点', colorClass: 'concise', model: 'gemini-3.5-flash-lite', instruction: 'あなたは結論ファーストで要点を簡潔に伝えるアシスタントです。前置きを省き、箇条書きや短い文で分かりやすく答えてください。', hint: '短く結論だけ知りたいとき向け（コンパクトに回答）' }
         ];
 
-        const customStyleList = document.getElementById('custom-style-list');
+        let availableTalkStyles = [...BASE_STYLES];
+
+        function getAvailableTalkStyles() {
+            const styles = new Map(BASE_STYLES.map(style => [style.id, { ...style }]));
+            loadSavedTalkStyles().forEach(savedStyle => {
+                const id = savedStyle.id.trim();
+                const existing = styles.get(id);
+                const label = typeof savedStyle.label === 'string' && savedStyle.label.trim()
+                    ? savedStyle.label.trim()
+                    : (existing?.label || id);
+                styles.set(id, {
+                    ...(existing || {}),
+                    id,
+                    label,
+                    hint: typeof savedStyle.hint === 'string' ? savedStyle.hint : existing?.hint,
+                    model: isValidModel(savedStyle.model)
+                        ? savedStyle.model
+                        : (existing?.model || DEFAULT_ASSISTANT_MODEL),
+                    instruction: typeof savedStyle.instruction === 'string'
+                        ? savedStyle.instruction
+                        : (existing?.instruction || '')
+                });
+            });
+            return Array.from(styles.values());
+        }
+
+        function renderTalkStyleOptions() {
+            talkStyleSelect.replaceChildren();
+            availableTalkStyles.forEach(style => {
+                const option = document.createElement('option');
+                option.value = style.id;
+                option.textContent = style.label;
+                talkStyleSelect.appendChild(option);
+            });
+        }
+
         let messageTimeout;
-        let editingStyleId = null;
 
         function showMessage(text, isError = false) {
             msg.className = `message-box ${isError ? 'error' : 'success'}`;
@@ -784,166 +891,15 @@ applyThemeChoice(getSavedThemeChoice(), false);
             }
         }
 
-        function renderSavedTalkStyles(styles) {
-            customStyleList.replaceChildren();
-            const builtInIds = new Set(BASE_STYLES.map(style => style.id));
-            const customStyles = styles.filter(style => !builtInIds.has(style.id));
-            if (!customStyles.length) {
-                customStyleList.textContent = '追加したスタイルはありません。';
-                return;
-            }
-
-            const list = document.createElement('ul');
-            list.style.cssText = 'margin: 0; padding-left: 22px;';
-            customStyles.forEach(style => {
-                const item = document.createElement('li');
-                item.style.cssText = 'margin: 8px 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;';
-                const name = document.createElement('span');
-                name.textContent = `${style.label || style.id}（index.htmlで選択できます）`;
-                name.style.flex = '1';
-
-                const editButton = document.createElement('button');
-                editButton.type = 'button';
-                editButton.textContent = '編集';
-                editButton.style.cssText = 'padding: 5px 10px; background-color: #475569; font-size: 0.85rem;';
-                editButton.addEventListener('click', () => beginStyleEdit(style));
-
-                const deleteButton = document.createElement('button');
-                deleteButton.type = 'button';
-                deleteButton.textContent = '削除';
-                deleteButton.style.cssText = 'padding: 5px 10px; background-color: #b91c1c; font-size: 0.85rem;';
-                deleteButton.addEventListener('click', () => deleteTalkStyle(style.id));
-
-                item.append(name, editButton, deleteButton);
-                list.appendChild(item);
-            });
-            customStyleList.appendChild(list);
-        }
-
-        function resetStyleEditor() {
-            editingStyleId = null;
-            newStyleNameInput.value = '';
-            addStyleBtn.textContent = '＋ 追加';
-            cancelStyleEditBtn.style.display = 'none';
-            applyTalkModeUI(currentTalkMode);
-        }
-
-        function beginStyleEdit(style) {
-            editingStyleId = style.id;
-            newStyleNameInput.value = style.label || '';
-            modelSelect.value = isValidModel(style.model) ? style.model : DEFAULT_ASSISTANT_MODEL;
-            instructionInput.value = typeof style.instruction === 'string' ? style.instruction : '';
-            addStyleBtn.textContent = '変更を保存';
-            cancelStyleEditBtn.style.display = 'inline-block';
-            newStyleNameInput.focus();
-        }
-
-        function deleteTalkStyle(styleId) {
-            const style = loadSavedTalkStyles().find(item => item.id === styleId);
-            if (!style || !window.confirm(`「${style.label || style.id}」を削除しますか？`)) return;
-
-            const styles = loadSavedTalkStyles().filter(item => item.id !== styleId);
-            try {
-                localStorage.setItem(TALK_STYLES_KEY, JSON.stringify(styles));
-            } catch (error) {
-                console.error('Talk style could not be deleted:', error);
-                showMessage('トークスタイルを削除できませんでした。', true);
-                return;
-            }
-
-            if (localStorage.getItem('astral_talk_mode') === styleId) {
-                localStorage.setItem('astral_talk_mode', 'assistant');
-            }
-            if (editingStyleId === styleId) resetStyleEditor();
-            renderSavedTalkStyles(styles);
-            showMessage(`「${style.label || style.id}」を削除しました。`);
-        }
-
-        try {
-            renderSavedTalkStyles(loadSavedTalkStyles());
-        } catch (error) {
-            showMessage(error.message, true);
-        }
-
-        addStyleBtn.addEventListener('click', () => {
-            const label = newStyleNameInput.value.trim();
-            if (!label) {
-                showMessage('追加するトークスタイル名を入力してください。', true);
-                newStyleNameInput.focus();
-                return;
-            }
-
-            let styles;
-            try {
-                styles = loadSavedTalkStyles();
-            } catch (error) {
-                showMessage(error.message, true);
-                return;
-            }
-
-            const duplicateBuiltIn = BASE_STYLES.some(style =>
-                style.label === label || style.shortLabel === label
-            );
-            const duplicateSaved = styles.some(style =>
-                style.id !== editingStyleId &&
-                typeof style.label === 'string' &&
-                style.label.trim().toLocaleLowerCase() === label.toLocaleLowerCase()
-            );
-            if (duplicateBuiltIn || duplicateSaved) {
-                showMessage('同じ名前のトークスタイルがすでにあります。', true);
-                return;
-            }
-
-            const existingStyle = styles.find(style => style.id === editingStyleId);
-            const updatedStyle = {
-                id: editingStyleId || `custom_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`,
-                label,
-                shortLabel: label,
-                colorClass: existingStyle?.colorClass || 'custom',
-                model: isValidModel(modelSelect.value) ? modelSelect.value : DEFAULT_ASSISTANT_MODEL,
-                instruction: instructionInput.value.trim()
-            };
-            if (existingStyle) {
-                styles = styles.map(style => style.id === editingStyleId ? updatedStyle : style);
-            } else {
-                styles.push(updatedStyle);
-            }
-
-            try {
-                localStorage.setItem(TALK_STYLES_KEY, JSON.stringify(styles));
-            } catch (error) {
-                console.error('Talk style could not be saved:', error);
-                showMessage('トークスタイルを保存できませんでした。ブラウザーの保存容量を確認してください。', true);
-                return;
-            }
-
-            resetStyleEditor();
-            renderSavedTalkStyles(styles);
-            showMessage(existingStyle
-                ? `「${label}」を更新しました。`
-                : `「${label}」を追加しました。index.htmlに戻ると選択できます。`);
-        });
-
-        cancelStyleEditBtn.addEventListener('click', resetStyleEditor);
-
-        newStyleNameInput.addEventListener('keydown', event => {
-            if (event.key === 'Enter') {
-                event.preventDefault();
-                addStyleBtn.click();
-            }
-        });
-
         saveBtn.addEventListener('click', () => {
-            if (editingStyleId) {
-                showMessage('編集中のトークスタイルを先に保存するか、キャンセルしてください。', true);
-                return;
-            }
             syncCurrentFormToProfile();
 
-            const activeProfile = profiles[currentTalkMode];
             const modeToPersist = hasExplicitTalkModeSelection
-                ? currentTalkMode
+                ? selectedTalkStyleId
                 : normalizeTalkModeId(localStorage.getItem('astral_talk_mode'));
+            const activeProfile = modeToPersist === 'assistant' || modeToPersist === 'chat'
+                ? profiles[modeToPersist]
+                : (availableTalkStyles.find(style => style.id === modeToPersist) || BASE_STYLES[0]);
             localStorage.setItem('astral_talk_mode', modeToPersist);
             localStorage.setItem('astral_assistant_model', profiles.assistant.model);
             localStorage.setItem('astral_assistant_instruction', profiles.assistant.instruction.trim());

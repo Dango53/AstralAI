@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Astral AI - Multimodal & Game Studio</title>
     <!-- iPhone / iPad（Safariでホーム画面に追加したとき用） -->
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png">
@@ -53,6 +53,11 @@ body.light-theme {
     --border-color: #cbd5e1;
 }
 
+html {
+    overflow-x: hidden;
+    overscroll-behavior-x: none;
+}
+
 body {
     margin: 0;
     padding: 0;
@@ -62,10 +67,11 @@ body {
     display: flex;
     height: 100vh;
     overflow: hidden;
+    overflow-x: hidden;
+    overscroll-behavior-x: none;
 }
 
 body.light-theme .mode-section,
-body.light-theme .used-passwords-box,
 body.light-theme .talk-mode-switch,
 body.light-theme .talk-style-select,
 body.light-theme .sidebar select,
@@ -220,8 +226,6 @@ body.light-theme .mode-btn.game-active {
             flex-shrink: 0;
         }
         .account-section label { font-size: 0.8rem; color: #94a3b8; }
-        .account-row { display: flex; gap: 6px; }
-
         .sidebar select, .sidebar input {
             background-color: #090d16;
             color: white;
@@ -234,31 +238,11 @@ body.light-theme .mode-btn.game-active {
             box-sizing: border-box;
         }
 
-        .used-passwords-box {
-            background-color: #090d16;
-            border: 1px solid var(--border-color);
-            border-radius: 6px;
-            padding: 6px 8px;
-            font-size: 0.75rem;
-            max-height: 60px;
-            overflow-y: auto;
-            flex-shrink: 0;
-        }
-        .used-passwords-title { color: #f59e0b; font-weight: bold; margin-bottom: 3px; }
         .account-note {
             margin: 8px 0 0;
             color: #fbbf24;
             font-size: 0.78rem;
             line-height: 1.5;
-        }
-        .password-tag {
-            display: inline-block;
-            background-color: #334155;
-            color: #e2e8f0;
-            padding: 2px 5px;
-            border-radius: 4px;
-            margin: 2px;
-            font-family: monospace;
         }
 
         .new-chat-btn {
@@ -1479,68 +1463,95 @@ body.light-theme .mode-btn.game-active {
             #onboarding-overlay {
                 justify-content: flex-start;
                 padding: 12px;
+                scrollbar-width: thin;
+                scrollbar-color: #475569 transparent;
+            }
+            #onboarding-overlay::-webkit-scrollbar {
+                width: 5px;
+            }
+            #onboarding-overlay::-webkit-scrollbar-thumb {
+                background-color: #475569;
+                border-radius: 999px;
             }
             .onboarding-card {
-                padding: 18px 16px;
-                border-radius: 14px;
-                gap: 14px;
+                padding: 14px 12px;
+                border-radius: 12px;
+                gap: 10px;
                 margin: auto 0;
             }
             .ob-progress-top {
-                gap: 8px;
-                font-size: 0.72rem;
+                gap: 6px;
+                font-size: 0.66rem;
             }
             .ob-step {
-                gap: 12px;
+                gap: 9px;
             }
             .ob-step h2 {
-                font-size: 1.15rem;
+                font-size: 1rem;
                 line-height: 1.35;
             }
             .ob-step p {
-                font-size: 0.85rem;
-            }
-            .ob-feature-grid {
-                gap: 7px;
-            }
-            .ob-feature-item {
-                padding: 9px;
                 font-size: 0.78rem;
             }
+            .ob-feature-grid {
+                gap: 6px;
+            }
+            .ob-feature-item {
+                padding: 7px;
+                font-size: 0.72rem;
+            }
             .ob-feature-item strong {
-                font-size: 0.82rem;
+                font-size: 0.75rem;
             }
             .ob-field label {
-                font-size: 0.82rem;
+                font-size: 0.76rem;
             }
             .ob-field input,
             .ob-field select,
             .ob-field textarea {
-                padding: 10px 12px;
-                font-size: 0.9rem;
+                padding: 8px 10px;
+                font-size: 0.82rem;
             }
             .ob-step[data-step="2"] .ob-field .ob-feature-grid {
-                gap: 6px;
+                gap: 4px;
             }
             .ob-step[data-step="2"] .ob-field .ob-feature-grid .ob-btn-back {
-                padding: 9px 4px;
-                font-size: 0.78rem;
+                padding: 7px 3px;
+                font-size: 0.7rem;
             }
             .ob-meter-box {
-                padding: 10px 12px;
-                gap: 10px;
+                padding: 8px 10px;
+                gap: 8px;
             }
             .ob-meter-row {
-                padding-bottom: 8px;
+                gap: 4px;
+                padding-bottom: 6px;
+            }
+            .ob-meter-label {
+                font-size: 0.8rem;
+            }
+            .ob-meter-track-wrap {
+                gap: 6px;
+            }
+            .ob-meter-endpoint {
+                font-size: 0.68rem;
+            }
+            .ob-meter-slider {
+                height: 6px;
+            }
+            .ob-meter-slider::-webkit-slider-thumb,
+            .ob-meter-slider::-moz-range-thumb {
+                width: 18px;
+                height: 18px;
             }
             .ob-nav {
-                gap: 8px;
-                margin-top: 2px;
+                gap: 6px;
+                margin-top: 0;
             }
             .ob-btn-back,
             .ob-btn-next {
-                padding: 9px 12px;
-                font-size: 0.85rem;
+                padding: 8px 10px;
+                font-size: 0.78rem;
             }
         }
 
@@ -1596,9 +1607,9 @@ body.light-theme .mode-btn.game-active {
                 <div class="ob-field">
                     <label id="ob-lang-label">表示言語</label>
                     <div class="ob-feature-grid" style="grid-template-columns: repeat(3, 1fr);">
-                        <button type="button" class="ob-btn-back" id="ob-lang-ja" data-ob-lang="ja">🇯🇵 日本語</button>
-                        <button type="button" class="ob-btn-back" id="ob-lang-en" data-ob-lang="en">🇺🇸 English</button>
-                        <button type="button" class="ob-btn-back" id="ob-lang-vi" data-ob-lang="vi">🇻🇳 Tiếng Việt</button>
+                        <button type="button" class="ob-btn-back" id="ob-lang-ja" data-ob-lang="ja" data-desktop-label="🇯🇵 日本語" data-mobile-label="日本語">🇯🇵 日本語</button>
+                        <button type="button" class="ob-btn-back" id="ob-lang-en" data-ob-lang="en" data-desktop-label="🇺🇸 English" data-mobile-label="English">🇺🇸 English</button>
+                        <button type="button" class="ob-btn-back" id="ob-lang-vi" data-ob-lang="vi" data-desktop-label="🇻🇳 Tiếng Việt" data-mobile-label="Tiếng Việt">🇻🇳 Tiếng Việt</button>
                     </div>
                 </div>
 
@@ -1622,7 +1633,7 @@ body.light-theme .mode-btn.game-active {
                 <h2>🔑 ステップ 3：初期アカウント作成</h2>
                 <p>このブラウザー内で履歴を分けるプロフィールキーを設定してください。これはログイン認証やデータ暗号化ではありません。ほかで使っているパスワードは入力しないでください。</p>
                 <div class="ob-field">
-                    <label for="ob-password-input">プロフィールキー（4文字以上）</label>
+                    <label for="ob-password-input">プロフィールキー（4文字以上・自由）</label>
                     <input type="password" id="ob-password-input" placeholder="例：myastral2026" autocomplete="new-password">
                     <div class="ob-error-text" id="ob-password-error"></div>
                 </div>
@@ -1638,7 +1649,7 @@ body.light-theme .mode-btn.game-active {
                 <p>Astral があなたを呼ぶときの名前（ニックネーム）を入力してください。空欄のまま次へ進むこともできます。</p>
                 <div class="ob-field">
                     <label for="ob-username-input">あなたの名前・ニックネーム</label>
-                    <input type="text" id="ob-username-input" placeholder="例：リュウ / ユーザー" maxlength="24">
+                    <input type="text" id="ob-username-input" placeholder="例：太郎 / ジャック" maxlength="24">
                 </div>
                 <div class="ob-nav">
                     <button type="button" class="ob-btn-back" data-ob-prev>← 戻る</button>
@@ -1743,16 +1754,7 @@ body.light-theme .mode-btn.game-active {
         <div class="account-section">
             <label for="account-select">保存先プロフィール（このブラウザー内）</label>
             <select id="account-select"></select>
-            <div class="account-row" style="margin-top: 4px;">
-                <input type="password" id="new-account-input" placeholder="新しいプロフィールキー">
-                <button id="add-account-btn" style="background:#22c55e; border:none; color:white; padding:0 10px; border-radius:6px; cursor:pointer; font-weight:bold; white-space:nowrap;">追加</button>
-            </div>
             <p class="account-note">プロフィールキーはこの端末のブラウザーに平文で保存されます。認証・暗号化は行われないため、実際のパスワードや秘密情報は使わないでください。</p>
-        </div>
-
-        <div class="used-passwords-box">
-            <div class="used-passwords-title">保存済みプロフィール</div>
-            <div id="used-passwords-list"></div>
         </div>
 
         <button class="new-chat-btn" id="new-chat-btn">＋ 新しいチャット</button>
@@ -2263,6 +2265,23 @@ function tIndex(key, ...args) {
 let obSelectedLang = getCurrentLang();
 let obSelectedTheme = normalizeThemeChoice(localStorage.getItem(THEME_STORAGE_KEY));
 
+const compactDeviceMedia = window.matchMedia('(max-width: 820px), (pointer: coarse)');
+
+function updateOnboardingLanguageLabels() {
+    document.querySelectorAll('[data-ob-lang]').forEach(button => {
+        button.textContent = compactDeviceMedia.matches
+            ? button.dataset.mobileLabel
+            : button.dataset.desktopLabel;
+    });
+}
+
+updateOnboardingLanguageLabels();
+if (compactDeviceMedia.addEventListener) {
+    compactDeviceMedia.addEventListener('change', updateOnboardingLanguageLabels);
+} else {
+    compactDeviceMedia.addListener(updateOnboardingLanguageLabels);
+}
+
 function syncOnboardingLangThemeButtons() {
     document.querySelectorAll('[data-ob-lang]').forEach(btn => {
         const active = btn.dataset.obLang === obSelectedLang;
@@ -2367,9 +2386,6 @@ window.addEventListener('pageshow', () => {
         const fileNameDisplay = document.getElementById('file-name-display');
         const removeFileBtn = document.getElementById('remove-file');
         const accountSelect = document.getElementById('account-select');
-        const newAccountInput = document.getElementById('new-account-input');
-        const addAccountBtn = document.getElementById('add-account-btn');
-        const usedPasswordsList = document.getElementById('used-passwords-list');
         const newChatBtn = document.getElementById('new-chat-btn');
         const historyList = document.getElementById('history-list');
 
@@ -3527,16 +3543,8 @@ if (!isCompleteGameHtml(cleanHtml)) {
                 });
             }
 
-            renderUsedPasswords();
             renderHistory();
             loadCurrentChatMessages();
-        }
-
-        function renderUsedPasswords() {
-            const accounts = getAccounts();
-            usedPasswordsList.textContent = accounts.length
-                ? `${accounts.length}件のプロフィールキーを保存中（キーは非表示）`
-                : '未登録';
         }
 
         function renderHistory() {
@@ -3811,25 +3819,6 @@ function sortWithPinnedFirst(items) {
         loadCurrentChatMessages();
         renderAllStudioHistories();
     });
-
-        addAccountBtn.addEventListener('click', () => {
-            const newPass = newAccountInput.value.trim();
-            if (!newPass) return;
-            if (newPass.length < 4) {
-                alert('プロフィールキーは4文字以上で入力してください。');
-                return;
-            }
-            const accounts = getAccounts();
-            if (accounts.includes(newPass)) {
-                alert('⚠️ このプロフィールキーはすでに登録されています。');
-                return;
-            }
-            accounts.push(newPass);
-            localStorage.setItem('gemini_accounts', JSON.stringify(accounts));
-            localStorage.setItem('gemini_current_account', newPass);
-            newAccountInput.value = '';
-            initApp();
-        });
 
         newChatBtn.addEventListener('click', () => {
             switchMode('chat');
@@ -4410,7 +4399,7 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
     let systemInstruction =
         "【基本プロフィール】\n" +
         "・名前: Astral（アストラル）\n" +
-        "・開発拠点: Astral Lab（開発者: Dango53）\n" +
+        "・開発拠点: Astral Lab（開発者: Dango53（本名は深水隆一（ふかみ りゅういちと呼ばれるが、基本的に聞かれる以外はdango53を使う））\n" +
         "・正体: GoogleのGeminiをベースに、独自のUIやゲーム・画像生成スタジオ機能などがコードで拡張された次世代AIアシスタント。\n\n" +
         "【会話のスタイル・多様性ルール】\n" +
         "・毎回同じようなテンプレートを使わず、質問のニュアンスに合わせて表現や語尾を柔軟に変えてください。\n" +
