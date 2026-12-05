@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>AI Studio - 育成・設定</title>
+    <title>設定</title>
     <style>
         html {
             overflow-x: hidden;
@@ -330,12 +330,15 @@ body.light-theme .meter-endpoint {
             <option value="ja" data-desktop-label="🇯🇵 日本語" data-mobile-label="日本語">🇯🇵 日本語</option>
             <option value="en" data-desktop-label="🇺🇸 English" data-mobile-label="English">🇺🇸 English</option>
             <option value="vi" data-desktop-label="🇻🇳 Tiếng Việt" data-mobile-label="Tiếng Việt">🇻🇳 Tiếng Việt</option>
+            <option value="es" data-desktop-label="🇪🇸 Español" data-mobile-label="Español">🇪🇸 Español</option>
+            <option value="zh-CN" data-desktop-label="🇨🇳 简体中文" data-mobile-label="简体中文">🇨🇳 简体中文</option>
+            <option value="zh-TW" data-desktop-label="🇹🇼 繁體中文" data-mobile-label="繁體中文">🇹🇼 繁體中文</option>
         </select>
         <div class="mode-hint" id="language-mode-hint"></div>
     </div>
     
     <div class="form-group">
-        <label for="talk-style-select">1. 対話（トーク）スタイルを選択</label>
+        <label for="talk-style-select" data-i18n="talkStyleLabel">1. 対話（トーク）スタイルを選択</label>
         <select id="talk-style-select" aria-label="対話スタイル"></select>
         <div class="mode-hint" id="talk-mode-hint">
             調べもの・作業・コード相談向け（しっかり整理して回答）
@@ -357,11 +360,11 @@ body.light-theme .meter-endpoint {
     </div>
 
     <div class="form-group">
-        <label>4. Astral の話し方パラメータ（裏側システム調整）</label>
+        <label id="param-section-label" data-i18n="paramSectionLabel">4. Astral の話し方パラメータ（裏側システム調整）</label>
         <div class="meter-box">
             <div class="meter-row">
                 <div class="meter-header">
-                    <span class="meter-title">温かさ</span>
+                    <span class="meter-title" data-i18n="warmthLabel">温かさ</span>
                     <span class="meter-badge" id="badge-warmth">中</span>
                 </div>
                 <div class="meter-track-wrap">
@@ -373,7 +376,7 @@ body.light-theme .meter-endpoint {
 
             <div class="meter-row">
                 <div class="meter-header">
-                    <span class="meter-title">テンポ・ノリ</span>
+                    <span class="meter-title" data-i18n="tempoLabel">テンポ・ノリ</span>
                     <span class="meter-badge" id="badge-tempo">中</span>
                 </div>
                 <div class="meter-track-wrap">
@@ -385,7 +388,7 @@ body.light-theme .meter-endpoint {
 
             <div class="meter-row">
                 <div class="meter-header">
-                    <span class="meter-title">詳しさ・具体性</span>
+                    <span class="meter-title" data-i18n="detailLabel">詳しさ・具体性</span>
                     <span class="meter-badge" id="badge-detail">中</span>
                 </div>
                 <div class="meter-track-wrap">
@@ -428,7 +431,7 @@ body.light-theme .meter-endpoint {
         const badgeDetail = document.getElementById('badge-detail');
 
         const STEP4_PARAMS_KEY = 'astral_step4_params';
-        const LEVEL_LABELS = { 0: '低', 1: '中', 2: '高' };
+        let LEVEL_LABELS = { 0: '低', 1: '中', 2: '高' };
 
         function normalizeLevel(val) {
             const num = Number(val);
@@ -479,25 +482,24 @@ body.light-theme .meter-endpoint {
             selectedTalkStyleId = normalizeTalkModeId(mode);
             talkStyleSelect.value = selectedTalkStyleId;
             const style = availableTalkStyles.find(item => item.id === selectedTalkStyleId) || BASE_STYLES[0];
+            const displayStyle = getLocalizedTalkStyle(style);
             const hasEditableProfile = selectedTalkStyleId === 'assistant' || selectedTalkStyleId === 'chat';
-            talkModeHint.textContent = style.hint || 'このトークスタイルの設定は変更できません。';
+            talkModeHint.textContent = displayStyle.hint || tSetting('readOnlyHint');
             modelSelect.disabled = !hasEditableProfile;
             instructionInput.disabled = !hasEditableProfile;
 
             if (hasEditableProfile) {
                 currentTalkMode = selectedTalkStyleId;
                 const isAssistant = currentTalkMode === 'assistant';
-                modelLabel.textContent = isAssistant
-                    ? '2. アシスタントで使用するモデル'
-                    : '2. 雑談で使用するモデル';
-                instructionLabel.textContent = isAssistant
-                    ? '3. アシスタントの性格・役割（システム指示書）'
-                    : '3. 雑談の性格・口調（システム指示書）';
-                instructionInput.placeholder = isAssistant
-                    ? '例: あなたは優秀なアシスタントです。論理的でわかりやすく整理して答えてください。'
-                    : '例: テンポよく親しみやすく、自然な会話で返してください。';
+                modelLabel.textContent = tSetting(isAssistant ? 'assistantModelLabel' : 'chatModelLabel');
+                instructionLabel.textContent = tSetting(isAssistant ? 'assistantInstructionLabel' : 'chatInstructionLabel');
+                instructionInput.placeholder = tSetting(isAssistant ? 'placeholderAssistant' : 'placeholderChat');
 
                 const profile = profiles[currentTalkMode];
+                if (!isAssistant && Object.values(SETTING_I18N)
+                    .some(language => language.defaultChatInstruction === profile.instruction)) {
+                    profile.instruction = tSetting('defaultChatInstruction');
+                }
                 modelSelect.value = isValidModel(profile.model)
                     ? profile.model
                     : (isAssistant ? DEFAULT_ASSISTANT_MODEL : DEFAULT_CHAT_MODEL);
@@ -505,11 +507,11 @@ body.light-theme .meter-endpoint {
                 return;
             }
 
-            modelLabel.textContent = `2. ${style.label}の使用モデル（変更不可）`;
-            instructionLabel.textContent = `3. ${style.label}の指示内容（変更不可）`;
+            modelLabel.textContent = tSetting('readOnlyModelLabel', displayStyle.label);
+            instructionLabel.textContent = tSetting('readOnlyInstructionLabel', displayStyle.label);
             instructionInput.placeholder = '';
             modelSelect.value = isValidModel(style.model) ? style.model : DEFAULT_ASSISTANT_MODEL;
-            instructionInput.value = style.instruction || '';
+            instructionInput.value = displayStyle.instruction || '';
         }
 
         window.addEventListener('DOMContentLoaded', () => {
@@ -533,9 +535,11 @@ body.light-theme .meter-endpoint {
                 ? savedChatModel
                 : DEFAULT_CHAT_MODEL;
 
-            profiles.chat.instruction = savedChatInstruction !== null
-                ? savedChatInstruction
-                : DEFAULT_CHAT_INSTRUCTION;
+            const hasDefaultChatInstruction = savedChatInstruction === null ||
+                Object.values(SETTING_I18N).some(language => language.defaultChatInstruction === savedChatInstruction);
+            profiles.chat.instruction = hasDefaultChatInstruction
+                ? tSetting('defaultChatInstruction')
+                : savedChatInstruction;
 
             try {
                 availableTalkStyles = getAvailableTalkStyles();
@@ -564,7 +568,7 @@ body.light-theme .meter-endpoint {
         });
 
         const LANG_STORAGE_KEY = 'astral_lang';
-const SUPPORTED_LANGS = ['ja', 'en', 'vi'];
+const SUPPORTED_LANGS = ['ja', 'en', 'vi', 'es', 'zh-CN', 'zh-TW'];
         const languageSelect = document.getElementById('language-select');
         const compactLanguageMedia = window.matchMedia('(max-width: 820px), (pointer: coarse)');
 
@@ -591,6 +595,9 @@ function detectDeviceLang() {
     for (const raw of candidates) {
         if (typeof raw !== 'string') continue;
         const tag = raw.trim().toLowerCase();
+        if (tag === 'zh-tw' || tag.startsWith('zh-tw-') || tag === 'zh-hant' || tag.startsWith('zh-hant-') || tag === 'zh-hk' || tag.startsWith('zh-hk-') || tag === 'zh-mo' || tag.startsWith('zh-mo-')) return 'zh-TW';
+        if (tag === 'zh' || tag.startsWith('zh-')) return 'zh-CN';
+        if (tag === 'es' || tag.startsWith('es-')) return 'es';
         if (tag === 'vi' || tag.startsWith('vi-')) return 'vi';
         if (tag === 'en' || tag.startsWith('en-')) return 'en';
         if (tag === 'ja' || tag.startsWith('ja-')) return 'ja';
@@ -609,9 +616,43 @@ function getSavedOrDeviceLang() {
 const SETTING_I18N = {
     ja: {
         htmlLang: 'ja',
+        documentTitle: '設定',
         pageTitle: '🤖 AI Studio - 設定画面',
+        backButton: '戻る',
         languageLabel: '🌐 表示言語',
-        languageHint: '画面の表示言語を切り替えます（日本語 / English / Tiếng Việt）',
+        languageSelectAria: '表示言語',
+        languageHint: '画面の表示言語を切り替えます（日本語 / English / Tiếng Việt / Español / 简体中文 / 繁體中文）',
+        talkStyleLabel: '1. 対話（トーク）スタイルを選択',
+        talkStyleSelectAria: '対話スタイル',
+        themeGroupAria: 'テーマ選択',
+        paramSectionLabel: '4. Astral の話し方パラメータ（裏側システム調整）',
+        warmthLabel: '温かさ',
+        tempoLabel: 'テンポ・ノリ',
+        detailLabel: '詳しさ・具体性',
+        placeholderAssistant: '例: あなたは優秀なアシスタントです。論理的でわかりやすく整理して答えてください。',
+        placeholderChat: '例: テンポよく親しみやすく、自然な会話で返してください。',
+        defaultChatInstruction: 'あなたはテンポよく親しみやすい雑談相手です。堅苦しくなりすぎず、自然な言葉で短めかつ人間味のあるリアクションを心がけてください。',
+        assistantModelLabel: '2. アシスタントで使用するモデル',
+        chatModelLabel: '2. 雑談で使用するモデル',
+        assistantInstructionLabel: '3. アシスタントの性格・役割（システム指示書）',
+        chatInstructionLabel: '3. 雑談の性格・口調（システム指示書）',
+        readOnlyModelLabel: style => `2. ${style}の使用モデル（変更不可）`,
+        readOnlyInstructionLabel: style => `3. ${style}の指示内容（変更不可）`,
+        readOnlyHint: 'このトークスタイルの設定は変更できません。',
+        styleAssistantLabel: '🧠 アシスタント',
+        styleAssistantShort: '🧠 アシスタント',
+        styleAssistantHint: '調べもの・作業・コード相談向け（しっかり整理して回答）',
+        styleChatLabel: '💬 雑談',
+        styleChatShort: '💬 雑談',
+        styleChatHint: 'ちょっとした会話・気分転換向け（軽量モデルで軽快＆人間味のある返し）',
+        styleCreativeLabel: '🎮 創作・アイデア相棒',
+        styleCreativeShort: '🎮 創作',
+        styleCreativeHint: 'ゲーム・企画・アイデア出し向け（発想を広げて整理）',
+        styleCreativeInstruction: 'あなたはゲーム制作や創作活動のアイデア出し・構成整理をサポートする相棒です。ワクワクする提案を出しつつ、実装しやすい形に整理して答えてください。',
+        styleConciseLabel: '⚡ 要点サクッと',
+        styleConciseShort: '⚡ 要点',
+        styleConciseHint: '短く結論だけ知りたいとき向け（コンパクトに回答）',
+        styleConciseInstruction: 'あなたは結論ファーストで要点を簡潔に伝えるアシスタントです。前置きを省き、箇条書きや短い文で分かりやすく答えてください。',
         themeLabel: 'テーマ',
         themeSystem: '🖥️ システム',
         themeLight: '☀️ ライト',
@@ -625,13 +666,50 @@ const SETTING_I18N = {
         savedGeneric: '設定を保存しました！',
         levelLow: '低',
         levelMid: '中',
-        levelHigh: '高'
+        levelHigh: '高',
+        errorSavedStylesUnreadable: '保存済みトークスタイルのデータを読み取れません。',
+        errorSavedStylesInvalid: '保存済みトークスタイルのデータ形式が正しくありません。',
+        errorUnknown: '予期しないエラーが発生しました。'
     },
     en: {
         htmlLang: 'en',
+        documentTitle: 'Settings',
         pageTitle: '🤖 AI Studio - Settings',
+        backButton: 'Back',
         languageLabel: '🌐 Display Language',
-        languageHint: 'Switch the UI language (Japanese / English / Vietnamese)',
+        languageSelectAria: 'Display language',
+        languageHint: 'Switch the UI language (Japanese / English / Vietnamese / Spanish / Simplified Chinese / Traditional Chinese)',
+        talkStyleLabel: '1. Select conversation style',
+        talkStyleSelectAria: 'Conversation style',
+        themeGroupAria: 'Theme selection',
+        paramSectionLabel: '4. Astral response style (advanced settings)',
+        warmthLabel: 'Warmth',
+        tempoLabel: 'Pace & Energy',
+        detailLabel: 'Detail & Specificity',
+        placeholderAssistant: 'e.g. You are a helpful assistant. Give logical, clear, and well-organized answers.',
+        placeholderChat: 'e.g. Keep the conversation natural, friendly, and lively.',
+        defaultChatInstruction: 'You are a lively, friendly conversation partner. Keep things natural and human, with concise reactions rather than overly formal replies.',
+        assistantModelLabel: '2. Assistant model',
+        chatModelLabel: '2. Casual chat model',
+        assistantInstructionLabel: '3. Assistant personality and role (system instructions)',
+        chatInstructionLabel: '3. Casual chat personality and tone (system instructions)',
+        readOnlyModelLabel: style => `2. ${style} model (read only)`,
+        readOnlyInstructionLabel: style => `3. ${style} instructions (read only)`,
+        readOnlyHint: 'This talk style cannot be edited here.',
+        styleAssistantLabel: '🧠 Assistant',
+        styleAssistantShort: '🧠 Assistant',
+        styleAssistantHint: 'For research, work, and coding questions (clear, structured answers)',
+        styleChatLabel: '💬 Casual Chat',
+        styleChatShort: '💬 Chat',
+        styleChatHint: 'For casual conversation and a change of pace (lightweight model, natural responses)',
+        styleCreativeLabel: '🎮 Creative Partner',
+        styleCreativeShort: '🎮 Creative',
+        styleCreativeHint: 'For games, projects, and brainstorming (expand and organize ideas)',
+        styleCreativeInstruction: 'You are a creative partner who helps brainstorm and organize ideas for game development and other creative work. Offer exciting suggestions, then structure them in a practical way.',
+        styleConciseLabel: '⚡ Quick Summary',
+        styleConciseShort: '⚡ Concise',
+        styleConciseHint: 'For quick, concise answers with the key points first',
+        styleConciseInstruction: 'You are a concise, conclusion-first assistant. Skip unnecessary preamble and answer clearly with brief sentences or bullet points.',
         themeLabel: 'Theme',
         themeSystem: '🖥️ System',
         themeLight: '☀️ Light',
@@ -645,13 +723,50 @@ const SETTING_I18N = {
         savedGeneric: 'Settings saved!',
         levelLow: 'Low',
         levelMid: 'Mid',
-        levelHigh: 'High'
+        levelHigh: 'High',
+        errorSavedStylesUnreadable: 'Could not read the saved talk styles.',
+        errorSavedStylesInvalid: 'The saved talk styles have an invalid format.',
+        errorUnknown: 'An unexpected error occurred.'
     },
     vi: {
         htmlLang: 'vi',
+        documentTitle: 'Cài đặt',
         pageTitle: '🤖 AI Studio - Cài đặt',
+        backButton: 'Quay lại',
         languageLabel: '🌐 Ngôn ngữ hiển thị',
-        languageHint: 'Đổi ngôn ngữ giao diện (Tiếng Nhật / Tiếng Anh / Tiếng Việt)',
+        languageSelectAria: 'Ngôn ngữ hiển thị',
+        languageHint: 'Đổi ngôn ngữ giao diện (Tiếng Nhật / Tiếng Anh / Tiếng Việt / Tiếng Tây Ban Nha / Tiếng Trung giản thể / Tiếng Trung phồn thể)',
+        talkStyleLabel: '1. Chọn phong cách trò chuyện',
+        talkStyleSelectAria: 'Phong cách trò chuyện',
+        themeGroupAria: 'Chọn giao diện',
+        paramSectionLabel: '4. Tham số phong cách trả lời của Astral (nâng cao)',
+        warmthLabel: 'Sự ấm áp',
+        tempoLabel: 'Nhịp độ & năng lượng',
+        detailLabel: 'Độ chi tiết & cụ thể',
+        placeholderAssistant: 'Ví dụ: Bạn là trợ lý hữu ích. Hãy trả lời logic, rõ ràng và có bố cục.',
+        placeholderChat: 'Ví dụ: Trò chuyện tự nhiên, thân thiện và sinh động.',
+        defaultChatInstruction: 'Bạn là người trò chuyện thân thiện, nhanh nhẹn. Hãy nói tự nhiên, gần gũi, phản hồi ngắn gọn và tránh quá trang trọng.',
+        assistantModelLabel: '2. Mô hình AI cho Trợ lý',
+        chatModelLabel: '2. Mô hình AI cho Trò chuyện',
+        assistantInstructionLabel: '3. Tính cách và vai trò của Trợ lý (chỉ dẫn hệ thống)',
+        chatInstructionLabel: '3. Tính cách và giọng điệu trò chuyện (chỉ dẫn hệ thống)',
+        readOnlyModelLabel: style => `2. Mô hình cho ${style} (chỉ đọc)`,
+        readOnlyInstructionLabel: style => `3. Chỉ dẫn cho ${style} (chỉ đọc)`,
+        readOnlyHint: 'Không thể chỉnh sửa phong cách trò chuyện này tại đây.',
+        styleAssistantLabel: '🧠 Trợ lý',
+        styleAssistantShort: '🧠 Trợ lý',
+        styleAssistantHint: 'Dành cho tra cứu, công việc và câu hỏi lập trình (trả lời rõ ràng, có cấu trúc)',
+        styleChatLabel: '💬 Trò chuyện',
+        styleChatShort: '💬 Trò chuyện',
+        styleChatHint: 'Dành cho trò chuyện thường ngày và thư giãn (mô hình nhẹ, phản hồi tự nhiên)',
+        styleCreativeLabel: '🎮 Cộng sự sáng tạo',
+        styleCreativeShort: '🎮 Sáng tạo',
+        styleCreativeHint: 'Dành cho trò chơi, dự án và động não ý tưởng (mở rộng, sắp xếp ý tưởng)',
+        styleCreativeInstruction: 'Bạn là cộng sự sáng tạo, hỗ trợ lên ý tưởng và sắp xếp nội dung cho việc làm trò chơi và các hoạt động sáng tạo. Hãy đưa ra gợi ý thú vị rồi trình bày theo cách dễ thực hiện.',
+        styleConciseLabel: '⚡ Tóm tắt nhanh',
+        styleConciseShort: '⚡ Ngắn gọn',
+        styleConciseHint: 'Dành cho câu trả lời ngắn gọn, nêu ý chính trước',
+        styleConciseInstruction: 'Bạn là trợ lý trả lời ngắn gọn, nêu kết luận trước. Hãy bỏ qua phần mở đầu không cần thiết và trình bày rõ ràng bằng câu ngắn hoặc gạch đầu dòng.',
         themeLabel: 'Giao diện sáng/tối',
         themeSystem: '🖥️ Hệ thống',
         themeLight: '☀️ Sáng',
@@ -665,16 +780,193 @@ const SETTING_I18N = {
         savedGeneric: 'Đã lưu cài đặt!',
         levelLow: 'Thấp',
         levelMid: 'Vừa',
-        levelHigh: 'Cao'
+        levelHigh: 'Cao',
+        errorSavedStylesUnreadable: 'Không thể đọc phong cách trò chuyện đã lưu.',
+        errorSavedStylesInvalid: 'Định dạng phong cách trò chuyện đã lưu không hợp lệ.',
+        errorUnknown: 'Đã xảy ra lỗi không mong muốn.'
     }
 };
+
+Object.assign(SETTING_I18N, {
+    es: {
+        htmlLang: 'es',
+        documentTitle: 'Configuración',
+        pageTitle: '🤖 AI Studio - Configuración',
+        backButton: 'Volver',
+        languageLabel: '🌐 Idioma de visualización',
+        languageSelectAria: 'Idioma de visualización',
+        languageHint: 'Cambia el idioma de la interfaz (日本語 / English / Tiếng Việt / Español / 简体中文 / 繁體中文)',
+        talkStyleLabel: '1. Elige el estilo de conversación',
+        talkStyleSelectAria: 'Estilo de conversación',
+        themeGroupAria: 'Selección del tema',
+        paramSectionLabel: '4. Estilo de respuesta de Astral (ajustes avanzados)',
+        warmthLabel: 'Calidez',
+        tempoLabel: 'Ritmo y energía',
+        detailLabel: 'Nivel de detalle',
+        placeholderAssistant: 'Ej.: Eres un asistente útil. Responde de forma lógica, clara y bien organizada.',
+        placeholderChat: 'Ej.: Conversa de forma natural, cordial y animada.',
+        defaultChatInstruction: 'Eres una persona cercana y animada para conversar. Habla con naturalidad, evita un tono demasiado formal y responde de forma breve y humana.',
+        assistantModelLabel: '2. Modelo del asistente',
+        chatModelLabel: '2. Modelo para charla informal',
+        assistantInstructionLabel: '3. Personalidad y función del asistente (instrucciones del sistema)',
+        chatInstructionLabel: '3. Personalidad y tono de la charla (instrucciones del sistema)',
+        readOnlyModelLabel: style => `2. Modelo de ${style} (solo lectura)`,
+        readOnlyInstructionLabel: style => `3. Instrucciones de ${style} (solo lectura)`,
+        readOnlyHint: 'Este estilo de conversación no se puede editar aquí.',
+        styleAssistantLabel: '🧠 Asistente',
+        styleAssistantShort: '🧠 Asistente',
+        styleAssistantHint: 'Para consultas, trabajo y programación (respuestas claras y estructuradas)',
+        styleChatLabel: '💬 Charla informal',
+        styleChatShort: '💬 Charla',
+        styleChatHint: 'Para conversaciones cotidianas y desconectar (modelo ligero, respuestas naturales)',
+        styleCreativeLabel: '🎮 Compañero creativo',
+        styleCreativeShort: '🎮 Creativo',
+        styleCreativeHint: 'Para juegos, proyectos e ideas (amplía y organiza las ideas)',
+        styleCreativeInstruction: 'Eres un compañero creativo que ayuda a proponer y organizar ideas para desarrollar juegos y otros proyectos creativos. Ofrece sugerencias interesantes y estructúralas de forma práctica.',
+        styleConciseLabel: '⚡ Resumen rápido',
+        styleConciseShort: '⚡ Conciso',
+        styleConciseHint: 'Para respuestas breves que presentan primero lo esencial',
+        styleConciseInstruction: 'Eres un asistente conciso que presenta primero la conclusión. Evita introducciones innecesarias y responde con claridad usando frases breves o viñetas.',
+        themeLabel: 'Tema',
+        themeSystem: '🖥️ Sistema',
+        themeLight: '☀️ Claro',
+        themeDark: '🌙 Oscuro',
+        themeHintLight: 'Usa siempre el tema claro.',
+        themeHintDark: 'Usa siempre el tema oscuro.',
+        themeHintSystem: eff => `Sigue automáticamente el tema del dispositivo (ahora: ${eff === 'dark' ? 'oscuro' : 'claro'}).`,
+        saveBtn: 'Guardar configuración',
+        savedAssistant: '¡Se guardó la configuración del asistente!',
+        savedChat: '¡Se guardó la configuración de charla!',
+        savedGeneric: '¡Se guardó la configuración!',
+        levelLow: 'Bajo',
+        levelMid: 'Medio',
+        levelHigh: 'Alto',
+        errorSavedStylesUnreadable: 'No se pudieron leer los estilos de conversación guardados.',
+        errorSavedStylesInvalid: 'El formato de los estilos de conversación guardados no es válido.',
+        errorUnknown: 'Se produjo un error inesperado.'
+    },
+    'zh-CN': {
+        htmlLang: 'zh-CN',
+        documentTitle: '设置',
+        pageTitle: '🤖 AI Studio - 设置',
+        backButton: '返回',
+        languageLabel: '🌐 显示语言',
+        languageSelectAria: '显示语言',
+        languageHint: '切换界面语言（日本語 / English / Tiếng Việt / Español / 简体中文 / 繁體中文）',
+        talkStyleLabel: '1. 选择对话风格',
+        talkStyleSelectAria: '对话风格',
+        themeGroupAria: '主题选择',
+        paramSectionLabel: '4. Astral 回复风格参数（高级设置）',
+        warmthLabel: '亲和度',
+        tempoLabel: '节奏与活力',
+        detailLabel: '详细程度',
+        placeholderAssistant: '例如：你是一位乐于助人的助手。请逻辑清晰、条理分明地回答。',
+        placeholderChat: '例如：请用自然、友好且轻松的方式聊天。',
+        defaultChatInstruction: '你是一位节奏轻快、亲切友好的聊天伙伴。请自然地交流，避免过于正式，并用简短而有人情味的方式回应。',
+        assistantModelLabel: '2. 助手使用的模型',
+        chatModelLabel: '2. 闲聊使用的模型',
+        assistantInstructionLabel: '3. 助手的性格与角色（系统指令）',
+        chatInstructionLabel: '3. 闲聊的性格与语气（系统指令）',
+        readOnlyModelLabel: style => `2. ${style}使用的模型（只读）`,
+        readOnlyInstructionLabel: style => `3. ${style}的指令（只读）`,
+        readOnlyHint: '此对话风格无法在此处编辑。',
+        styleAssistantLabel: '🧠 助手',
+        styleAssistantShort: '🧠 助手',
+        styleAssistantHint: '适用于查询、工作和编程问题（清晰、有条理地回答）',
+        styleChatLabel: '💬 闲聊',
+        styleChatShort: '💬 闲聊',
+        styleChatHint: '适用于日常聊天和放松心情（轻量模型，自然回应）',
+        styleCreativeLabel: '🎮 创意伙伴',
+        styleCreativeShort: '🎮 创意',
+        styleCreativeHint: '适用于游戏、项目和头脑风暴（拓展并整理想法）',
+        styleCreativeInstruction: '你是一位创意伙伴，帮助用户为游戏开发和其他创意工作构思并整理想法。请提出有趣的建议，并以便于实践的方式组织内容。',
+        styleConciseLabel: '⚡ 快速摘要',
+        styleConciseShort: '⚡ 简洁',
+        styleConciseHint: '适用于先说重点、简短明了的回答',
+        styleConciseInstruction: '你是一位简洁、结论优先的助手。省略不必要的铺垫，用简短句子或项目符号清楚作答。',
+        themeLabel: '主题',
+        themeSystem: '🖥️ 跟随系统',
+        themeLight: '☀️ 浅色',
+        themeDark: '🌙 深色',
+        themeHintLight: '始终使用浅色主题。',
+        themeHintDark: '始终使用深色主题。',
+        themeHintSystem: eff => `自动跟随设备主题（当前：${eff === 'dark' ? '深色' : '浅色'}）。`,
+        saveBtn: '保存设置',
+        savedAssistant: '助手设置已保存！',
+        savedChat: '闲聊设置已保存！',
+        savedGeneric: '设置已保存！',
+        levelLow: '低',
+        levelMid: '中',
+        levelHigh: '高',
+        errorSavedStylesUnreadable: '无法读取已保存的对话风格。',
+        errorSavedStylesInvalid: '已保存的对话风格格式无效。',
+        errorUnknown: '发生了意外错误。'
+    },
+    'zh-TW': {
+        htmlLang: 'zh-TW',
+        documentTitle: '設定',
+        pageTitle: '🤖 AI Studio - 設定',
+        backButton: '返回',
+        languageLabel: '🌐 顯示語言',
+        languageSelectAria: '顯示語言',
+        languageHint: '切換介面語言（日本語 / English / Tiếng Việt / Español / 簡體中文 / 繁體中文）',
+        talkStyleLabel: '1. 選擇對話風格',
+        talkStyleSelectAria: '對話風格',
+        themeGroupAria: '主題選擇',
+        paramSectionLabel: '4. Astral 回覆風格參數（進階設定）',
+        warmthLabel: '親和度',
+        tempoLabel: '節奏與活力',
+        detailLabel: '詳細程度',
+        placeholderAssistant: '例如：你是一位樂於助人的助理。請以清晰、有條理的方式回答。',
+        placeholderChat: '例如：請用自然、友善且輕鬆的方式聊天。',
+        defaultChatInstruction: '你是一位節奏輕快、親切友善的聊天夥伴。請自然地交流，避免過於正式，並以簡短且有人情味的方式回應。',
+        assistantModelLabel: '2. 助理使用的模型',
+        chatModelLabel: '2. 閒聊使用的模型',
+        assistantInstructionLabel: '3. 助理的個性與角色（系統指令）',
+        chatInstructionLabel: '3. 閒聊的個性與語氣（系統指令）',
+        readOnlyModelLabel: style => `2. ${style}使用的模型（唯讀）`,
+        readOnlyInstructionLabel: style => `3. ${style}的指令（唯讀）`,
+        readOnlyHint: '此對話風格無法在此處編輯。',
+        styleAssistantLabel: '🧠 助理',
+        styleAssistantShort: '🧠 助理',
+        styleAssistantHint: '適用於查詢、工作和程式問題（清楚、有條理地回答）',
+        styleChatLabel: '💬 閒聊',
+        styleChatShort: '💬 閒聊',
+        styleChatHint: '適用於日常聊天和放鬆心情（輕量模型，自然回應）',
+        styleCreativeLabel: '🎮 創意夥伴',
+        styleCreativeShort: '🎮 創意',
+        styleCreativeHint: '適用於遊戲、專案和腦力激盪（拓展並整理想法）',
+        styleCreativeInstruction: '你是一位創意夥伴，協助使用者為遊戲開發和其他創意工作構思並整理想法。請提出有趣的建議，並以便於實踐的方式組織內容。',
+        styleConciseLabel: '⚡ 快速摘要',
+        styleConciseShort: '⚡ 簡潔',
+        styleConciseHint: '適用於先說重點、簡短明瞭的回答',
+        styleConciseInstruction: '你是一位簡潔、結論優先的助理。省略不必要的鋪陳，使用簡短句子或項目符號清楚作答。',
+        themeLabel: '主題',
+        themeSystem: '🖥️ 跟隨系統',
+        themeLight: '☀️ 淺色',
+        themeDark: '🌙 深色',
+        themeHintLight: '一律使用淺色主題。',
+        themeHintDark: '一律使用深色主題。',
+        themeHintSystem: eff => `自動跟隨裝置主題（目前：${eff === 'dark' ? '深色' : '淺色'}）。`,
+        saveBtn: '儲存設定',
+        savedAssistant: '助理設定已儲存！',
+        savedChat: '閒聊設定已儲存！',
+        savedGeneric: '設定已儲存！',
+        levelLow: '低',
+        levelMid: '中',
+        levelHigh: '高',
+        errorSavedStylesUnreadable: '無法讀取已儲存的對話風格。',
+        errorSavedStylesInvalid: '已儲存的對話風格格式無效。',
+        errorUnknown: '發生了非預期的錯誤。'
+    }
+});
 
 function normalizeLang(raw) {
     return SUPPORTED_LANGS.includes(raw) ? raw : 'ja';
 }
 
 function getSavedLang() {
-    return normalizeLang(localStorage.getItem(LANG_STORAGE_KEY));
+    return getSavedOrDeviceLang();
 }
 
 function tSetting(key, ...args) {
@@ -684,6 +976,32 @@ function tSetting(key, ...args) {
     return typeof val === 'function' ? val(...args) : val;
 }
 
+function getLocalizedTalkStyle(style) {
+    const keysByStyle = {
+        assistant: ['styleAssistantLabel', 'styleAssistantShort', 'styleAssistantHint'],
+        chat: ['styleChatLabel', 'styleChatShort', 'styleChatHint'],
+        creative: ['styleCreativeLabel', 'styleCreativeShort', 'styleCreativeHint', 'styleCreativeInstruction'],
+        concise: ['styleConciseLabel', 'styleConciseShort', 'styleConciseHint', 'styleConciseInstruction']
+    };
+    const keys = keysByStyle[style.id];
+    if (!keys) return style;
+    const localizedStyle = {
+        ...style,
+        label: tSetting(keys[0]),
+        shortLabel: tSetting(keys[1]),
+        hint: tSetting(keys[2])
+    };
+    if (keys[3]) {
+        const baseStyle = BASE_STYLES.find(item => item.id === style.id);
+        const knownDefaultInstructions = Object.values(SETTING_I18N)
+    .map(language => language[keys[3]]);
+        if (style.instruction === baseStyle?.instruction || knownDefaultInstructions.includes(style.instruction)) {
+    localizedStyle.instruction = tSetting(keys[3]);
+        }
+    }
+    return localizedStyle;
+}
+
 function applySettingLanguage(lang, persist = false) {
     const normalized = normalizeLang(lang);
     if (persist) {
@@ -691,6 +1009,7 @@ function applySettingLanguage(lang, persist = false) {
     }
     const dict = SETTING_I18N[normalized] || SETTING_I18N.ja;
     document.documentElement.lang = dict.htmlLang;
+    document.title = dict.documentTitle;
 
     document.querySelectorAll('[data-i18n]').forEach(el => {
         const k = el.getAttribute('data-i18n');
@@ -703,12 +1022,44 @@ function applySettingLanguage(lang, persist = false) {
     if (langHintEl) langHintEl.textContent = dict.languageHint;
 
     if (languageSelect) languageSelect.value = normalized;
+    const backButton = document.querySelector('.back-button');
+    if (backButton) {
+        backButton.setAttribute('aria-label', dict.backButton);
+        backButton.title = dict.backButton;
+    }
+    if (languageSelect) languageSelect.setAttribute('aria-label', dict.languageSelectAria);
+    talkStyleSelect.setAttribute('aria-label', dict.talkStyleSelectAria);
+    const themeOptions = document.querySelector('.theme-options');
+    if (themeOptions) themeOptions.setAttribute('aria-label', dict.themeGroupAria);
+    sliderWarmth.setAttribute('aria-label', dict.warmthLabel);
+    sliderTempo.setAttribute('aria-label', dict.tempoLabel);
+    sliderDetail.setAttribute('aria-label', dict.detailLabel);
+    document.querySelectorAll('.meter-row').forEach(row => {
+        const endpoints = row.querySelectorAll('.meter-endpoint');
+        if (endpoints[0]) endpoints[0].textContent = dict.levelLow;
+        if (endpoints[1]) endpoints[1].textContent = dict.levelHigh;
+    });
 
     // レベルバッジとテーマ説明も最新言語で再描画
-    LEVEL_LABELS[0] = dict.levelLow;
-    LEVEL_LABELS[1] = dict.levelMid;
-    LEVEL_LABELS[2] = dict.levelHigh;
+    LEVEL_LABELS = { 0: dict.levelLow, 1: dict.levelMid, 2: dict.levelHigh };
     syncParamBadges();
+    const currentStyleId = selectedTalkStyleId || talkStyleSelect.value;
+    const previousModel = modelSelect.value;
+    const previousInstruction = instructionInput.value;
+    const previousInstructionWasDefault = Object.values(SETTING_I18N)
+        .some(language => language.defaultChatInstruction === previousInstruction);
+    renderTalkStyleOptions();
+    applyTalkStyleUI(currentStyleId);
+    if (selectedTalkStyleId === 'assistant' || selectedTalkStyleId === 'chat') {
+        if (isValidModel(previousModel)) modelSelect.value = previousModel;
+        const instruction = selectedTalkStyleId === 'chat' && previousInstructionWasDefault
+            ? tSetting('defaultChatInstruction')
+            : previousInstruction;
+        instructionInput.value = instruction;
+        if (selectedTalkStyleId === 'chat' && previousInstructionWasDefault) {
+            profiles.chat.instruction = instruction;
+        }
+    }
     applyThemeChoice(selectedThemeChoice, false);
 }
 
@@ -722,17 +1073,6 @@ window.addEventListener('pageshow', () => {
     applyThemeChoice(getSavedThemeChoice(), false);
     applySettingLanguage(getSavedLang(), false);
 });
-
-// applyThemeChoice 内の themeModeHint 更新部分を差し替え：
-// if (themeModeHint) {
-//     if (selectedThemeChoice === 'light') themeModeHint.textContent = tSetting('themeHintLight');
-//     else if (selectedThemeChoice === 'dark') themeModeHint.textContent = tSetting('themeHintDark');
-//     else themeModeHint.textContent = tSetting('themeHintSystem', effective);
-// }
-
-// saveBtn クリック時にも言語とテーマを確実に保存：
-// localStorage.setItem(LANG_STORAGE_KEY, getSavedLang());
-// localStorage.setItem(THEME_STORAGE_KEY, selectedThemeChoice);
 
         const THEME_STORAGE_KEY = 'astral_theme';
 const themeBtnSystem = document.getElementById('theme-btn-system');
@@ -776,11 +1116,11 @@ function applyThemeChoice(choice, persist = false) {
 
     if (themeModeHint) {
         if (selectedThemeChoice === 'light') {
-            themeModeHint.textContent = '常に明るいライトテーマを表示します。';
+            themeModeHint.textContent = tSetting('themeHintLight');
         } else if (selectedThemeChoice === 'dark') {
-            themeModeHint.textContent = '常に暗いダークテーマを表示します。';
+            themeModeHint.textContent = tSetting('themeHintDark');
         } else {
-            themeModeHint.textContent = `端末（OS）のテーマ設定に自動で合わせます（現在：${effective === 'dark' ? 'ダーク' : 'ライト'}）。`;
+            themeModeHint.textContent = tSetting('themeHintSystem', effective);
         }
     }
 }
@@ -845,7 +1185,7 @@ applyThemeChoice(getSavedThemeChoice(), false);
             availableTalkStyles.forEach(style => {
                 const option = document.createElement('option');
                 option.value = style.id;
-                option.textContent = style.label;
+                option.textContent = getLocalizedTalkStyle(style).label;
                 talkStyleSelect.appendChild(option);
             });
         }
@@ -868,10 +1208,10 @@ applyThemeChoice(getSavedThemeChoice(), false);
             try {
                 styles = JSON.parse(raw);
             } catch (_) {
-                throw new Error('保存済みトークスタイルのデータを読み取れません。');
+                throw new Error(tSetting('errorSavedStylesUnreadable'));
             }
             if (!Array.isArray(styles)) {
-                throw new Error('保存済みトークスタイルのデータ形式が正しくありません。');
+                throw new Error(tSetting('errorSavedStylesInvalid'));
             }
             return styles.filter(style => style && typeof style.id === 'string' && style.id.trim());
         }
@@ -900,6 +1240,9 @@ applyThemeChoice(getSavedThemeChoice(), false);
             const activeProfile = modeToPersist === 'assistant' || modeToPersist === 'chat'
                 ? profiles[modeToPersist]
                 : (availableTalkStyles.find(style => style.id === modeToPersist) || BASE_STYLES[0]);
+            const activeInstruction = modeToPersist === 'assistant' || modeToPersist === 'chat'
+                ? activeProfile.instruction
+                : getLocalizedTalkStyle(activeProfile).instruction;
             localStorage.setItem('astral_talk_mode', modeToPersist);
             localStorage.setItem('astral_assistant_model', profiles.assistant.model);
             localStorage.setItem('astral_assistant_instruction', profiles.assistant.instruction.trim());
@@ -908,7 +1251,7 @@ applyThemeChoice(getSavedThemeChoice(), false);
 
             // 既存キーも現在選択中の対話モードに合わせて更新
             localStorage.setItem('gemini_model_name', activeProfile.model);
-            localStorage.setItem('gemini_system_instruction', activeProfile.instruction.trim());
+            localStorage.setItem('gemini_system_instruction', (activeInstruction || '').trim());
             localStorage.setItem(STEP4_PARAMS_KEY, JSON.stringify({
                 warmth: normalizeLevel(sliderWarmth.value),
                 tempo: normalizeLevel(sliderTempo.value),
@@ -916,10 +1259,10 @@ applyThemeChoice(getSavedThemeChoice(), false);
             }));
 
             showMessage(modeToPersist === 'assistant'
-                ? 'アシスタント設定を保存しました！'
+                ? tSetting('savedAssistant')
                 : modeToPersist === 'chat'
-                    ? '雑談設定を保存しました！'
-                    : '設定を保存しました！');
+                    ? tSetting('savedChat')
+                    : tSetting('savedGeneric'));
         });
         
     </script>

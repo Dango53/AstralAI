@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Astral AI - Multimodal & Game Studio</title>
+    <title>Astral - Multimodal & Game Studio</title>
     <!-- iPhone / iPad（Safariでホーム画面に追加したとき用） -->
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png">
 
@@ -1579,19 +1579,19 @@ body.light-theme .mode-btn.game-active {
                 <div class="ob-feature-grid">
                     <div class="ob-feature-item">
                         <strong>💬 マルチチャット</strong>
-                        アシスタントと雑談をワンクリック切替
+                        <span>アシスタントと雑談をワンクリック切替</span>
                     </div>
                     <div class="ob-feature-item">
                         <strong>🎮 ゲーム作成</strong>
-                        ブラウザゲームを自動生成＆その場でプレイ
+                        <span>ブラウザゲームを自動生成＆その場でプレイ</span>
                     </div>
                     <div class="ob-feature-item">
                         <strong>🎨 画像作成</strong>
-                        日本語プロンプトから高精細イラスト生成
+                        <span>日本語プロンプトから高精細イラスト生成</span>
                     </div>
                     <div class="ob-feature-item">
                         <strong>🎵 音楽・効果音</strong>
-                        Web Audio BGM＆SEをリアルタイム作曲
+                        <span>Web Audio BGM＆SEをリアルタイム作曲</span>
                     </div>
                 </div>
                 <div class="ob-nav">
@@ -1610,6 +1610,9 @@ body.light-theme .mode-btn.game-active {
                         <button type="button" class="ob-btn-back" id="ob-lang-ja" data-ob-lang="ja" data-desktop-label="🇯🇵 日本語" data-mobile-label="日本語">🇯🇵 日本語</button>
                         <button type="button" class="ob-btn-back" id="ob-lang-en" data-ob-lang="en" data-desktop-label="🇺🇸 English" data-mobile-label="English">🇺🇸 English</button>
                         <button type="button" class="ob-btn-back" id="ob-lang-vi" data-ob-lang="vi" data-desktop-label="🇻🇳 Tiếng Việt" data-mobile-label="Tiếng Việt">🇻🇳 Tiếng Việt</button>
+                        <button type="button" class="ob-btn-back" id="ob-lang-es" data-ob-lang="es" data-desktop-label="🇪🇸 Español" data-mobile-label="Español">🇪🇸 Español</button>
+                        <button type="button" class="ob-btn-back" id="ob-lang-zh-cn" data-ob-lang="zh-CN" data-desktop-label="🇨🇳 简体中文" data-mobile-label="简体中文">🇨🇳 简体中文</button>
+                        <button type="button" class="ob-btn-back" id="ob-lang-zh-tw" data-ob-lang="zh-TW" data-desktop-label="🇹🇼 繁體中文" data-mobile-label="繁體中文">🇹🇼 繁體中文</button>
                     </div>
                 </div>
 
@@ -1762,7 +1765,7 @@ body.light-theme .mode-btn.game-active {
         <div class="history-list" id="history-list"></div>
 
         <div class="sidebar-footer">
-            <a href="setting.html">⚙️ 設定画面</a>
+            <a href="setting.html">⚙️ 設定</a>
         </div>
     </div>
 
@@ -2032,7 +2035,7 @@ body.light-theme .mode-btn.game-active {
                         <div style="background-color: #1e293b; padding: 16px; border-radius: 10px; border: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
                             <div>
                                 <div id="music-status-text" style="font-weight: bold; color: #34d399; font-size: 1.05rem;">✅ サウンド準備完了！上の「▶ 再生」で試聴できます</div>
-                                <div style="font-size: 0.8rem; color: #94a3b8; margin-top: 4px;">※下のコードをコピーして、ゲーム作成モードのコードに貼り付けるとゲーム内で音が鳴ります</div>
+                                <div id="music-code-hint" style="font-size: 0.8rem; color: #94a3b8; margin-top: 4px;">※下のコードをコピーして、ゲーム作成モードのコードに貼り付けるとゲーム内で音が鳴ります</div>
                             </div>
                         </div>
                         <textarea id="music-code-view" readonly style="flex: 1; width: 100%; background-color: #090d16; color: #34d399; border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; box-sizing: border-box; font-family: monospace; font-size: 0.85rem; line-height: 1.5; resize: none; outline: none;"></textarea>
@@ -2117,7 +2120,7 @@ if (systemThemeMedia) {
 }
 
 const LANG_STORAGE_KEY = 'astral_lang';
-const SUPPORTED_LANGS = ['ja', 'en', 'vi'];
+const SUPPORTED_LANGS = ['ja', 'en', 'vi', 'es', 'zh-CN', 'zh-TW'];
 
 function detectDeviceLang() {
     const candidates = Array.isArray(navigator.languages) && navigator.languages.length > 0
@@ -2127,6 +2130,9 @@ function detectDeviceLang() {
     for (const raw of candidates) {
         if (typeof raw !== 'string') continue;
         const tag = raw.trim().toLowerCase();
+        if (tag === 'zh-tw' || tag.startsWith('zh-tw-') || tag === 'zh-hant' || tag.startsWith('zh-hant-') || tag === 'zh-hk' || tag.startsWith('zh-hk-') || tag === 'zh-mo' || tag.startsWith('zh-mo-')) return 'zh-TW';
+        if (tag === 'zh' || tag.startsWith('zh-')) return 'zh-CN';
+        if (tag === 'es' || tag.startsWith('es-')) return 'es';
         if (tag === 'vi' || tag.startsWith('vi-')) return 'vi';
         if (tag === 'en' || tag.startsWith('en-')) return 'en';
         if (tag === 'ja' || tag.startsWith('ja-')) return 'ja';
@@ -2167,7 +2173,7 @@ const INDEX_I18N = {
         inputPlaceholder: 'メッセージを入力...',
         sendTitle: '送信',
         stopTitle: '返答を停止',
-        settingsLink: '⚙️ 設定画面',
+        settingsLink: '⚙️ 設定',
         obHeaderTitle: '🌌 Astral Studio 初期セットアップ',
         obStepIndicator: (cur, total) => `ステップ ${cur} / ${total}`,
         obStep1Title: '🌌 Astral Studio へようこそ！',
@@ -2175,7 +2181,7 @@ const INDEX_I18N = {
         obStartBtn: 'はじめる →',
         obStep2Title: '🌐 ステップ 2：言語＆テーマ設定',
         obStep2Desc: '表示言語と画面テーマを選んでください。後から設定画面でもいつでも変更できます。',
-        obLangLabel: '表示言語（Language / Ngôn ngữ）',
+        obLangLabel: '表示言語',
         obThemeLabel: 'テーマ',
         obBackBtn: '← 戻る',
         obNextBtn: '次へ →',
@@ -2183,6 +2189,249 @@ const INDEX_I18N = {
         levelLow: '低',
         levelMid: '中',
         levelHigh: '高',
+        gameWelcomeTitle: 'Astral Game Studio',
+        gameWelcomeDesc: '左側のオプションを設定して「✨ ゲームを作成する」を押すと、<br>ここに完成したゲームが自動で読み込まれます！',
+        gameStudioTitle: '🎮 ゲーム作成スタジオ',
+        imageStudioTitle: '🎨 画像作成スタジオ',
+        musicStudioTitle: '🎵 音楽・効果音スタジオ',
+        historyEmpty: 'まだ履歴がありません',
+        historyActionTitle: '履歴の操作',
+        notRegistered: '（未登録）',
+        filesSelected: '📎 ファイルが選択されています',
+        attachmentLabel: '添付ファイル',
+        attachmentUnreadable: '（読み込めません）',
+        historyPin: '📍 固定',
+        historyUnpin: '📌 固定を解除',
+        talkStyleAssistant: '🧠 アシスタント',
+        talkStyleChat: '💬 雑談',
+        talkStyleCreative: '🎮 創作・アイデア相棒',
+        talkStyleCreativeShort: '🎮 創作',
+        talkStyleConcise: '⚡ 要点サクッと',
+        talkStyleConciseShort: '⚡ 要点',
+        musicStatusStopped: '⏹ 停止中（「▶ 再生」で何度でも試聴できます）',
+        musicStatusPlaying: '🔊 再生中...',
+        musicStatusStarting: '🔊 音声を開始しています...',
+        musicStatusReady: '✅ サウンド準備完了！上の「▶ 再生」で試聴できます',
+        musicCodeHint: '※下のコードをコピーして、ゲーム作成モードのコードに貼り付けるとゲーム内で音が鳴ります',
+        chatWelcome: 'こんにちは！GoogleのGeminiをベースに拡張された「Astral AI」です。何かお手伝いできることはある？',
+        newRoomWelcome: '新しいチャットルームへようこそ！メッセージを入力してね。',
+        noChatTitle: '無題',
+        welcomeGreetingName: name => name ? `${name}さん、` : '',
+        onboardingWelcome: greeting => `${greeting}ようこそ Astral Studio へ！セットアップが完了しました。チャットでもゲーム・画像・音楽制作でも、いつでも声をかけてね！`,
+        copyComplete: '✅ コピー完了！',
+        messages: {
+            rateLimited: seconds => `⚠️ 頻繁に送信しすぎです。あと ${seconds} 秒ほど待ってから送信してください。`,
+            describeMore: 'エラーが発生しました\n内容を具体的・詳しく書いてください！',
+            responseMalformed: text => `⚠️ サーバー応答がタイムアウトまたは不正形式になりました（${text.slice(0, 120)}）。`,
+            groqApiError: text => `Groq APIエラー:\n${text}`,
+            groqTruncated: 'Groqの出力がトークン上限で途切れました。もう一度お試しください。',
+            apiError: text => `APIエラー: ${text}`,
+            geminiTruncated: 'Geminiの出力がトークン上限で途切れました。内容を短くするか、もう一度お試しください。',
+            gameHtmlInvalid: '⚠️ AIのHTML応答が不正か途中で途切れています。「💻 コード」タブで返ってきた中身を確認できます。',
+            gameHistorySaveFailed: 'ゲームは作成されましたが、履歴を保存できませんでした。ブラウザーの保存容量を確認してください。',
+            gameGenerationError: text => `通信またはコード生成エラーが発生しました。\n${text}`,
+            regenerateGameConfirm: '今のゲームを破棄して、一から新しくコードを再作成しますか？',
+            accountRequired: 'チャットを保存するアカウントがありません。初回セットアップでアカウントを登録してください。',
+            missingGameCode: 'コピーするゲームコードがありません。先にゲームを作成してください。',
+            clipboardPermission: 'コードをコピーできませんでした。ブラウザーの権限を確認してください。',
+            gameRequired: '先にゲームを作成してください。',
+            imagePromptRequired: '作りたい画像の説明を入力してください！',
+            imageHistorySaveFailed: '画像は生成されましたが、履歴を保存できませんでした。ブラウザーの保存容量を確認してください。',
+            imageUnexpectedError: text => text || '画像生成中に予期しないエラーが発生しました。',
+            musicPromptRequired: '作りたい音楽や効果音のイメージを入力してください！',
+            musicApiError: text => `APIエラー: ${text}`,
+            musicTruncated: '音楽コードが出力上限で途中終了しました。プロンプトを短くするか、もう一度お試しください。',
+            musicInvalidCode: 'AIから有効な音楽コード応答が得られませんでした。',
+            musicHistorySaveFailed: '音楽は生成されましたが、履歴を保存できませんでした。ブラウザーの保存容量を確認してください。',
+            emptyResponse: 'AIからの応答が空でした。もう一度お試しください。',
+            networkError: '通信エラーが発生しました。',
+            copyFailed: 'コピーに失敗しました。',
+            deleteGameHistoryConfirm: 'ゲームの履歴をすべて削除しますか？',
+            deleteImageHistoryConfirm: '画像の履歴をすべて削除しますか？',
+            deleteMusicHistoryConfirm: '音楽・効果音の履歴をすべて削除しますか？',
+            profileKeyTooShort: '⚠️ プロフィールキーは4文字以上で入力してください。',
+            videoCountLimit: count => `一回に送信できる動画は${count}本までです。`,
+            videoFileTooLarge: (limit, size) => `この動画の容量が大きすぎます（上限${limit} MiB）。${size}`,
+            videoBatchTooLarge: (limit, size) => `一度に送信できる動画の容量（上限${limit}）を超えています。${size}`,
+            videoMinuteCountLimit: count => `1分間に送信できる動画は${count}本までです。`,
+            videoMinuteSizeLimit: (limit, size) => `1分間の動画送信容量（上限${limit}）を超えています。${size}`,
+            photoCountLimit: count => `一回に送信できる量は${count}枚までです。`,
+            photoFileTooLarge: size => `この写真の容量が大きすぎます。${size}`,
+            photoMinuteCountLimit: count => `1分間に送信できる量は${count}枚までです。`,
+            photoMinuteSizeLimit: (limit, size) => `1分間の写真送信容量（${limit}）を超えています。${size}`,
+            dailyMediaLimit: '1日の送信量制限を超えました。毎日3:00amに制限がリセットされます。',
+            retryTitle: '最新の回答のみ再生成できます',
+            legacyAttachmentMigrationFailed: '以前の添付ファイルを保存領域へ移せませんでした。古い画像は表示できますが、再読込後の利用に制限がある場合があります。',
+            attachmentDisplayFailed: '添付ファイルを表示できませんでした。',
+            generationStopped: '回答の生成を停止しました。元の回答は保持されています。',
+            regenerateResponseFailed: '回答を再生成できませんでした。元の回答は保持されています。',
+            originalResponseKept: '元の回答は保持されています。',
+            conversationSaveFailed: 'エラー内容を会話履歴に保存できませんでした。',
+            musicPlaybackError: text => `音声を再生できませんでした: ${text}`,
+            musicStartError: text => text || '音声を開始できませんでした。',
+            musicIframeTitle: '分離された音楽再生環境',
+            fileReadFailed: 'ファイル読み込みに失敗しました。',
+            responseTimeout: '応答がタイムアウトしました（120秒以内に返答がありませんでした）。',
+            setupSaveFailed: '初期設定を保存できませんでした。ブラウザーの保存容量を確認してください。',
+            setupRefreshFailed: '初期設定は保存されましたが、画面の更新に失敗しました。ページを再読み込みしてください。'
+        },
+        ui: {
+            '.ob-feature-item:nth-child(1) strong': '💬 マルチチャット',
+            '.ob-feature-item:nth-child(1) span': 'アシスタントと雑談をワンクリック切替',
+            '.ob-feature-item:nth-child(2) strong': '🎮 ゲーム作成',
+            '.ob-feature-item:nth-child(2) span': 'ブラウザゲームを自動生成＆その場でプレイ',
+            '.ob-feature-item:nth-child(3) strong': '🎨 画像作成',
+            '.ob-feature-item:nth-child(3) span': '日本語プロンプトから高精細イラスト生成',
+            '.ob-feature-item:nth-child(4) strong': '🎵 音楽・効果音',
+            '.ob-feature-item:nth-child(4) span': 'Web Audio BGM＆SEをリアルタイム作曲',
+            '#ob-theme-system': '🖥️ システム',
+            '#ob-theme-light': '☀️ ライト',
+            '#ob-theme-dark': '🌙 ダーク',
+            '.ob-step[data-step="3"] h2': '🔑 ステップ 3：初期アカウント作成',
+            '.ob-step[data-step="3"] p': 'このブラウザー内で履歴を分けるプロフィールキーを設定してください。これはログイン認証やデータ暗号化ではありません。ほかで使っているパスワードは入力しないでください。',
+            '.ob-step[data-step="3"] label': 'プロフィールキー（4文字以上・自由）',
+            '.ob-step[data-step="4"] h2': '👤 ステップ 4：あなたの呼び名',
+            '.ob-step[data-step="4"] p': 'Astral があなたを呼ぶときの名前（ニックネーム）を入力してください。空欄のまま次へ進むこともできます。',
+            '.ob-step[data-step="4"] label': 'あなたの名前・ニックネーム',
+            '.ob-step[data-step="5"] h2': '🤖 ステップ 5：Astral の話し方',
+            '.ob-step[data-step="5"] p': '温かさ・会話のテンポ・回答の詳しさを調整してください。自由記入の指示も追加できます。',
+            '.ob-meter-row:nth-child(1) .ob-meter-label': '温かさ',
+            '.ob-meter-row:nth-child(2) .ob-meter-label': 'テンポ・ノリ',
+            '.ob-meter-row:nth-child(3) .ob-meter-label': '詳しさ・具体性',
+            '#ob-custom-instruction-wrap label': 'カスタム指示（性格・役割・口調を自由に記入）',
+            '.ob-step[data-step="6"] h2': '🚀 ステップ 6：仕上げの設定',
+            '.ob-step[data-step="6"] p': 'メインで使うAIモデルと、セットアップ完了後に最初に開く画面を選んでください。',
+            'label[for="ob-model-select"]': 'メインで使用するモデル',
+            '#ob-model-select option:nth-child(1)': 'Astral 3.5 Flash Lite（安定・高速・おすすめ）',
+            'label[for="ob-start-mode-select"]': '完了後に最初に開く画面',
+            '.ob-step[data-step="3"] [data-ob-prev]': '← 戻る',
+            '.ob-step[data-step="4"] [data-ob-prev]': '← 戻る',
+            '.ob-step[data-step="5"] [data-ob-prev]': '← 戻る',
+            '.ob-step[data-step="6"] [data-ob-prev]': '← 戻る',
+            '#ob-start-mode-select option[value="chat"]': '💬 通常チャットから始める',
+            '#ob-start-mode-select option[value="game"]': '🎮 ゲーム作成スタジオから始める',
+            'label[for="account-select"]': '保存先プロフィール（このブラウザー内）',
+            '.account-note': 'プロフィールキーはこの端末のブラウザーに平文で保存されます。認証・暗号化は行われないため、実際のパスワードや秘密情報は使わないでください。',
+            '#remove-file': '✕ 全取消',
+            '#game-view .game-config-panel > h2': '🎮 ゲーム設計オプション',
+            'label[for="game-name"]': 'ゲーム名（履歴に表示）',
+            'label[for="game-engine-select"]': '開発AIエンジン（コード生成）',
+            '#game-engine-select option:nth-child(1)': '自動 (Qwen UI → Gemini → ERNIE → Gemma → GPT)',
+            '#game-engine-select option:nth-child(2)': '🌌 Gemini（単独で長編・凝ったゲーム作成）',
+            '#game-engine-select option:nth-child(3)': '🌐 OpenRouter（マルチモデル・フォールバック対応）',
+            '#game-engine-select option:nth-child(4)': '🌐 OpenRouter - Gemma 4 31B (free)',
+            '#game-engine-select option:nth-child(5)': '⚡ OpenRouter - Gemma 4 26B A4B (free)',
+            '#game-engine-select option:nth-child(6)': '⚡ ERNIE-5.5-Flash-Preview（プレビューモデル）',
+            '#game-engine-select option:nth-child(7)': '🧠 Groq - GPT-OSS 120B（超大型・高速推論）',
+            '#game-engine-select option:nth-child(8)': '⚡ Groq - Qwen 3.8 27B（1000文字以内ミニゲーム）',
+            '#exit-pseudo-fullscreen-btn': '✕ 全画面を閉じる',
+            'label[for="game-genre"]': 'ゲームのジャンル',
+            '#game-genre option:nth-child(1)': 'アクション・ジャンプ',
+            '#game-genre option:nth-child(2)': 'シューティング',
+            '#game-genre option:nth-child(3)': 'リズム・タイミング',
+            '#game-genre option:nth-child(4)': 'パズル・脳トレ',
+            '#game-genre option:nth-child(5)': '避けゲー・サバイバル',
+            '#game-genre option:nth-child(6)': 'クリッカー・連打',
+            '#game-genre option:nth-child(7)': '自由指定',
+            'label[for="game-style"]': 'デザイン・世界観',
+            '#game-style option:nth-child(1)': 'ネオン・サイバー風',
+            '#game-style option:nth-child(2)': 'レトロ・アーケード風',
+            '#game-style option:nth-child(3)': 'ポップ・パステル風',
+            '#game-style option:nth-child(4)': 'シンプル・ミニマル',
+            'label[for="game-content"]': 'ゲームの内容・ルール（自由記述）',
+            'label[for="game-controls"]': '操作方法・難易度などの設定',
+            '#generate-game-btn': '✨ ゲームを作成する',
+            '#game-view .studio-history-header > span': '📜 作成したゲーム履歴',
+            '#clear-game-history-btn': '全削除',
+            '#tab-play-btn': '▶ プレイ',
+            '#tab-code-btn': '💻 コード',
+            '#recreate-game-btn': '🔄 再作成',
+            '#copy-code-btn': '📋 コードをコピー',
+            '#fullscreen-btn': '⛶ 全画面モード',
+            '#game-loading-overlay > div:nth-child(2)': 'ゲームを作成中...',
+            '#game-loading-overlay > div:nth-child(3)': 'Astral AIがコードをプログラミングしています',
+            '#image-view .game-config-panel > h2': '🎨 画像作成スタジオ',
+            'label[for="image-model-select"]': '生成AIモデル',
+            '#image-model-select option:nth-child(1)': '⚡ FLUX.2 Klein 4B（超高速・サクサク生成）',
+            '#image-model-select option:nth-child(2)': '✨ FLUX.2 Dev（超高精細・リアル描写）',
+            '#image-model-select option:nth-child(3)': '🎨 Lucid Origin（イラスト・アート特化）',
+            '#image-model-select option:nth-child(4)': '🚀 FLUX.1 Schnell（定番・バランス型）',
+            'label[for="image-style-select"]': '画風・スタイル',
+            '#image-style-select option[value=""]': '指定なし（プロンプト通り）',
+            '#image-style-select option:nth-child(2)': 'アニメ・イラスト風',
+            '#image-style-select option:nth-child(3)': '実写・リアル写真風',
+            '#image-style-select option:nth-child(4)': 'サイバーパンク・ネオン風',
+            '#image-style-select option:nth-child(5)': 'ドット絵・レトロ風',
+            'label[for="image-prompt-input"]': '作りたい画像の説明（日本語OK）',
+            '#generate-image-btn': '🎨 画像を生成する',
+            '#image-view .studio-history-header > span': '📜 作成した画像履歴',
+            '#clear-image-history-btn': '全削除',
+            '#image-view .workspace-toolbar > span': '🖼️ 生成結果プレビュー',
+            '#download-image-btn': '💾 画像を保存',
+            '#image-loading-overlay > div:nth-child(2)': '画像を生成中...',
+            '#image-loading-overlay > div:nth-child(3)': 'Astral AIがキャンバスに描画しています',
+            '#image-placeholder h3': 'Astral Image Studio',
+            '#image-placeholder p': '左側のパネルでモデルと内容を入力して「🎨 画像を生成する」を押してください。',
+            '#music-view .game-config-panel > h2': '🎵 音楽・効果音スタジオ',
+            'label[for="music-type-select"]': '作成タイプ',
+            '#music-type-select option:nth-child(1)': '🎼 BGM（ループ曲・メロディ）',
+            '#music-type-select option:nth-child(2)': '🔊 効果音・SE（ジャンプ・爆発など）',
+            'label[for="music-style-select"]': 'ジャンル・音色',
+            '#music-style-select option:nth-child(1)': '👾 8bit・レトロゲーム風',
+            '#music-style-select option:nth-child(2)': '🌃 サイバーパンク・電子音楽風',
+            '#music-style-select option:nth-child(3)': '✨ ポップ・明るい雰囲気',
+            '#music-style-select option:nth-child(4)': '🔥 ボス戦・緊迫・ハイスピード',
+            '#music-style-select option:nth-child(5)': '🌌 幻想的・アンビエント',
+            'label[for="music-prompt-input"]': '作りたい音・曲のイメージ',
+            '#generate-music-btn': '🎵 サウンドを生成する',
+            '#music-view .studio-history-header > span': '📜 作成したサウンド履歴',
+            '#clear-music-history-btn': '全削除',
+            '#music-view .workspace-toolbar > span': '🎧 サウンドプレイヤー & コード',
+            '#play-music-btn': '▶ 再生',
+            '#stop-music-btn': '⏹ 停止',
+            '#copy-music-code-btn': '📋 JSコードをコピー',
+            '#music-loading-overlay > div:nth-child(2)': 'サウンドを作曲中...',
+            '#music-loading-overlay > div:nth-child(3)': 'Astral AIがWeb Audio波形プログラムを構築しています',
+            '#music-placeholder h3': 'Astral Sound Studio',
+            '#music-placeholder p': '左側のパネルでタイプとイメージを入力して「🎵 サウンドを生成する」を押してください。<br>生成されたBGMや効果音をその場で試聴でき、ゲーム用JSコードもコピーできます！',
+            '#music-code-hint': '※下のコードをコピーして、ゲーム作成モードのコードに貼り付けるとゲーム内で音が鳴ります',
+            '#history-pin-btn': '📍 固定',
+            '#history-rename-btn': '✏️ 名前を変更',
+            '#history-delete-btn': '🗑️ 削除',
+            '#rename-modal-title': 'チャットの名前を変更',
+            '#rename-cancel-btn': 'キャンセル',
+            '#rename-confirm-btn': '名前を変更',
+            '#delete-modal-title': 'チャットを削除しますか？',
+            '.history-modal-sub': '削除したチャットは完全に削除されます。復元することはできません',
+            '#delete-cancel-btn': 'キャンセル',
+            '#delete-confirm-btn': '削除'
+        },
+        attrs: {
+            '#ob-password-input:placeholder': '例：myastral2026',
+            '#ob-username-input:placeholder': '例：太郎 / ジャック',
+            '#ob-custom-instruction:placeholder': '例：ゲーム制作の相棒として、アイデア出しやバグ相談に一緒に乗ってください。',
+            '#ob-slider-warmth:aria-label': '温かさ',
+            '#ob-slider-tempo:aria-label': 'テンポ・ノリ',
+            '#ob-slider-detail:aria-label': '詳しさ・具体性',
+            '#sidebar-toggle-btn:title': 'サイドバー開閉',
+            '#header-model-select:title': '使用モデル',
+            '#talk-quick-buttons:aria-label': 'トークスタイルクイック選択',
+            '#talk-style-select:aria-label': 'トークスタイルを選択',
+            '.file-btn-label:title': 'ファイルを選択',
+            '#user-input:aria-label': 'メッセージを入力',
+            '#game-name:placeholder': '例：スライドアタック、パズルメイズ',
+            '#game-content:placeholder': '例：障害物をジャンプで避けながらコインを集めるゲーム。スピードがだんだん速くなる。スコア表示とリトライボタンをつけて！',
+            '#game-controls:placeholder': '例：スペースキーまたは画面クリックでジャンプ。ライフは3つ。',
+            '#clear-game-history-btn:title': '履歴をすべて削除',
+            '#recreate-game-btn:title': 'ゲームをもう一度一から作り直す',
+            '#game-code-view:placeholder': 'ここに生成されたゲームのHTML/JSコードが表示されます...',
+            '#image-prompt-input:placeholder': '例：夜のサイバーパンクな都市を走る未来のスポーツカー、ネオンの光',
+            '#clear-image-history-btn:title': '履歴をすべて削除',
+            '#music-prompt-input:placeholder': '例：疾走感のあるサイバーパンク風レースゲームのBGM。テンポ速めでかっこいい感じ！',
+            '#clear-music-history-btn:title': '履歴をすべて削除',
+            '#rename-history-input:placeholder': '新しい名前を入力',
+            'img#generated-image-preview:alt': '生成された画像'
+        },
         aiLangRule: 'ユーザーには自然な日本語で返答してください。'
     },
     en: {
@@ -2205,7 +2454,7 @@ const INDEX_I18N = {
         obStartBtn: 'Get Started →',
         obStep2Title: '🌐 Step 2: Language & Theme',
         obStep2Desc: 'Choose your display language and color theme. You can change them anytime in Settings.',
-        obLangLabel: 'Display Language',
+        obLangLabel: 'Display language',
         obThemeLabel: 'Theme',
         obBackBtn: '← Back',
         obNextBtn: 'Next →',
@@ -2213,6 +2462,249 @@ const INDEX_I18N = {
         levelLow: 'Low',
         levelMid: 'Mid',
         levelHigh: 'High',
+        gameWelcomeTitle: 'Astral Game Studio',
+        gameWelcomeDesc: 'Set your options in the left panel and click “✨ Create Game”.<br>Your finished game will load here automatically!',
+        gameStudioTitle: '🎮 Game Studio',
+        imageStudioTitle: '🎨 Image Studio',
+        musicStudioTitle: '🎵 Music & Sound Studio',
+        historyEmpty: 'No history yet',
+        historyActionTitle: 'History actions',
+        notRegistered: '(not registered)',
+        filesSelected: '📎 File selected',
+        attachmentLabel: 'Attachment',
+        attachmentUnreadable: '(unavailable)',
+        historyPin: '📍 Pin',
+        historyUnpin: '📌 Unpin',
+        talkStyleAssistant: '🧠 Assistant',
+        talkStyleChat: '💬 Casual Chat',
+        talkStyleCreative: '🎮 Creative Partner',
+        talkStyleCreativeShort: '🎮 Creative',
+        talkStyleConcise: '⚡ Quick Summary',
+        talkStyleConciseShort: '⚡ Concise',
+        musicStatusStopped: '⏹ Stopped (press “▶ Play” to listen again)',
+        musicStatusPlaying: '🔊 Playing...',
+        musicStatusStarting: '🔊 Starting audio...',
+        musicStatusReady: '✅ Sound is ready! Press “▶ Play” above to listen',
+        musicCodeHint: 'Note: Copy the code below and paste it into Game Studio to add sound to your game.',
+        chatWelcome: 'Hello! I’m Astral AI, built on Google Gemini. How can I help you today?',
+        newRoomWelcome: 'Welcome to your new chat! Type a message to get started.',
+        noChatTitle: 'Untitled',
+        welcomeGreetingName: name => name ? `${name}, ` : '',
+        onboardingWelcome: greeting => `${greeting}welcome to Astral Studio! Setup is complete. Feel free to chat, create games or images, or make music anytime!`,
+        copyComplete: '✅ Copied!',
+        messages: {
+            rateLimited: seconds => `⚠️ You’re sending messages too quickly. Please wait about ${seconds} seconds before trying again.`,
+            describeMore: 'An error occurred.\nPlease provide more specific and detailed information!',
+            responseMalformed: text => `⚠️ The server response timed out or had an invalid format (${text.slice(0, 120)}).`,
+            groqApiError: text => `Groq API error:\n${text}`,
+            groqTruncated: 'Groq output was cut off at the token limit. Please try again.',
+            apiError: text => `API error: ${text}`,
+            geminiTruncated: 'Gemini output was cut off at the token limit. Shorten your prompt or try again.',
+            gameHtmlInvalid: '⚠️ The AI returned invalid or incomplete HTML. Check the response in the “💻 Code” tab.',
+            gameHistorySaveFailed: 'The game was created, but its history could not be saved. Check your browser storage.',
+            gameGenerationError: text => `A network or code generation error occurred.\n${text}`,
+            regenerateGameConfirm: 'Discard the current game and recreate the code from scratch?',
+            accountRequired: 'There is no account to save chats to. Register an account in the initial setup.',
+            missingGameCode: 'There is no game code to copy. Create a game first.',
+            clipboardPermission: 'Could not copy the code. Check your browser permissions.',
+            gameRequired: 'Please create a game first.',
+            imagePromptRequired: 'Please describe the image you want to create.',
+            imageHistorySaveFailed: 'The image was created, but its history could not be saved. Check your browser storage.',
+            imageUnexpectedError: text => text || 'An unexpected error occurred while generating the image.',
+            musicPromptRequired: 'Please describe the music or sound effect you want to create.',
+            musicApiError: text => `API error: ${text}`,
+            musicTruncated: 'Music code was cut off at the output limit. Shorten the prompt or try again.',
+            musicInvalidCode: 'The AI did not return a valid music code response.',
+            musicHistorySaveFailed: 'The music was created, but its history could not be saved. Check your browser storage.',
+            emptyResponse: 'The AI returned an empty response. Please try again.',
+            networkError: 'A network error occurred.',
+            copyFailed: 'Copy failed.',
+            deleteGameHistoryConfirm: 'Delete all game history?',
+            deleteImageHistoryConfirm: 'Delete all image history?',
+            deleteMusicHistoryConfirm: 'Delete all music and sound effect history?',
+            profileKeyTooShort: '⚠️ Your profile key must be at least 4 characters.',
+            videoCountLimit: count => `You can send up to ${count} videos at a time.`,
+            videoFileTooLarge: (limit, size) => `This video is too large (limit: ${limit} MiB). ${size}`,
+            videoBatchTooLarge: (limit, size) => `The total video size exceeds the per-send limit (${limit}). ${size}`,
+            videoMinuteCountLimit: count => `You can send up to ${count} videos per minute.`,
+            videoMinuteSizeLimit: (limit, size) => `The video size per minute exceeds the limit (${limit}). ${size}`,
+            photoCountLimit: count => `You can send up to ${count} photos at a time.`,
+            photoFileTooLarge: size => `This photo is too large. ${size}`,
+            photoMinuteCountLimit: count => `You can send up to ${count} photos per minute.`,
+            photoMinuteSizeLimit: (limit, size) => `The photo size per minute exceeds the limit (${limit}). ${size}`,
+            dailyMediaLimit: 'You have exceeded the daily sending limit. It resets every day at 3:00 AM.',
+            retryTitle: 'Only the latest response can be regenerated',
+            legacyAttachmentMigrationFailed: 'Could not move an older attachment to storage. Older images may still be visible, but may not be available after reloading.',
+            attachmentDisplayFailed: 'Could not display the attachment.',
+            generationStopped: 'Response generation was stopped. The original response has been kept.',
+            regenerateResponseFailed: 'Could not regenerate the response. The original response has been kept.',
+            originalResponseKept: 'The original response has been kept.',
+            conversationSaveFailed: 'Could not save the error details to chat history.',
+            musicPlaybackError: text => `Could not play audio: ${text}`,
+            musicStartError: text => text || 'Could not start audio.',
+            musicIframeTitle: 'Isolated audio playback environment',
+            fileReadFailed: 'Could not read the file.',
+            responseTimeout: 'The response timed out (no reply was received within 120 seconds).',
+            setupSaveFailed: 'Could not save the initial setup. Check your browser storage.',
+            setupRefreshFailed: 'The setup was saved, but the page could not be refreshed. Please reload the page.'
+        },
+        ui: {
+            '.ob-feature-item:nth-child(1) strong': '💬 Multi-chat',
+            '.ob-feature-item:nth-child(1) span': 'Switch between assistant and casual chat with one click',
+            '.ob-feature-item:nth-child(2) strong': '🎮 Game Studio',
+            '.ob-feature-item:nth-child(2) span': 'Generate browser games and play them right away',
+            '.ob-feature-item:nth-child(3) strong': '🎨 Image Studio',
+            '.ob-feature-item:nth-child(3) span': 'Create high-resolution illustrations from prompts',
+            '.ob-feature-item:nth-child(4) strong': '🎵 Music & Sound Effects',
+            '.ob-feature-item:nth-child(4) span': 'Compose Web Audio BGM and sound effects in real time',
+            '#ob-theme-system': '🖥️ System',
+            '#ob-theme-light': '☀️ Light',
+            '#ob-theme-dark': '🌙 Dark',
+            '.ob-step[data-step="3"] h2': '🔑 Step 3: Create Your Profile',
+            '.ob-step[data-step="3"] p': 'Set a profile key to separate history in this browser. This is not login authentication or data encryption. Do not enter a password you use elsewhere.',
+            '.ob-step[data-step="3"] label': 'Profile key (4+ characters, anything you choose)',
+            '.ob-step[data-step="4"] h2': '👤 Step 4: What Should We Call You?',
+            '.ob-step[data-step="4"] p': 'Enter the name or nickname Astral should use for you. You can also leave it blank and continue.',
+            '.ob-step[data-step="4"] label': 'Your name or nickname',
+            '.ob-step[data-step="5"] h2': '🤖 Step 5: Astral’s Style',
+            '.ob-step[data-step="5"] p': 'Adjust warmth, conversation pace, and answer detail. You can also add custom instructions.',
+            '.ob-meter-row:nth-child(1) .ob-meter-label': 'Warmth',
+            '.ob-meter-row:nth-child(2) .ob-meter-label': 'Pace & Energy',
+            '.ob-meter-row:nth-child(3) .ob-meter-label': 'Detail & Specificity',
+            '#ob-custom-instruction-wrap label': 'Custom instructions (personality, role, or tone)',
+            '.ob-step[data-step="6"] h2': '🚀 Step 6: Final Settings',
+            '.ob-step[data-step="6"] p': 'Choose your main AI model and the screen to open first after setup.',
+            'label[for="ob-model-select"]': 'Main AI model',
+            '#ob-model-select option:nth-child(1)': 'Astral 3.5 Flash Lite (stable, fast, recommended)',
+            'label[for="ob-start-mode-select"]': 'Screen to open after setup',
+            '.ob-step[data-step="3"] [data-ob-prev]': '← Back',
+            '.ob-step[data-step="4"] [data-ob-prev]': '← Back',
+            '.ob-step[data-step="5"] [data-ob-prev]': '← Back',
+            '.ob-step[data-step="6"] [data-ob-prev]': '← Back',
+            '#ob-start-mode-select option[value="chat"]': '💬 Start with Chat',
+            '#ob-start-mode-select option[value="game"]': '🎮 Start with Game Studio',
+            'label[for="account-select"]': 'Save to profile (in this browser)',
+            '.account-note': 'Profile keys are stored in plain text in this browser on this device. No authentication or encryption is used; do not use real passwords or sensitive information.',
+            '#remove-file': '✕ Clear all',
+            '#game-view .game-config-panel > h2': '🎮 Game Design Options',
+            'label[for="game-name"]': 'Game name (shown in history)',
+            'label[for="game-engine-select"]': 'Development AI engine (code generation)',
+            '#game-engine-select option:nth-child(1)': 'Automatic (Qwen UI → Gemini → ERNIE → Gemma → GPT)',
+            '#game-engine-select option:nth-child(2)': '🌌 Gemini (standalone, for long and complex games)',
+            '#game-engine-select option:nth-child(3)': '🌐 OpenRouter (multi-model with fallback)',
+            '#game-engine-select option:nth-child(4)': '🌐 OpenRouter - Gemma 4 31B (free)',
+            '#game-engine-select option:nth-child(5)': '⚡ OpenRouter - Gemma 4 26B A4B (free)',
+            '#game-engine-select option:nth-child(6)': '⚡ ERNIE-5.5-Flash-Preview (preview model)',
+            '#game-engine-select option:nth-child(7)': '🧠 Groq - GPT-OSS 120B (large model, fast inference)',
+            '#game-engine-select option:nth-child(8)': '⚡ Groq - Qwen 3.8 27B (mini-games under 1,000 characters)',
+            '#exit-pseudo-fullscreen-btn': '✕ Exit fullscreen',
+            'label[for="game-genre"]': 'Game genre',
+            '#game-genre option:nth-child(1)': 'Action / Platformer',
+            '#game-genre option:nth-child(2)': 'Shooter',
+            '#game-genre option:nth-child(3)': 'Rhythm / Timing',
+            '#game-genre option:nth-child(4)': 'Puzzle / Brain Teaser',
+            '#game-genre option:nth-child(5)': 'Dodge / Survival',
+            '#game-genre option:nth-child(6)': 'Clicker / Idle',
+            '#game-genre option:nth-child(7)': 'Custom',
+            'label[for="game-style"]': 'Design & setting',
+            '#game-style option:nth-child(1)': 'Neon Cyberpunk',
+            '#game-style option:nth-child(2)': 'Retro Arcade',
+            '#game-style option:nth-child(3)': 'Pop Pastel',
+            '#game-style option:nth-child(4)': 'Simple Minimalist',
+            'label[for="game-content"]': 'Game content & rules (free text)',
+            'label[for="game-controls"]': 'Controls, difficulty, and other settings',
+            '#generate-game-btn': '✨ Create Game',
+            '#game-view .studio-history-header > span': '📜 Game History',
+            '#clear-game-history-btn': 'Delete All',
+            '#tab-play-btn': '▶ Play',
+            '#tab-code-btn': '💻 Code',
+            '#recreate-game-btn': '🔄 Recreate',
+            '#copy-code-btn': '📋 Copy Code',
+            '#fullscreen-btn': '⛶ Fullscreen',
+            '#game-loading-overlay > div:nth-child(2)': 'Creating game...',
+            '#game-loading-overlay > div:nth-child(3)': 'Astral AI is writing the code',
+            '#image-view .game-config-panel > h2': '🎨 Image Studio',
+            'label[for="image-model-select"]': 'Image generation model',
+            '#image-model-select option:nth-child(1)': '⚡ FLUX.2 Klein 4B (ultra-fast generation)',
+            '#image-model-select option:nth-child(2)': '✨ FLUX.2 Dev (high detail, realistic)',
+            '#image-model-select option:nth-child(3)': '🎨 Lucid Origin (illustration and art)',
+            '#image-model-select option:nth-child(4)': '🚀 FLUX.1 Schnell (popular, balanced)',
+            'label[for="image-style-select"]': 'Art style',
+            '#image-style-select option[value=""]': 'No style (follow prompt)',
+            '#image-style-select option:nth-child(2)': 'Anime / Illustration',
+            '#image-style-select option:nth-child(3)': 'Photorealistic',
+            '#image-style-select option:nth-child(4)': 'Cyberpunk Neon',
+            '#image-style-select option:nth-child(5)': 'Pixel Art / Retro',
+            'label[for="image-prompt-input"]': 'Describe the image to create',
+            '#generate-image-btn': '🎨 Generate Image',
+            '#image-view .studio-history-header > span': '📜 Image History',
+            '#clear-image-history-btn': 'Delete All',
+            '#image-view .workspace-toolbar > span': '🖼️ Preview',
+            '#download-image-btn': '💾 Save Image',
+            '#image-loading-overlay > div:nth-child(2)': 'Generating image...',
+            '#image-loading-overlay > div:nth-child(3)': 'Astral AI is painting on the canvas',
+            '#image-placeholder h3': 'Astral Image Studio',
+            '#image-placeholder p': 'Choose a model and describe your image in the left panel, then click “🎨 Generate Image”.',
+            '#music-view .game-config-panel > h2': '🎵 Music & Sound Studio',
+            'label[for="music-type-select"]': 'Creation type',
+            '#music-type-select option:nth-child(1)': '🎼 BGM (looping melody)',
+            '#music-type-select option:nth-child(2)': '🔊 Sound effect (jump, explosion, etc.)',
+            'label[for="music-style-select"]': 'Genre & sound',
+            '#music-style-select option:nth-child(1)': '👾 8-bit retro game',
+            '#music-style-select option:nth-child(2)': '🌃 Cyberpunk electronic',
+            '#music-style-select option:nth-child(3)': '✨ Bright pop',
+            '#music-style-select option:nth-child(4)': '🔥 Intense, high-speed boss battle',
+            '#music-style-select option:nth-child(5)': '🌌 Dreamy ambient',
+            'label[for="music-prompt-input"]': 'Describe the sound or music',
+            '#generate-music-btn': '🎵 Generate Sound',
+            '#music-view .studio-history-header > span': '📜 Sound History',
+            '#clear-music-history-btn': 'Delete All',
+            '#music-view .workspace-toolbar > span': '🎧 Sound Player & Code',
+            '#play-music-btn': '▶ Play',
+            '#stop-music-btn': '⏹ Stop',
+            '#copy-music-code-btn': '📋 Copy JS Code',
+            '#music-loading-overlay > div:nth-child(2)': 'Composing sound...',
+            '#music-loading-overlay > div:nth-child(3)': 'Astral AI is building the Web Audio waveform program',
+            '#music-placeholder h3': 'Astral Sound Studio',
+            '#music-placeholder p': 'Choose a type and describe the sound in the left panel, then click “🎵 Generate Sound”.<br>You can preview generated music and sound effects and copy the JavaScript for your game!',
+            '#music-code-hint': 'Note: Copy the code below and paste it into Game Studio to add sound to your game.',
+            '#history-pin-btn': '📍 Pin',
+            '#history-rename-btn': '✏️ Rename',
+            '#history-delete-btn': '🗑️ Delete',
+            '#rename-modal-title': 'Rename Chat',
+            '#rename-cancel-btn': 'Cancel',
+            '#rename-confirm-btn': 'Rename',
+            '#delete-modal-title': 'Delete this chat?',
+            '.history-modal-sub': 'This chat will be permanently deleted and cannot be restored.',
+            '#delete-cancel-btn': 'Cancel',
+            '#delete-confirm-btn': 'Delete'
+        },
+        attrs: {
+            '#ob-password-input:placeholder': 'e.g. myastral2026',
+            '#ob-username-input:placeholder': 'e.g. Alex / Sam',
+            '#ob-custom-instruction:placeholder': 'e.g. Be my game development partner and help brainstorm ideas or troubleshoot bugs.',
+            '#ob-slider-warmth:aria-label': 'Warmth',
+            '#ob-slider-tempo:aria-label': 'Pace and energy',
+            '#ob-slider-detail:aria-label': 'Detail and specificity',
+            '#sidebar-toggle-btn:title': 'Toggle sidebar',
+            '#header-model-select:title': 'Model',
+            '#talk-quick-buttons:aria-label': 'Quick talk style selection',
+            '#talk-style-select:aria-label': 'Select talk style',
+            '.file-btn-label:title': 'Choose file',
+            '#user-input:aria-label': 'Enter a message',
+            '#game-name:placeholder': 'e.g. Slide Attack, Puzzle Maze',
+            '#game-content:placeholder': 'e.g. Collect coins while jumping over obstacles. Gradually increase the speed. Show a score and add a retry button!',
+            '#game-controls:placeholder': 'e.g. Jump with Space or by clicking the screen. Give the player 3 lives.',
+            '#clear-game-history-btn:title': 'Delete all history',
+            '#recreate-game-btn:title': 'Recreate the game from scratch',
+            '#game-code-view:placeholder': 'Generated game HTML/JS code will appear here...',
+            '#image-prompt-input:placeholder': 'e.g. A futuristic sports car racing through a neon-lit cyberpunk city at night',
+            '#clear-image-history-btn:title': 'Delete all history',
+            '#music-prompt-input:placeholder': 'e.g. Fast-paced cyberpunk racing game BGM with an energetic, cool feel',
+            '#clear-music-history-btn:title': 'Delete all history',
+            '#rename-history-input:placeholder': 'Enter a new name',
+            'img#generated-image-preview:alt': 'Generated image'
+        },
         aiLangRule: 'Respond naturally in clear, friendly English unless the user explicitly asks for another language.'
     },
     vi: {
@@ -2243,22 +2735,1067 @@ const INDEX_I18N = {
         levelLow: 'Thấp',
         levelMid: 'Vừa',
         levelHigh: 'Cao',
+        gameWelcomeTitle: 'Astral Game Studio',
+        gameWelcomeDesc: 'Thiết lập tùy chọn ở bảng bên trái rồi nhấn “✨ Tạo trò chơi”.<br>Trò chơi hoàn chỉnh sẽ tự động tải tại đây!',
+        gameStudioTitle: '🎮 Studio trò chơi',
+        imageStudioTitle: '🎨 Studio hình ảnh',
+        musicStudioTitle: '🎵 Studio âm nhạc & hiệu ứng',
+        historyEmpty: 'Chưa có lịch sử',
+        historyActionTitle: 'Thao tác lịch sử',
+        notRegistered: '(chưa đăng ký)',
+        filesSelected: '📎 Đã chọn tệp',
+        attachmentLabel: 'Tệp đính kèm',
+        attachmentUnreadable: '(không thể tải)',
+        historyPin: '📍 Ghim',
+        historyUnpin: '📌 Bỏ ghim',
+        talkStyleAssistant: '🧠 Trợ lý',
+        talkStyleChat: '💬 Trò chuyện',
+        talkStyleCreative: '🎮 Cộng sự sáng tạo',
+        talkStyleCreativeShort: '🎮 Sáng tạo',
+        talkStyleConcise: '⚡ Tóm tắt nhanh',
+        talkStyleConciseShort: '⚡ Ngắn gọn',
+        musicStatusStopped: '⏹ Đã dừng (nhấn “▶ Phát” để nghe lại)',
+        musicStatusPlaying: '🔊 Đang phát...',
+        musicStatusStarting: '🔊 Đang bắt đầu âm thanh...',
+        musicStatusReady: '✅ Âm thanh đã sẵn sàng! Nhấn “▶ Phát” ở trên để nghe',
+        musicCodeHint: 'Lưu ý: Sao chép mã bên dưới và dán vào Studio trò chơi để thêm âm thanh vào trò chơi.',
+        chatWelcome: 'Xin chào! Tôi là Astral AI, được phát triển dựa trên Google Gemini. Tôi có thể giúp gì cho bạn?',
+        newRoomWelcome: 'Chào mừng đến với phòng trò chuyện mới! Hãy nhập tin nhắn để bắt đầu.',
+        noChatTitle: 'Chưa có tiêu đề',
+        welcomeGreetingName: name => name ? `${name}, ` : '',
+        onboardingWelcome: greeting => `${greeting}chào mừng bạn đến với Astral Studio! Thiết lập đã hoàn tất. Hãy trò chuyện, tạo trò chơi, hình ảnh hoặc âm nhạc bất cứ lúc nào!`,
+        copyComplete: '✅ Đã sao chép!',
+        messages: {
+            rateLimited: seconds => `⚠️ Bạn gửi tin nhắn quá nhanh. Vui lòng đợi khoảng ${seconds} giây rồi thử lại.`,
+            describeMore: 'Đã xảy ra lỗi.\nVui lòng mô tả cụ thể và chi tiết hơn!',
+            responseMalformed: text => `⚠️ Phản hồi từ máy chủ bị quá thời gian hoặc sai định dạng (${text.slice(0, 120)}).`,
+            groqApiError: text => `Lỗi API Groq:\n${text}`,
+            groqTruncated: 'Đầu ra của Groq đã bị cắt do giới hạn token. Vui lòng thử lại.',
+            apiError: text => `Lỗi API: ${text}`,
+            geminiTruncated: 'Đầu ra của Gemini đã bị cắt do giới hạn token. Hãy rút ngắn nội dung hoặc thử lại.',
+            gameHtmlInvalid: '⚠️ AI trả về HTML không hợp lệ hoặc chưa hoàn chỉnh. Kiểm tra nội dung trong thẻ “💻 Mã”.',
+            gameHistorySaveFailed: 'Đã tạo trò chơi nhưng không thể lưu lịch sử. Hãy kiểm tra dung lượng lưu trữ của trình duyệt.',
+            gameGenerationError: text => `Đã xảy ra lỗi mạng hoặc lỗi tạo mã.\n${text}`,
+            regenerateGameConfirm: 'Hủy trò chơi hiện tại và tạo lại mã từ đầu?',
+            accountRequired: 'Không có tài khoản để lưu cuộc trò chuyện. Hãy đăng ký tài khoản trong phần thiết lập ban đầu.',
+            missingGameCode: 'Không có mã trò chơi để sao chép. Hãy tạo trò chơi trước.',
+            clipboardPermission: 'Không thể sao chép mã. Hãy kiểm tra quyền của trình duyệt.',
+            gameRequired: 'Vui lòng tạo trò chơi trước.',
+            imagePromptRequired: 'Vui lòng mô tả hình ảnh bạn muốn tạo.',
+            imageHistorySaveFailed: 'Đã tạo hình ảnh nhưng không thể lưu lịch sử. Hãy kiểm tra dung lượng lưu trữ của trình duyệt.',
+            imageUnexpectedError: text => text || 'Đã xảy ra lỗi không mong muốn khi tạo hình ảnh.',
+            musicPromptRequired: 'Vui lòng mô tả âm nhạc hoặc hiệu ứng âm thanh bạn muốn tạo.',
+            musicApiError: text => `Lỗi API: ${text}`,
+            musicTruncated: 'Mã âm nhạc bị cắt do giới hạn đầu ra. Hãy rút ngắn mô tả hoặc thử lại.',
+            musicInvalidCode: 'AI không trả về mã âm nhạc hợp lệ.',
+            musicHistorySaveFailed: 'Đã tạo âm nhạc nhưng không thể lưu lịch sử. Hãy kiểm tra dung lượng lưu trữ của trình duyệt.',
+            emptyResponse: 'AI trả về nội dung trống. Vui lòng thử lại.',
+            networkError: 'Đã xảy ra lỗi mạng.',
+            copyFailed: 'Sao chép thất bại.',
+            deleteGameHistoryConfirm: 'Xóa toàn bộ lịch sử trò chơi?',
+            deleteImageHistoryConfirm: 'Xóa toàn bộ lịch sử hình ảnh?',
+            deleteMusicHistoryConfirm: 'Xóa toàn bộ lịch sử âm nhạc và hiệu ứng âm thanh?',
+            profileKeyTooShort: '⚠️ Khóa hồ sơ phải có ít nhất 4 ký tự.',
+            videoCountLimit: count => `Bạn có thể gửi tối đa ${count} video mỗi lần.`,
+            videoFileTooLarge: (limit, size) => `Video này quá lớn (giới hạn: ${limit} MiB). ${size}`,
+            videoBatchTooLarge: (limit, size) => `Tổng dung lượng video vượt giới hạn mỗi lần gửi (${limit}). ${size}`,
+            videoMinuteCountLimit: count => `Bạn có thể gửi tối đa ${count} video mỗi phút.`,
+            videoMinuteSizeLimit: (limit, size) => `Dung lượng video mỗi phút vượt giới hạn (${limit}). ${size}`,
+            photoCountLimit: count => `Bạn có thể gửi tối đa ${count} ảnh mỗi lần.`,
+            photoFileTooLarge: size => `Ảnh này quá lớn. ${size}`,
+            photoMinuteCountLimit: count => `Bạn có thể gửi tối đa ${count} ảnh mỗi phút.`,
+            photoMinuteSizeLimit: (limit, size) => `Dung lượng ảnh mỗi phút vượt giới hạn (${limit}). ${size}`,
+            dailyMediaLimit: 'Bạn đã vượt giới hạn gửi trong ngày. Giới hạn được đặt lại lúc 3:00 sáng mỗi ngày.',
+            retryTitle: 'Chỉ có thể tạo lại câu trả lời mới nhất',
+            legacyAttachmentMigrationFailed: 'Không thể chuyển tệp đính kèm cũ vào bộ nhớ. Hình ảnh cũ vẫn có thể hiển thị nhưng có thể không dùng được sau khi tải lại.',
+            attachmentDisplayFailed: 'Không thể hiển thị tệp đính kèm.',
+            generationStopped: 'Đã dừng tạo câu trả lời. Câu trả lời ban đầu vẫn được giữ lại.',
+            regenerateResponseFailed: 'Không thể tạo lại câu trả lời. Câu trả lời ban đầu vẫn được giữ lại.',
+            originalResponseKept: 'Câu trả lời ban đầu vẫn được giữ lại.',
+            conversationSaveFailed: 'Không thể lưu chi tiết lỗi vào lịch sử trò chuyện.',
+            musicPlaybackError: text => `Không thể phát âm thanh: ${text}`,
+            musicStartError: text => text || 'Không thể bắt đầu âm thanh.',
+            musicIframeTitle: 'Môi trường phát âm thanh riêng biệt',
+            fileReadFailed: 'Không thể đọc tệp.',
+            responseTimeout: 'Phản hồi đã hết thời gian chờ (không nhận được trả lời trong vòng 120 giây).',
+            setupSaveFailed: 'Không thể lưu thiết lập ban đầu. Hãy kiểm tra dung lượng lưu trữ của trình duyệt.',
+            setupRefreshFailed: 'Đã lưu thiết lập nhưng không thể làm mới trang. Vui lòng tải lại trang.'
+        },
+        ui: {
+            '.ob-feature-item:nth-child(1) strong': '💬 Nhiều cuộc trò chuyện',
+            '.ob-feature-item:nth-child(1) span': 'Chuyển đổi giữa trợ lý và trò chuyện chỉ bằng một lần nhấn',
+            '.ob-feature-item:nth-child(2) strong': '🎮 Tạo trò chơi',
+            '.ob-feature-item:nth-child(2) span': 'Tự động tạo trò chơi trình duyệt và chơi ngay',
+            '.ob-feature-item:nth-child(3) strong': '🎨 Tạo hình ảnh',
+            '.ob-feature-item:nth-child(3) span': 'Tạo tranh minh họa độ phân giải cao từ mô tả',
+            '.ob-feature-item:nth-child(4) strong': '🎵 Âm nhạc & hiệu ứng',
+            '.ob-feature-item:nth-child(4) span': 'Sáng tác nhạc nền và hiệu ứng Web Audio theo thời gian thực',
+            '#ob-theme-system': '🖥️ Hệ thống',
+            '#ob-theme-light': '☀️ Sáng',
+            '#ob-theme-dark': '🌙 Tối',
+            '.ob-step[data-step="3"] h2': '🔑 Bước 3: Tạo hồ sơ ban đầu',
+            '.ob-step[data-step="3"] p': 'Đặt khóa hồ sơ để tách lịch sử trong trình duyệt này. Đây không phải xác thực đăng nhập hay mã hóa dữ liệu. Không nhập mật khẩu bạn đang dùng ở nơi khác.',
+            '.ob-step[data-step="3"] label': 'Khóa hồ sơ (từ 4 ký tự, tùy chọn)',
+            '.ob-step[data-step="4"] h2': '👤 Bước 4: Tên gọi của bạn',
+            '.ob-step[data-step="4"] p': 'Nhập tên hoặc biệt danh Astral sẽ dùng để gọi bạn. Bạn cũng có thể để trống và tiếp tục.',
+            '.ob-step[data-step="4"] label': 'Tên hoặc biệt danh của bạn',
+            '.ob-step[data-step="5"] h2': '🤖 Bước 5: Phong cách của Astral',
+            '.ob-step[data-step="5"] p': 'Điều chỉnh sự ấm áp, nhịp độ trò chuyện và độ chi tiết của câu trả lời. Bạn cũng có thể thêm hướng dẫn riêng.',
+            '.ob-meter-row:nth-child(1) .ob-meter-label': 'Sự ấm áp',
+            '.ob-meter-row:nth-child(2) .ob-meter-label': 'Nhịp độ & năng lượng',
+            '.ob-meter-row:nth-child(3) .ob-meter-label': 'Độ chi tiết & cụ thể',
+            '#ob-custom-instruction-wrap label': 'Hướng dẫn tùy chỉnh (tính cách, vai trò, giọng điệu)',
+            '.ob-step[data-step="6"] h2': '🚀 Bước 6: Cài đặt cuối cùng',
+            '.ob-step[data-step="6"] p': 'Chọn mô hình AI chính và màn hình sẽ mở đầu tiên sau khi hoàn tất thiết lập.',
+            'label[for="ob-model-select"]': 'Mô hình AI chính',
+            '#ob-model-select option:nth-child(1)': 'Astral 3.5 Flash Lite (ổn định, nhanh, đề xuất)',
+            'label[for="ob-start-mode-select"]': 'Màn hình mở sau khi thiết lập',
+            '.ob-step[data-step="3"] [data-ob-prev]': '← Quay lại',
+            '.ob-step[data-step="4"] [data-ob-prev]': '← Quay lại',
+            '.ob-step[data-step="5"] [data-ob-prev]': '← Quay lại',
+            '.ob-step[data-step="6"] [data-ob-prev]': '← Quay lại',
+            '#ob-start-mode-select option[value="chat"]': '💬 Bắt đầu với Trò chuyện',
+            '#ob-start-mode-select option[value="game"]': '🎮 Bắt đầu với Studio trò chơi',
+            'label[for="account-select"]': 'Lưu vào hồ sơ (trong trình duyệt này)',
+            '.account-note': 'Khóa hồ sơ được lưu dưới dạng văn bản thuần trong trình duyệt trên thiết bị này. Không có xác thực hay mã hóa; không sử dụng mật khẩu thật hoặc thông tin nhạy cảm.',
+            '#remove-file': '✕ Xóa tất cả',
+            '#game-view .game-config-panel > h2': '🎮 Tùy chọn thiết kế trò chơi',
+            'label[for="game-name"]': 'Tên trò chơi (hiển thị trong lịch sử)',
+            'label[for="game-engine-select"]': 'Động cơ AI phát triển (tạo mã)',
+            '#game-engine-select option:nth-child(1)': 'Tự động (Qwen UI → Gemini → ERNIE → Gemma → GPT)',
+            '#game-engine-select option:nth-child(2)': '🌌 Gemini (độc lập, dành cho trò chơi dài và phức tạp)',
+            '#game-engine-select option:nth-child(3)': '🌐 OpenRouter (đa mô hình, có dự phòng)',
+            '#game-engine-select option:nth-child(4)': '🌐 OpenRouter - Gemma 4 31B (miễn phí)',
+            '#game-engine-select option:nth-child(5)': '⚡ OpenRouter - Gemma 4 26B A4B (miễn phí)',
+            '#game-engine-select option:nth-child(6)': '⚡ ERNIE-5.5-Flash-Preview (mô hình thử nghiệm)',
+            '#game-engine-select option:nth-child(7)': '🧠 Groq - GPT-OSS 120B (mô hình lớn, suy luận nhanh)',
+            '#game-engine-select option:nth-child(8)': '⚡ Groq - Qwen 3.8 27B (trò chơi nhỏ dưới 1.000 ký tự)',
+            '#exit-pseudo-fullscreen-btn': '✕ Thoát toàn màn hình',
+            'label[for="game-genre"]': 'Thể loại trò chơi',
+            '#game-genre option:nth-child(1)': 'Hành động / Nhảy',
+            '#game-genre option:nth-child(2)': 'Bắn súng',
+            '#game-genre option:nth-child(3)': 'Nhịp điệu / Thời điểm',
+            '#game-genre option:nth-child(4)': 'Giải đố / Trí tuệ',
+            '#game-genre option:nth-child(5)': 'Né tránh / Sinh tồn',
+            '#game-genre option:nth-child(6)': 'Nhấp chuột / Nhàn rỗi',
+            '#game-genre option:nth-child(7)': 'Tùy chỉnh',
+            'label[for="game-style"]': 'Thiết kế & bối cảnh',
+            '#game-style option:nth-child(1)': 'Neon Cyberpunk',
+            '#game-style option:nth-child(2)': 'Retro Arcade',
+            '#game-style option:nth-child(3)': 'Pop Pastel',
+            '#game-style option:nth-child(4)': 'Tối giản',
+            'label[for="game-content"]': 'Nội dung & luật chơi (mô tả tự do)',
+            'label[for="game-controls"]': 'Điều khiển, độ khó và cài đặt khác',
+            '#generate-game-btn': '✨ Tạo trò chơi',
+            '#game-view .studio-history-header > span': '📜 Lịch sử trò chơi',
+            '#clear-game-history-btn': 'Xóa tất cả',
+            '#tab-play-btn': '▶ Chơi',
+            '#tab-code-btn': '💻 Mã',
+            '#recreate-game-btn': '🔄 Tạo lại',
+            '#copy-code-btn': '📋 Sao chép mã',
+            '#fullscreen-btn': '⛶ Toàn màn hình',
+            '#game-loading-overlay > div:nth-child(2)': 'Đang tạo trò chơi...',
+            '#game-loading-overlay > div:nth-child(3)': 'Astral AI đang viết mã',
+            '#image-view .game-config-panel > h2': '🎨 Studio tạo hình ảnh',
+            'label[for="image-model-select"]': 'Mô hình AI tạo ảnh',
+            '#image-model-select option:nth-child(1)': '⚡ FLUX.2 Klein 4B (tạo ảnh siêu nhanh)',
+            '#image-model-select option:nth-child(2)': '✨ FLUX.2 Dev (chi tiết cao, chân thực)',
+            '#image-model-select option:nth-child(3)': '🎨 Lucid Origin (minh họa và nghệ thuật)',
+            '#image-model-select option:nth-child(4)': '🚀 FLUX.1 Schnell (phổ biến, cân bằng)',
+            'label[for="image-style-select"]': 'Phong cách hình ảnh',
+            '#image-style-select option[value=""]': 'Không chọn (theo mô tả)',
+            '#image-style-select option:nth-child(2)': 'Anime / Minh họa',
+            '#image-style-select option:nth-child(3)': 'Ảnh chân thực',
+            '#image-style-select option:nth-child(4)': 'Cyberpunk Neon',
+            '#image-style-select option:nth-child(5)': 'Pixel / Retro',
+            'label[for="image-prompt-input"]': 'Mô tả hình ảnh cần tạo',
+            '#generate-image-btn': '🎨 Tạo hình ảnh',
+            '#image-view .studio-history-header > span': '📜 Lịch sử hình ảnh',
+            '#clear-image-history-btn': 'Xóa tất cả',
+            '#image-view .workspace-toolbar > span': '🖼️ Xem trước',
+            '#download-image-btn': '💾 Lưu hình ảnh',
+            '#image-loading-overlay > div:nth-child(2)': 'Đang tạo hình ảnh...',
+            '#image-loading-overlay > div:nth-child(3)': 'Astral AI đang vẽ trên khung hình',
+            '#image-placeholder h3': 'Astral Image Studio',
+            '#image-placeholder p': 'Chọn mô hình và nhập nội dung ở bảng bên trái, sau đó nhấn “🎨 Tạo hình ảnh”.',
+            '#music-view .game-config-panel > h2': '🎵 Studio âm nhạc & hiệu ứng',
+            'label[for="music-type-select"]': 'Loại nội dung',
+            '#music-type-select option:nth-child(1)': '🎼 Nhạc nền (giai điệu lặp)',
+            '#music-type-select option:nth-child(2)': '🔊 Hiệu ứng âm thanh (nhảy, nổ, v.v.)',
+            'label[for="music-style-select"]': 'Thể loại & âm sắc',
+            '#music-style-select option:nth-child(1)': '👾 Trò chơi retro 8-bit',
+            '#music-style-select option:nth-child(2)': '🌃 Điện tử cyberpunk',
+            '#music-style-select option:nth-child(3)': '✨ Pop tươi sáng',
+            '#music-style-select option:nth-child(4)': '🔥 Trận boss căng thẳng, tốc độ cao',
+            '#music-style-select option:nth-child(5)': '🌌 Ambient mộng mơ',
+            'label[for="music-prompt-input"]': 'Mô tả âm thanh hoặc bản nhạc',
+            '#generate-music-btn': '🎵 Tạo âm thanh',
+            '#music-view .studio-history-header > span': '📜 Lịch sử âm thanh',
+            '#clear-music-history-btn': 'Xóa tất cả',
+            '#music-view .workspace-toolbar > span': '🎧 Trình phát & mã âm thanh',
+            '#play-music-btn': '▶ Phát',
+            '#stop-music-btn': '⏹ Dừng',
+            '#copy-music-code-btn': '📋 Sao chép mã JS',
+            '#music-loading-overlay > div:nth-child(2)': 'Đang sáng tác âm thanh...',
+            '#music-loading-overlay > div:nth-child(3)': 'Astral AI đang tạo chương trình dạng sóng Web Audio',
+            '#music-placeholder h3': 'Astral Sound Studio',
+            '#music-placeholder p': 'Chọn loại và mô tả âm thanh ở bảng bên trái, sau đó nhấn “🎵 Tạo âm thanh”.<br>Bạn có thể nghe thử nhạc và hiệu ứng đã tạo, đồng thời sao chép mã JavaScript cho trò chơi!',
+            '#music-code-hint': 'Lưu ý: Sao chép mã bên dưới và dán vào Studio trò chơi để thêm âm thanh vào trò chơi.',
+            '#history-pin-btn': '📍 Ghim',
+            '#history-rename-btn': '✏️ Đổi tên',
+            '#history-delete-btn': '🗑️ Xóa',
+            '#rename-modal-title': 'Đổi tên cuộc trò chuyện',
+            '#rename-cancel-btn': 'Hủy',
+            '#rename-confirm-btn': 'Đổi tên',
+            '#delete-modal-title': 'Xóa cuộc trò chuyện này?',
+            '.history-modal-sub': 'Cuộc trò chuyện sẽ bị xóa vĩnh viễn và không thể khôi phục.',
+            '#delete-cancel-btn': 'Hủy',
+            '#delete-confirm-btn': 'Xóa'
+        },
+        attrs: {
+            '#ob-password-input:placeholder': 'Ví dụ: myastral2026',
+            '#ob-username-input:placeholder': 'Ví dụ: Alex / Sam',
+            '#ob-custom-instruction:placeholder': 'Ví dụ: Hãy làm cộng sự phát triển trò chơi, cùng tôi lên ý tưởng và xử lý lỗi.',
+            '#ob-slider-warmth:aria-label': 'Sự ấm áp',
+            '#ob-slider-tempo:aria-label': 'Nhịp độ và năng lượng',
+            '#ob-slider-detail:aria-label': 'Độ chi tiết và cụ thể',
+            '#sidebar-toggle-btn:title': 'Bật/tắt thanh bên',
+            '#header-model-select:title': 'Mô hình',
+            '#talk-quick-buttons:aria-label': 'Chọn nhanh phong cách trò chuyện',
+            '#talk-style-select:aria-label': 'Chọn phong cách trò chuyện',
+            '.file-btn-label:title': 'Chọn tệp',
+            '#user-input:aria-label': 'Nhập tin nhắn',
+            '#game-name:placeholder': 'Ví dụ: Slide Attack, Puzzle Maze',
+            '#game-content:placeholder': 'Ví dụ: Nhảy qua chướng ngại vật để nhặt xu. Tăng tốc dần. Hiển thị điểm số và thêm nút chơi lại!',
+            '#game-controls:placeholder': 'Ví dụ: Nhấn phím Space hoặc chạm màn hình để nhảy. Có 3 mạng.',
+            '#clear-game-history-btn:title': 'Xóa toàn bộ lịch sử',
+            '#recreate-game-btn:title': 'Tạo lại trò chơi từ đầu',
+            '#game-code-view:placeholder': 'Mã HTML/JS trò chơi được tạo sẽ hiển thị ở đây...',
+            '#image-prompt-input:placeholder': 'Ví dụ: Xe thể thao tương lai chạy qua thành phố cyberpunk rực ánh đèn neon vào ban đêm',
+            '#clear-image-history-btn:title': 'Xóa toàn bộ lịch sử',
+            '#music-prompt-input:placeholder': 'Ví dụ: Nhạc nền đua xe cyberpunk nhịp nhanh, mạnh mẽ và sôi động',
+            '#clear-music-history-btn:title': 'Xóa toàn bộ lịch sử',
+            '#rename-history-input:placeholder': 'Nhập tên mới',
+            'img#generated-image-preview:alt': 'Hình ảnh đã tạo'
+        },
         aiLangRule: 'Hãy trả lời tự nhiên bằng tiếng Việt thân thiện, rõ ràng trừ khi người dùng yêu cầu ngôn ngữ khác.'
     }
 };
+
+function registerIndexLocale(lang, translations) {
+    const base = INDEX_I18N.en;
+    INDEX_I18N[lang] = {
+        ...base,
+        ...translations,
+        messages: { ...base.messages, ...translations.messages },
+        ui: { ...base.ui },
+        attrs: { ...base.attrs }
+    };
+}
+
+registerIndexLocale('es', {
+    htmlLang: 'es',
+    modeSectionTitle: '🚀 MODOS',
+    modeChat: '💬 Conversación',
+    modeGame: '🎮 Crear juegos',
+    modeImage: '🎨 Crear imágenes',
+    modeMusic: '🎵 Música y sonido',
+    newChat: '＋ Nuevo chat',
+    defaultChatTitle: 'Nuevo chat',
+    inputPlaceholder: 'Escribe un mensaje...',
+    sendTitle: 'Enviar',
+    stopTitle: 'Detener respuesta',
+    settingsLink: '⚙️ Configuración',
+    obHeaderTitle: '🌌 Configuración inicial de Astral Studio',
+    obStepIndicator: (cur, total) => `Paso ${cur} / ${total}`,
+    obStep1Title: '🌌 ¡Te damos la bienvenida a Astral Studio!',
+    obStep1Desc: 'Completa una configuración inicial rápida. Tardarás aproximadamente un minuto y la próxima vez podrás entrar directamente al estudio.',
+    obStartBtn: 'Comenzar →',
+    obStep2Title: '🌐 Paso 2: Idioma y tema',
+    obStep2Desc: 'Elige el idioma de la interfaz y el tema. Podrás cambiarlos cuando quieras en Configuración.',
+    obLangLabel: 'Idioma de visualización',
+    obThemeLabel: 'Tema',
+    obBackBtn: '← Volver',
+    obNextBtn: 'Siguiente →',
+    obFinishBtn: '✨ ¡Finalizar configuración!',
+    levelLow: 'Bajo',
+    levelMid: 'Medio',
+    levelHigh: 'Alto',
+    gameWelcomeTitle: 'Astral Game Studio',
+    gameWelcomeDesc: 'Configura las opciones del panel izquierdo y pulsa «✨ Crear juego».<br>¡El juego terminado se cargará aquí automáticamente!',
+    gameStudioTitle: '🎮 Estudio de juegos',
+    imageStudioTitle: '🎨 Estudio de imágenes',
+    musicStudioTitle: '🎵 Estudio de música y sonido',
+    historyEmpty: 'Aún no hay historial',
+    historyActionTitle: 'Acciones del historial',
+    notRegistered: '(sin registrar)',
+    filesSelected: '📎 Hay archivos seleccionados',
+    attachmentLabel: 'Archivo adjunto',
+    attachmentUnreadable: '(no disponible)',
+    historyPin: '📍 Fijar',
+    historyUnpin: '📌 Desfijar',
+    talkStyleAssistant: '🧠 Asistente',
+    talkStyleChat: '💬 Charla',
+    talkStyleCreative: '🎮 Compañero creativo',
+    talkStyleCreativeShort: '🎮 Creativo',
+    talkStyleConcise: '⚡ Resumen rápido',
+    talkStyleConciseShort: '⚡ Conciso',
+    musicStatusStopped: '⏹ Detenido (pulsa «▶ Reproducir» para volver a escuchar)',
+    musicStatusPlaying: '🔊 Reproduciendo...',
+    musicStatusStarting: '🔊 Iniciando audio...',
+    musicStatusReady: '✅ ¡Sonido listo! Pulsa «▶ Reproducir» para escucharlo',
+    musicCodeHint: 'Nota: Copia el código de abajo y pégalo en el modo de creación de juegos para añadir sonido al juego.',
+    chatWelcome: '¡Hola! Soy Astral AI, una IA basada en Google Gemini. ¿En qué puedo ayudarte?',
+    newRoomWelcome: '¡Te damos la bienvenida a un chat nuevo! Escribe un mensaje para empezar.',
+    noChatTitle: 'Sin título',
+    welcomeGreetingName: name => name ? `${name}, ` : '',
+    onboardingWelcome: greeting => `${greeting}¡te damos la bienvenida a Astral Studio! La configuración ha terminado. Puedes chatear, crear juegos o imágenes y componer música cuando quieras.`,
+    copyComplete: '✅ ¡Copiado!',
+    aiLangRule: 'Responde de forma natural, clara y cordial en español, salvo que el usuario solicite otro idioma.',
+    messages: {
+        rateLimited: seconds => `⚠️ Estás enviando mensajes demasiado rápido. Espera unos ${seconds} segundos antes de volver a intentarlo.`,
+        describeMore: 'Se produjo un error.\n¡Describe lo que necesitas con más detalle!',
+        responseMalformed: text => `⚠️ La respuesta del servidor agotó el tiempo de espera o tenía un formato no válido (${text.slice(0, 120)}).`,
+        groqApiError: text => `Error de la API de Groq:\n${text}`,
+        groqTruncated: 'La respuesta de Groq se cortó al alcanzar el límite de tokens. Inténtalo de nuevo.',
+        apiError: text => `Error de API: ${text}`,
+        geminiTruncated: 'La respuesta de Gemini se cortó al alcanzar el límite de tokens. Acorta la solicitud o inténtalo de nuevo.',
+        gameHtmlInvalid: '⚠️ La respuesta HTML de la IA no es válida o está incompleta. Revisa el contenido en la pestaña «💻 Código».',
+        gameHistorySaveFailed: 'El juego se creó, pero no se pudo guardar en el historial. Comprueba el espacio de almacenamiento del navegador.',
+        gameGenerationError: text => `Se produjo un error de red o al generar el código.\n${text}`,
+        regenerateGameConfirm: '¿Descartar el juego actual y volver a generar el código desde cero?',
+        accountRequired: 'No hay una cuenta donde guardar los chats. Registra una cuenta en la configuración inicial.',
+        missingGameCode: 'No hay código de juego para copiar. Primero crea un juego.',
+        clipboardPermission: 'No se pudo copiar el código. Comprueba los permisos del navegador.',
+        gameRequired: 'Primero crea un juego.',
+        imagePromptRequired: '¡Describe la imagen que quieres crear!',
+        imageHistorySaveFailed: 'La imagen se generó, pero no se pudo guardar en el historial. Comprueba el espacio de almacenamiento del navegador.',
+        imageUnexpectedError: text => text || 'Se produjo un error inesperado al generar la imagen.',
+        musicPromptRequired: '¡Describe la música o el efecto de sonido que quieres crear!',
+        musicApiError: text => `Error de API: ${text}`,
+        musicTruncated: 'El código de música se cortó al alcanzar el límite de salida. Acorta la solicitud o inténtalo de nuevo.',
+        musicInvalidCode: 'La IA no devolvió un código de música válido.',
+        musicHistorySaveFailed: 'La música se generó, pero no se pudo guardar en el historial. Comprueba el espacio de almacenamiento del navegador.',
+        emptyResponse: 'La IA devolvió una respuesta vacía. Inténtalo de nuevo.',
+        networkError: 'Se produjo un error de red.',
+        copyFailed: 'No se pudo copiar.',
+        deleteGameHistoryConfirm: '¿Eliminar todo el historial de juegos?',
+        deleteImageHistoryConfirm: '¿Eliminar todo el historial de imágenes?',
+        deleteMusicHistoryConfirm: '¿Eliminar todo el historial de música y efectos de sonido?',
+        profileKeyTooShort: '⚠️ La clave del perfil debe tener al menos 4 caracteres.',
+        videoCountLimit: count => `Puedes enviar hasta ${count} vídeos a la vez.`,
+        videoFileTooLarge: (limit, size) => `Este vídeo es demasiado grande (límite: ${limit} MiB). ${size}`,
+        videoBatchTooLarge: (limit, size) => `El tamaño total de los vídeos supera el límite por envío (${limit}). ${size}`,
+        videoMinuteCountLimit: count => `Puedes enviar hasta ${count} vídeos por minuto.`,
+        videoMinuteSizeLimit: (limit, size) => `El tamaño de vídeo por minuto supera el límite (${limit}). ${size}`,
+        photoCountLimit: count => `Puedes enviar hasta ${count} imágenes a la vez.`,
+        photoFileTooLarge: size => `Esta imagen es demasiado grande. ${size}`,
+        photoMinuteCountLimit: count => `Puedes enviar hasta ${count} imágenes por minuto.`,
+        photoMinuteSizeLimit: (limit, size) => `El tamaño de imágenes por minuto supera el límite (${limit}). ${size}`,
+        dailyMediaLimit: 'Has superado el límite diario de envíos. Se restablece cada día a las 3:00.',
+        retryTitle: 'Solo se puede volver a generar la respuesta más reciente',
+        legacyAttachmentMigrationFailed: 'No se pudo mover un archivo adjunto antiguo al almacenamiento. Las imágenes antiguas aún pueden mostrarse, pero quizá no estén disponibles después de recargar.',
+        attachmentDisplayFailed: 'No se pudo mostrar el archivo adjunto.',
+        generationStopped: 'Se detuvo la generación de la respuesta. Se conservó la respuesta original.',
+        regenerateResponseFailed: 'No se pudo volver a generar la respuesta. Se conservó la respuesta original.',
+        originalResponseKept: 'Se conservó la respuesta original.',
+        conversationSaveFailed: 'No se pudieron guardar los detalles del error en el historial del chat.',
+        musicPlaybackError: text => `No se pudo reproducir el audio: ${text}`,
+        musicStartError: text => text || 'No se pudo iniciar el audio.',
+        musicIframeTitle: 'Entorno aislado de reproducción de audio',
+        fileReadFailed: 'No se pudo leer el archivo.',
+        responseTimeout: 'La respuesta agotó el tiempo de espera (no se recibió ninguna respuesta en 120 segundos).',
+        setupSaveFailed: 'No se pudo guardar la configuración inicial. Comprueba el espacio de almacenamiento del navegador.',
+        setupRefreshFailed: 'La configuración se guardó, pero no se pudo actualizar la página. Vuelve a cargarla.'
+    }
+});
+
+registerIndexLocale('zh-CN', {
+    htmlLang: 'zh-CN',
+    modeSectionTitle: '🚀 模式',
+    modeChat: '💬 闲聊',
+    modeGame: '🎮 创建游戏',
+    modeImage: '🎨 创建图像',
+    modeMusic: '🎵 音乐与音效',
+    newChat: '＋ 新建聊天',
+    defaultChatTitle: '新聊天',
+    inputPlaceholder: '输入消息...',
+    sendTitle: '发送',
+    stopTitle: '停止回复',
+    settingsLink: '⚙️ 设置',
+    obHeaderTitle: '🌌 Astral Studio 初始设置',
+    obStepIndicator: (cur, total) => `第 ${cur} 步 / 共 ${total} 步`,
+    obStep1Title: '🌌 欢迎使用 Astral Studio！',
+    obStep1Desc: '请完成简单的初始设置，大约需要 1 分钟。下次即可直接使用工作室。',
+    obStartBtn: '开始 →',
+    obStep2Title: '🌐 第 2 步：语言和主题',
+    obStep2Desc: '请选择界面语言和主题。之后也可以随时在设置中更改。',
+    obLangLabel: '显示语言',
+    obThemeLabel: '主题',
+    obBackBtn: '← 返回',
+    obNextBtn: '下一步 →',
+    obFinishBtn: '✨ 完成设置！',
+    levelLow: '低',
+    levelMid: '中',
+    levelHigh: '高',
+    gameWelcomeTitle: 'Astral Game Studio',
+    gameWelcomeDesc: '在左侧面板设置选项，然后点击“✨ 创建游戏”。<br>完成的游戏会自动加载到这里！',
+    gameStudioTitle: '🎮 游戏工作室',
+    imageStudioTitle: '🎨 图像工作室',
+    musicStudioTitle: '🎵 音乐与音效工作室',
+    historyEmpty: '暂无历史记录',
+    historyActionTitle: '历史记录操作',
+    notRegistered: '（未注册）',
+    filesSelected: '📎 已选择文件',
+    attachmentLabel: '附件',
+    attachmentUnreadable: '（无法读取）',
+    historyPin: '📍 固定',
+    historyUnpin: '📌 取消固定',
+    talkStyleAssistant: '🧠 助手',
+    talkStyleChat: '💬 闲聊',
+    talkStyleCreative: '🎮 创意伙伴',
+    talkStyleCreativeShort: '🎮 创意',
+    talkStyleConcise: '⚡ 快速摘要',
+    talkStyleConciseShort: '⚡ 简洁',
+    musicStatusStopped: '⏹ 已停止（点击“▶ 播放”可再次试听）',
+    musicStatusPlaying: '🔊 正在播放...',
+    musicStatusStarting: '🔊 正在启动音频...',
+    musicStatusReady: '✅ 音效已准备好！点击上方“▶ 播放”试听',
+    musicCodeHint: '提示：复制下方代码并粘贴到游戏创建模式的代码中，即可在游戏里播放声音。',
+    chatWelcome: '你好！我是基于 Google Gemini 构建的 Astral AI。有什么可以帮你？',
+    newRoomWelcome: '欢迎来到新的聊天窗口！输入消息即可开始。',
+    noChatTitle: '无标题',
+    welcomeGreetingName: name => name ? `${name}，` : '',
+    onboardingWelcome: greeting => `${greeting}欢迎使用 Astral Studio！设置已完成。随时可以聊天、创建游戏或图像，也可以制作音乐！`,
+    copyComplete: '✅ 已复制！',
+    aiLangRule: '除非用户要求使用其他语言，否则请用自然、友好且清晰的简体中文回复。',
+    messages: {
+        rateLimited: seconds => `⚠️ 发送过于频繁，请等待约 ${seconds} 秒后再试。`,
+        describeMore: '发生了错误。\n请提供更具体、详细的描述！',
+        responseMalformed: text => `⚠️ 服务器响应超时或格式无效（${text.slice(0, 120)}）。`,
+        groqApiError: text => `Groq API 错误：\n${text}`,
+        groqTruncated: 'Groq 输出达到令牌上限，已被截断。请重试。',
+        apiError: text => `API 错误：${text}`,
+        geminiTruncated: 'Gemini 输出达到令牌上限，已被截断。请缩短内容或重试。',
+        gameHtmlInvalid: '⚠️ AI 返回的 HTML 无效或不完整。请在“💻 代码”标签页查看返回内容。',
+        gameHistorySaveFailed: '游戏已创建，但无法保存历史记录。请检查浏览器存储空间。',
+        gameGenerationError: text => `发生网络或代码生成错误。\n${text}`,
+        regenerateGameConfirm: '要放弃当前游戏并从头重新生成代码吗？',
+        accountRequired: '没有可用于保存聊天的账户。请在初始设置中注册账户。',
+        missingGameCode: '没有可复制的游戏代码。请先创建游戏。',
+        clipboardPermission: '无法复制代码。请检查浏览器权限。',
+        gameRequired: '请先创建游戏。',
+        imagePromptRequired: '请描述想要创建的图像！',
+        imageHistorySaveFailed: '图像已生成，但无法保存历史记录。请检查浏览器存储空间。',
+        imageUnexpectedError: text => text || '生成图像时发生意外错误。',
+        musicPromptRequired: '请描述想要创建的音乐或音效！',
+        musicApiError: text => `API 错误：${text}`,
+        musicTruncated: '音乐代码达到输出上限，已被截断。请缩短提示或重试。',
+        musicInvalidCode: 'AI 未返回有效的音乐代码。',
+        musicHistorySaveFailed: '音乐已生成，但无法保存历史记录。请检查浏览器存储空间。',
+        emptyResponse: 'AI 返回了空内容，请重试。',
+        networkError: '发生网络错误。',
+        copyFailed: '复制失败。',
+        deleteGameHistoryConfirm: '要删除所有游戏历史记录吗？',
+        deleteImageHistoryConfirm: '要删除所有图像历史记录吗？',
+        deleteMusicHistoryConfirm: '要删除所有音乐和音效历史记录吗？',
+        profileKeyTooShort: '⚠️ 个人资料密钥至少需要 4 个字符。',
+        videoCountLimit: count => `每次最多可发送 ${count} 个视频。`,
+        videoFileTooLarge: (limit, size) => `此视频过大（上限：${limit} MiB）。${size}`,
+        videoBatchTooLarge: (limit, size) => `视频总大小超过单次发送上限（${limit}）。${size}`,
+        videoMinuteCountLimit: count => `每分钟最多可发送 ${count} 个视频。`,
+        videoMinuteSizeLimit: (limit, size) => `每分钟的视频总大小超过上限（${limit}）。${size}`,
+        photoCountLimit: count => `每次最多可发送 ${count} 张图片。`,
+        photoFileTooLarge: size => `此图片过大。${size}`,
+        photoMinuteCountLimit: count => `每分钟最多可发送 ${count} 张图片。`,
+        photoMinuteSizeLimit: (limit, size) => `每分钟的图片总大小超过上限（${limit}）。${size}`,
+        dailyMediaLimit: '已超过每日发送上限。每天凌晨 3:00 重置。',
+        retryTitle: '只能重新生成最新的一条回复',
+        legacyAttachmentMigrationFailed: '无法将旧附件迁移到存储空间。旧图像仍可能显示，但重新加载后可能无法使用。',
+        attachmentDisplayFailed: '无法显示附件。',
+        generationStopped: '已停止生成回复，原始回复已保留。',
+        regenerateResponseFailed: '无法重新生成回复，原始回复已保留。',
+        originalResponseKept: '原始回复已保留。',
+        conversationSaveFailed: '无法将错误详情保存到聊天历史记录。',
+        musicPlaybackError: text => `无法播放音频：${text}`,
+        musicStartError: text => text || '无法启动音频。',
+        musicIframeTitle: '独立音频播放环境',
+        fileReadFailed: '无法读取文件。',
+        responseTimeout: '响应超时（120 秒内未收到回复）。',
+        setupSaveFailed: '无法保存初始设置。请检查浏览器存储空间。',
+        setupRefreshFailed: '设置已保存，但无法刷新页面。请重新加载页面。'
+    }
+});
+
+registerIndexLocale('zh-TW', {
+    htmlLang: 'zh-TW',
+    modeSectionTitle: '🚀 模式',
+    modeChat: '💬 閒聊',
+    modeGame: '🎮 建立遊戲',
+    modeImage: '🎨 建立圖像',
+    modeMusic: '🎵 音樂與音效',
+    newChat: '＋ 新增聊天',
+    defaultChatTitle: '新聊天',
+    inputPlaceholder: '輸入訊息...',
+    sendTitle: '傳送',
+    stopTitle: '停止回覆',
+    settingsLink: '⚙️ 設定',
+    obHeaderTitle: '🌌 Astral Studio 初始設定',
+    obStepIndicator: (cur, total) => `第 ${cur} 步 / 共 ${total} 步`,
+    obStep1Title: '🌌 歡迎使用 Astral Studio！',
+    obStep1Desc: '請完成簡單的初始設定，大約需要 1 分鐘。下次即可直接使用工作室。',
+    obStartBtn: '開始 →',
+    obStep2Title: '🌐 第 2 步：語言與主題',
+    obStep2Desc: '請選擇介面語言和主題。之後也可以隨時在設定中更改。',
+    obLangLabel: '顯示語言',
+    obThemeLabel: '主題',
+    obBackBtn: '← 返回',
+    obNextBtn: '下一步 →',
+    obFinishBtn: '✨ 完成設定！',
+    levelLow: '低',
+    levelMid: '中',
+    levelHigh: '高',
+    gameWelcomeTitle: 'Astral Game Studio',
+    gameWelcomeDesc: '在左側面板設定選項，然後點選「✨ 建立遊戲」。<br>完成的遊戲會自動載入到這裡！',
+    gameStudioTitle: '🎮 遊戲工作室',
+    imageStudioTitle: '🎨 圖像工作室',
+    musicStudioTitle: '🎵 音樂與音效工作室',
+    historyEmpty: '目前沒有歷史記錄',
+    historyActionTitle: '歷史記錄操作',
+    notRegistered: '（未註冊）',
+    filesSelected: '📎 已選取檔案',
+    attachmentLabel: '附件',
+    attachmentUnreadable: '（無法讀取）',
+    historyPin: '📍 釘選',
+    historyUnpin: '📌 取消釘選',
+    talkStyleAssistant: '🧠 助理',
+    talkStyleChat: '💬 閒聊',
+    talkStyleCreative: '🎮 創意夥伴',
+    talkStyleCreativeShort: '🎮 創意',
+    talkStyleConcise: '⚡ 快速摘要',
+    talkStyleConciseShort: '⚡ 簡潔',
+    musicStatusStopped: '⏹ 已停止（點選「▶ 播放」可再次試聽）',
+    musicStatusPlaying: '🔊 播放中...',
+    musicStatusStarting: '🔊 正在啟動音訊...',
+    musicStatusReady: '✅ 音效已準備好！點選上方「▶ 播放」試聽',
+    musicCodeHint: '提示：複製下方程式碼並貼到遊戲建立模式的程式碼中，即可在遊戲裡播放聲音。',
+    chatWelcome: '你好！我是以 Google Gemini 為基礎打造的 Astral AI。有什麼可以幫你？',
+    newRoomWelcome: '歡迎來到新的聊天視窗！輸入訊息即可開始。',
+    noChatTitle: '無標題',
+    welcomeGreetingName: name => name ? `${name}，` : '',
+    onboardingWelcome: greeting => `${greeting}歡迎使用 Astral Studio！設定已完成。隨時可以聊天、建立遊戲或圖像，也可以製作音樂！`,
+    copyComplete: '✅ 已複製！',
+    aiLangRule: '除非使用者要求使用其他語言，否則請以自然、友善且清楚的繁體中文回覆。',
+    messages: {
+        rateLimited: seconds => `⚠️ 傳送過於頻繁，請等待約 ${seconds} 秒後再試。`,
+        describeMore: '發生錯誤。\n請提供更具體、詳細的描述！',
+        responseMalformed: text => `⚠️ 伺服器回應逾時或格式無效（${text.slice(0, 120)}）。`,
+        groqApiError: text => `Groq API 錯誤：\n${text}`,
+        groqTruncated: 'Groq 輸出達到 token 上限，已遭截斷。請重試。',
+        apiError: text => `API 錯誤：${text}`,
+        geminiTruncated: 'Gemini 輸出達到 token 上限，已遭截斷。請縮短內容或重試。',
+        gameHtmlInvalid: '⚠️ AI 回傳的 HTML 無效或不完整。請在「💻 程式碼」分頁查看回傳內容。',
+        gameHistorySaveFailed: '遊戲已建立，但無法儲存歷史記錄。請檢查瀏覽器儲存空間。',
+        gameGenerationError: text => `發生網路或程式碼產生錯誤。\n${text}`,
+        regenerateGameConfirm: '要捨棄目前遊戲並從頭重新產生程式碼嗎？',
+        accountRequired: '沒有可用於儲存聊天的帳戶。請在初始設定中註冊帳戶。',
+        missingGameCode: '沒有可複製的遊戲程式碼。請先建立遊戲。',
+        clipboardPermission: '無法複製程式碼。請檢查瀏覽器權限。',
+        gameRequired: '請先建立遊戲。',
+        imagePromptRequired: '請描述想要建立的圖像！',
+        imageHistorySaveFailed: '圖像已產生，但無法儲存歷史記錄。請檢查瀏覽器儲存空間。',
+        imageUnexpectedError: text => text || '產生圖像時發生非預期錯誤。',
+        musicPromptRequired: '請描述想要建立的音樂或音效！',
+        musicApiError: text => `API 錯誤：${text}`,
+        musicTruncated: '音樂程式碼達到輸出上限，已遭截斷。請縮短提示或重試。',
+        musicInvalidCode: 'AI 未回傳有效的音樂程式碼。',
+        musicHistorySaveFailed: '音樂已產生，但無法儲存歷史記錄。請檢查瀏覽器儲存空間。',
+        emptyResponse: 'AI 回傳了空白內容，請重試。',
+        networkError: '發生網路錯誤。',
+        copyFailed: '複製失敗。',
+        deleteGameHistoryConfirm: '要刪除所有遊戲歷史記錄嗎？',
+        deleteImageHistoryConfirm: '要刪除所有圖像歷史記錄嗎？',
+        deleteMusicHistoryConfirm: '要刪除所有音樂與音效歷史記錄嗎？',
+        profileKeyTooShort: '⚠️ 個人資料金鑰至少需要 4 個字元。',
+        videoCountLimit: count => `每次最多可傳送 ${count} 部影片。`,
+        videoFileTooLarge: (limit, size) => `此影片太大（上限：${limit} MiB）。${size}`,
+        videoBatchTooLarge: (limit, size) => `影片總大小超過單次傳送上限（${limit}）。${size}`,
+        videoMinuteCountLimit: count => `每分鐘最多可傳送 ${count} 部影片。`,
+        videoMinuteSizeLimit: (limit, size) => `每分鐘的影片總大小超過上限（${limit}）。${size}`,
+        photoCountLimit: count => `每次最多可傳送 ${count} 張圖片。`,
+        photoFileTooLarge: size => `此圖片太大。${size}`,
+        photoMinuteCountLimit: count => `每分鐘最多可傳送 ${count} 張圖片。`,
+        photoMinuteSizeLimit: (limit, size) => `每分鐘的圖片總大小超過上限（${limit}）。${size}`,
+        dailyMediaLimit: '已超過每日傳送上限。每天凌晨 3:00 重設。',
+        retryTitle: '只能重新產生最新的一則回覆',
+        legacyAttachmentMigrationFailed: '無法將舊附件遷移至儲存空間。舊圖像仍可能顯示，但重新載入後可能無法使用。',
+        attachmentDisplayFailed: '無法顯示附件。',
+        generationStopped: '已停止產生回覆，原始回覆已保留。',
+        regenerateResponseFailed: '無法重新產生回覆，原始回覆已保留。',
+        originalResponseKept: '原始回覆已保留。',
+        conversationSaveFailed: '無法將錯誤詳情儲存至聊天歷史記錄。',
+        musicPlaybackError: text => `無法播放音訊：${text}`,
+        musicStartError: text => text || '無法啟動音訊。',
+        musicIframeTitle: '獨立音訊播放環境',
+        fileReadFailed: '無法讀取檔案。',
+        responseTimeout: '回應逾時（120 秒內未收到回覆）。',
+        setupSaveFailed: '無法儲存初始設定。請檢查瀏覽器儲存空間。',
+        setupRefreshFailed: '設定已儲存，但無法重新整理頁面。請重新載入頁面。'
+    }
+});
+
+for (const lang of ['es', 'zh-CN', 'zh-TW']) {
+    INDEX_I18N[lang].ui = { ...INDEX_I18N.en.ui };
+    INDEX_I18N[lang].attrs = { ...INDEX_I18N.en.attrs };
+}
+
+Object.assign(INDEX_I18N.es.ui, {
+    '.ob-feature-item:nth-child(1) strong': '💬 Varios chats',
+    '.ob-feature-item:nth-child(1) span': 'Cambia entre asistente y charla con un solo clic',
+    '.ob-feature-item:nth-child(2) strong': '🎮 Crear juegos',
+    '.ob-feature-item:nth-child(2) span': 'Genera juegos para el navegador y juégalos al instante',
+    '.ob-feature-item:nth-child(3) strong': '🎨 Crear imágenes',
+    '.ob-feature-item:nth-child(3) span': 'Crea ilustraciones de alta resolución a partir de descripciones',
+    '.ob-feature-item:nth-child(4) strong': '🎵 Música y efectos',
+    '.ob-feature-item:nth-child(4) span': 'Compón música y efectos Web Audio en tiempo real',
+    '#ob-theme-system': '🖥️ Sistema',
+    '#ob-theme-light': '☀️ Claro',
+    '#ob-theme-dark': '🌙 Oscuro',
+    '.ob-step[data-step="3"] h2': '🔑 Paso 3: Crea tu perfil',
+    '.ob-step[data-step="3"] p': 'Configura una clave de perfil para separar el historial en este navegador. No es un inicio de sesión ni cifra los datos. No uses una contraseña que utilices en otros servicios.',
+    '.ob-step[data-step="3"] label': 'Clave de perfil (4 caracteres o más, a tu elección)',
+    '.ob-step[data-step="4"] h2': '👤 Paso 4: ¿Cómo te llamamos?',
+    '.ob-step[data-step="4"] p': 'Escribe el nombre o apodo que Astral usará para dirigirse a ti. También puedes dejarlo en blanco.',
+    '.ob-step[data-step="4"] label': 'Tu nombre o apodo',
+    '.ob-step[data-step="5"] h2': '🤖 Paso 5: Estilo de Astral',
+    '.ob-step[data-step="5"] p': 'Ajusta la calidez, el ritmo de conversación y el nivel de detalle. También puedes añadir instrucciones personalizadas.',
+    '.ob-meter-row:nth-child(1) .ob-meter-label': 'Calidez',
+    '.ob-meter-row:nth-child(2) .ob-meter-label': 'Ritmo y energía',
+    '.ob-meter-row:nth-child(3) .ob-meter-label': 'Nivel de detalle',
+    '#ob-custom-instruction-wrap label': 'Instrucciones personalizadas (personalidad, función o tono)',
+    '.ob-step[data-step="6"] h2': '🚀 Paso 6: Ajustes finales',
+    '.ob-step[data-step="6"] p': 'Elige el modelo de IA principal y la pantalla que se abrirá al terminar la configuración.',
+    'label[for="ob-model-select"]': 'Modelo de IA principal',
+    '#ob-model-select option:nth-child(1)': 'Astral 3.5 Flash Lite (estable, rápido y recomendado)',
+    'label[for="ob-start-mode-select"]': 'Pantalla inicial después de la configuración',
+    '.ob-step[data-step="3"] [data-ob-prev]': '← Volver',
+    '.ob-step[data-step="4"] [data-ob-prev]': '← Volver',
+    '.ob-step[data-step="5"] [data-ob-prev]': '← Volver',
+    '.ob-step[data-step="6"] [data-ob-prev]': '← Volver',
+    '#ob-start-mode-select option[value="chat"]': '💬 Empezar con Chat',
+    '#ob-start-mode-select option[value="game"]': '🎮 Empezar con el estudio de juegos',
+    'label[for="account-select"]': 'Guardar en el perfil (en este navegador)',
+    '.account-note': 'Las claves de perfil se guardan como texto sin cifrar en este navegador. No hay autenticación ni cifrado; no uses contraseñas reales ni información confidencial.',
+    '#remove-file': '✕ Quitar todo',
+    '#game-view .game-config-panel > h2': '🎮 Opciones de diseño del juego',
+    'label[for="game-name"]': 'Nombre del juego (aparece en el historial)',
+    'label[for="game-engine-select"]': 'Motor de IA para desarrollo (generación de código)',
+    '#game-engine-select option:nth-child(1)': 'Automático (Qwen UI → Gemini → ERNIE → Gemma → GPT)',
+    '#game-engine-select option:nth-child(2)': '🌌 Gemini (modo independiente para juegos largos y complejos)',
+    '#game-engine-select option:nth-child(3)': '🌐 OpenRouter (varios modelos con alternativa automática)',
+    '#game-engine-select option:nth-child(4)': '🌐 OpenRouter - Gemma 4 31B (gratis)',
+    '#game-engine-select option:nth-child(5)': '⚡ OpenRouter - Gemma 4 26B A4B (gratis)',
+    '#game-engine-select option:nth-child(6)': '⚡ ERNIE-5.5-Flash-Preview (modelo preliminar)',
+    '#game-engine-select option:nth-child(7)': '🧠 Groq - GPT-OSS 120B (modelo grande, inferencia rápida)',
+    '#game-engine-select option:nth-child(8)': '⚡ Groq - Qwen 3.8 27B (minijuegos de menos de 1.000 caracteres)',
+    '#exit-pseudo-fullscreen-btn': '✕ Salir de pantalla completa',
+    'label[for="game-genre"]': 'Género del juego',
+    '#game-genre option:nth-child(1)': 'Acción / plataformas',
+    '#game-genre option:nth-child(2)': 'Disparos',
+    '#game-genre option:nth-child(3)': 'Ritmo / coordinación',
+    '#game-genre option:nth-child(4)': 'Rompecabezas / lógica',
+    '#game-genre option:nth-child(5)': 'Evasión / supervivencia',
+    '#game-genre option:nth-child(6)': 'Clics / inactivo',
+    '#game-genre option:nth-child(7)': 'Personalizado',
+    'label[for="game-style"]': 'Diseño y ambientación',
+    '#game-style option:nth-child(1)': 'Neón y cyberpunk',
+    '#game-style option:nth-child(2)': 'Arcade retro',
+    '#game-style option:nth-child(3)': 'Pop y tonos pastel',
+    '#game-style option:nth-child(4)': 'Minimalista',
+    'label[for="game-content"]': 'Contenido y reglas del juego (texto libre)',
+    'label[for="game-controls"]': 'Controles, dificultad y otros ajustes',
+    '#generate-game-btn': '✨ Crear juego',
+    '#game-view .studio-history-header > span': '📜 Historial de juegos',
+    '#clear-game-history-btn': 'Eliminar todo',
+    '#tab-play-btn': '▶ Jugar',
+    '#tab-code-btn': '💻 Código',
+    '#recreate-game-btn': '🔄 Volver a crear',
+    '#copy-code-btn': '📋 Copiar código',
+    '#fullscreen-btn': '⛶ Pantalla completa',
+    '#game-loading-overlay > div:nth-child(2)': 'Creando el juego...',
+    '#game-loading-overlay > div:nth-child(3)': 'Astral AI está escribiendo el código',
+    '#image-view .game-config-panel > h2': '🎨 Estudio de imágenes',
+    'label[for="image-model-select"]': 'Modelo de generación de imágenes',
+    '#image-model-select option:nth-child(1)': '⚡ FLUX.2 Klein 4B (generación ultrarrápida)',
+    '#image-model-select option:nth-child(2)': '✨ FLUX.2 Dev (gran detalle y realismo)',
+    '#image-model-select option:nth-child(3)': '🎨 Lucid Origin (ilustración y arte)',
+    '#image-model-select option:nth-child(4)': '🚀 FLUX.1 Schnell (popular y equilibrado)',
+    'label[for="image-style-select"]': 'Estilo artístico',
+    '#image-style-select option[value=""]': 'Sin estilo (seguir la descripción)',
+    '#image-style-select option:nth-child(2)': 'Anime / ilustración',
+    '#image-style-select option:nth-child(3)': 'Fotorealista',
+    '#image-style-select option:nth-child(4)': 'Cyberpunk con neón',
+    '#image-style-select option:nth-child(5)': 'Pixel art / retro',
+    'label[for="image-prompt-input"]': 'Describe la imagen que quieres crear',
+    '#generate-image-btn': '🎨 Generar imagen',
+    '#image-view .studio-history-header > span': '📜 Historial de imágenes',
+    '#clear-image-history-btn': 'Eliminar todo',
+    '#image-view .workspace-toolbar > span': '🖼️ Vista previa',
+    '#download-image-btn': '💾 Guardar imagen',
+    '#image-loading-overlay > div:nth-child(2)': 'Generando imagen...',
+    '#image-loading-overlay > div:nth-child(3)': 'Astral AI está dibujando en el lienzo',
+    '#image-placeholder h3': 'Astral Image Studio',
+    '#image-placeholder p': 'Elige un modelo y describe la imagen en el panel izquierdo; después, pulsa «🎨 Generar imagen».',
+    '#music-view .game-config-panel > h2': '🎵 Estudio de música y sonido',
+    'label[for="music-type-select"]': 'Tipo de creación',
+    '#music-type-select option:nth-child(1)': '🎼 Música de fondo (melodía en bucle)',
+    '#music-type-select option:nth-child(2)': '🔊 Efecto de sonido (salto, explosión, etc.)',
+    'label[for="music-style-select"]': 'Género y sonido',
+    '#music-style-select option:nth-child(1)': '👾 Juego retro de 8 bits',
+    '#music-style-select option:nth-child(2)': '🌃 Electrónica cyberpunk',
+    '#music-style-select option:nth-child(3)': '✨ Pop alegre',
+    '#music-style-select option:nth-child(4)': '🔥 Jefe final intenso y veloz',
+    '#music-style-select option:nth-child(5)': '🌌 Ambient onírico',
+    'label[for="music-prompt-input"]': 'Describe el sonido o la música',
+    '#generate-music-btn': '🎵 Generar sonido',
+    '#music-view .studio-history-header > span': '📜 Historial de sonidos',
+    '#clear-music-history-btn': 'Eliminar todo',
+    '#music-view .workspace-toolbar > span': '🎧 Reproductor y código',
+    '#play-music-btn': '▶ Reproducir',
+    '#stop-music-btn': '⏹ Detener',
+    '#copy-music-code-btn': '📋 Copiar código JS',
+    '#music-loading-overlay > div:nth-child(2)': 'Componiendo sonido...',
+    '#music-loading-overlay > div:nth-child(3)': 'Astral AI está creando la forma de onda con Web Audio',
+    '#music-placeholder h3': 'Astral Sound Studio',
+    '#music-placeholder p': 'Elige un tipo y describe el sonido en el panel izquierdo; después, pulsa «🎵 Generar sonido».<br>Puedes escuchar la música y los efectos generados y copiar el código JavaScript para tu juego.',
+    '#music-code-hint': 'Nota: Copia el código de abajo y pégalo en el modo de creación de juegos para añadir sonido al juego.',
+    '#history-pin-btn': '📍 Fijar',
+    '#history-rename-btn': '✏️ Cambiar nombre',
+    '#history-delete-btn': '🗑️ Eliminar',
+    '#rename-modal-title': 'Cambiar el nombre del chat',
+    '#rename-cancel-btn': 'Cancelar',
+    '#rename-confirm-btn': 'Cambiar nombre',
+    '#delete-modal-title': '¿Eliminar este chat?',
+    '.history-modal-sub': 'El chat se eliminará permanentemente y no se podrá recuperar.',
+    '#delete-cancel-btn': 'Cancelar',
+    '#delete-confirm-btn': 'Eliminar'
+});
+Object.assign(INDEX_I18N.es.attrs, {
+    '#ob-password-input:placeholder': 'Ej.: myastral2026',
+    '#ob-username-input:placeholder': 'Ej.: Alex / Sam',
+    '#ob-custom-instruction:placeholder': 'Ej.: Sé mi compañero de desarrollo de juegos y ayúdame a proponer ideas o resolver errores.',
+    '#ob-slider-warmth:aria-label': 'Calidez',
+    '#ob-slider-tempo:aria-label': 'Ritmo y energía',
+    '#ob-slider-detail:aria-label': 'Nivel de detalle',
+    '#sidebar-toggle-btn:title': 'Mostrar u ocultar la barra lateral',
+    '#header-model-select:title': 'Modelo',
+    '#talk-quick-buttons:aria-label': 'Selección rápida del estilo de conversación',
+    '#talk-style-select:aria-label': 'Elegir estilo de conversación',
+    '.file-btn-label:title': 'Seleccionar archivo',
+    '#user-input:aria-label': 'Escribe un mensaje',
+    '#game-name:placeholder': 'Ej.: Ataque deslizante, Laberinto de puzles',
+    '#game-content:placeholder': 'Ej.: Recoge monedas mientras saltas obstáculos. Aumenta la velocidad gradualmente. ¡Muestra la puntuación y añade un botón para volver a intentarlo!',
+    '#game-controls:placeholder': 'Ej.: Salta con la barra espaciadora o al tocar la pantalla. Hay 3 vidas.',
+    '#clear-game-history-btn:title': 'Eliminar todo el historial',
+    '#recreate-game-btn:title': 'Volver a crear el juego desde cero',
+    '#game-code-view:placeholder': 'Aquí aparecerá el código HTML/JS del juego...',
+    '#image-prompt-input:placeholder': 'Ej.: Un coche deportivo futurista recorriendo una ciudad cyberpunk iluminada con neón por la noche',
+    '#clear-image-history-btn:title': 'Eliminar todo el historial',
+    '#music-prompt-input:placeholder': 'Ej.: Música rápida y enérgica para un juego de carreras cyberpunk',
+    '#clear-music-history-btn:title': 'Eliminar todo el historial',
+    '#rename-history-input:placeholder': 'Escribe un nombre nuevo',
+    'img#generated-image-preview:alt': 'Imagen generada'
+});
+Object.assign(INDEX_I18N['zh-CN'].ui, {
+    '.ob-feature-item:nth-child(1) strong': '💬 多聊天',
+    '.ob-feature-item:nth-child(1) span': '一键切换助手与闲聊',
+    '.ob-feature-item:nth-child(2) strong': '🎮 创建游戏',
+    '.ob-feature-item:nth-child(2) span': '自动生成浏览器游戏并立即游玩',
+    '.ob-feature-item:nth-child(3) strong': '🎨 创建图像',
+    '.ob-feature-item:nth-child(3) span': '根据描述生成高分辨率插画',
+    '.ob-feature-item:nth-child(4) strong': '🎵 音乐与音效',
+    '.ob-feature-item:nth-child(4) span': '实时创作 Web Audio 背景音乐和音效',
+    '#ob-theme-system': '🖥️ 系统',
+    '#ob-theme-light': '☀️ 浅色',
+    '#ob-theme-dark': '🌙 深色',
+    '.ob-step[data-step="3"] h2': '🔑 第 3 步：创建个人资料',
+    '.ob-step[data-step="3"] p': '设置个人资料密钥，以区分此浏览器中的历史记录。这不是登录验证，也不会加密数据。请勿使用其他服务中的密码。',
+    '.ob-step[data-step="3"] label': '个人资料密钥（至少 4 个字符，可自行设置）',
+    '.ob-step[data-step="4"] h2': '👤 第 4 步：如何称呼你？',
+    '.ob-step[data-step="4"] p': '输入 Astral 称呼你的姓名或昵称。也可以留空并继续。',
+    '.ob-step[data-step="4"] label': '姓名或昵称',
+    '.ob-step[data-step="5"] h2': '🤖 第 5 步：设置 Astral 的风格',
+    '.ob-step[data-step="5"] p': '调整亲和度、对话节奏和回答详细程度。也可以添加自定义指令。',
+    '.ob-meter-row:nth-child(1) .ob-meter-label': '亲和度',
+    '.ob-meter-row:nth-child(2) .ob-meter-label': '节奏与活力',
+    '.ob-meter-row:nth-child(3) .ob-meter-label': '详细程度',
+    '#ob-custom-instruction-wrap label': '自定义指令（性格、角色或语气）',
+    '.ob-step[data-step="6"] h2': '🚀 第 6 步：最后设置',
+    '.ob-step[data-step="6"] p': '选择主要 AI 模型，以及完成设置后首先打开的页面。',
+    'label[for="ob-model-select"]': '主要 AI 模型',
+    '#ob-model-select option:nth-child(1)': 'Astral 3.5 Flash Lite（稳定、快速、推荐）',
+    'label[for="ob-start-mode-select"]': '设置完成后打开的页面',
+    '.ob-step[data-step="3"] [data-ob-prev]': '← 返回',
+    '.ob-step[data-step="4"] [data-ob-prev]': '← 返回',
+    '.ob-step[data-step="5"] [data-ob-prev]': '← 返回',
+    '.ob-step[data-step="6"] [data-ob-prev]': '← 返回',
+    '#ob-start-mode-select option[value="chat"]': '💬 从聊天开始',
+    '#ob-start-mode-select option[value="game"]': '🎮 从游戏工作室开始',
+    'label[for="account-select"]': '保存到个人资料（此浏览器）',
+    '.account-note': '个人资料密钥以明文保存在此设备的浏览器中，不提供身份验证或加密。请勿使用真实密码或敏感信息。',
+    '#remove-file': '✕ 清除全部',
+    '#game-view .game-config-panel > h2': '🎮 游戏设计选项',
+    'label[for="game-name"]': '游戏名称（显示在历史记录中）',
+    'label[for="game-engine-select"]': '开发 AI 引擎（代码生成）',
+    '#game-engine-select option:nth-child(1)': '自动（Qwen UI → Gemini → ERNIE → Gemma → GPT）',
+    '#game-engine-select option:nth-child(2)': '🌌 Gemini（独立模式，适合制作长篇复杂游戏）',
+    '#game-engine-select option:nth-child(3)': '🌐 OpenRouter（多模型并支持备用模型）',
+    '#game-engine-select option:nth-child(4)': '🌐 OpenRouter - Gemma 4 31B（免费）',
+    '#game-engine-select option:nth-child(5)': '⚡ OpenRouter - Gemma 4 26B A4B（免费）',
+    '#game-engine-select option:nth-child(6)': '⚡ ERNIE-5.5-Flash-Preview（预览模型）',
+    '#game-engine-select option:nth-child(7)': '🧠 Groq - GPT-OSS 120B（大型模型，快速推理）',
+    '#game-engine-select option:nth-child(8)': '⚡ Groq - Qwen 3.8 27B（1,000 字以内的小游戏）',
+    '#exit-pseudo-fullscreen-btn': '✕ 退出全屏',
+    'label[for="game-genre"]': '游戏类型',
+    '#game-genre option:nth-child(1)': '动作 / 跳跃',
+    '#game-genre option:nth-child(2)': '射击',
+    '#game-genre option:nth-child(3)': '节奏 / 时机',
+    '#game-genre option:nth-child(4)': '益智 / 解谜',
+    '#game-genre option:nth-child(5)': '躲避 / 生存',
+    '#game-genre option:nth-child(6)': '点击 / 放置',
+    '#game-genre option:nth-child(7)': '自定义',
+    'label[for="game-style"]': '设计与世界观',
+    '#game-style option:nth-child(1)': '霓虹赛博朋克',
+    '#game-style option:nth-child(2)': '复古街机',
+    '#game-style option:nth-child(3)': '流行粉彩',
+    '#game-style option:nth-child(4)': '简约极简',
+    'label[for="game-content"]': '游戏内容与规则（自由填写）',
+    'label[for="game-controls"]': '操作方式、难度及其他设置',
+    '#generate-game-btn': '✨ 创建游戏',
+    '#game-view .studio-history-header > span': '📜 游戏历史记录',
+    '#clear-game-history-btn': '全部删除',
+    '#tab-play-btn': '▶ 游玩',
+    '#tab-code-btn': '💻 代码',
+    '#recreate-game-btn': '🔄 重新创建',
+    '#copy-code-btn': '📋 复制代码',
+    '#fullscreen-btn': '⛶ 全屏',
+    '#game-loading-overlay > div:nth-child(2)': '正在创建游戏...',
+    '#game-loading-overlay > div:nth-child(3)': 'Astral AI 正在编写代码',
+    '#image-view .game-config-panel > h2': '🎨 图像工作室',
+    'label[for="image-model-select"]': '图像生成模型',
+    '#image-model-select option:nth-child(1)': '⚡ FLUX.2 Klein 4B（超高速生成）',
+    '#image-model-select option:nth-child(2)': '✨ FLUX.2 Dev（高细节、写实）',
+    '#image-model-select option:nth-child(3)': '🎨 Lucid Origin（插画与艺术）',
+    '#image-model-select option:nth-child(4)': '🚀 FLUX.1 Schnell（热门、均衡）',
+    'label[for="image-style-select"]': '图像风格',
+    '#image-style-select option[value=""]': '不指定风格（按描述生成）',
+    '#image-style-select option:nth-child(2)': '动漫 / 插画',
+    '#image-style-select option:nth-child(3)': '照片写实',
+    '#image-style-select option:nth-child(4)': '赛博朋克霓虹',
+    '#image-style-select option:nth-child(5)': '像素艺术 / 复古',
+    'label[for="image-prompt-input"]': '描述要创建的图像',
+    '#generate-image-btn': '🎨 生成图像',
+    '#image-view .studio-history-header > span': '📜 图像历史记录',
+    '#clear-image-history-btn': '全部删除',
+    '#image-view .workspace-toolbar > span': '🖼️ 预览',
+    '#download-image-btn': '💾 保存图像',
+    '#image-loading-overlay > div:nth-child(2)': '正在生成图像...',
+    '#image-loading-overlay > div:nth-child(3)': 'Astral AI 正在画布上绘图',
+    '#image-placeholder h3': 'Astral Image Studio',
+    '#image-placeholder p': '在左侧面板选择模型并描述图像，然后点击“🎨 生成图像”。',
+    '#music-view .game-config-panel > h2': '🎵 音乐与音效工作室',
+    'label[for="music-type-select"]': '创作类型',
+    '#music-type-select option:nth-child(1)': '🎼 背景音乐（循环旋律）',
+    '#music-type-select option:nth-child(2)': '🔊 音效（跳跃、爆炸等）',
+    'label[for="music-style-select"]': '类型与音色',
+    '#music-style-select option:nth-child(1)': '👾 8 位复古游戏',
+    '#music-style-select option:nth-child(2)': '🌃 赛博朋克电子乐',
+    '#music-style-select option:nth-child(3)': '✨ 明快流行',
+    '#music-style-select option:nth-child(4)': '🔥 紧张高速的 Boss 战',
+    '#music-style-select option:nth-child(5)': '🌌 梦幻氛围音乐',
+    'label[for="music-prompt-input"]': '描述想要的声音或音乐',
+    '#generate-music-btn': '🎵 生成音效',
+    '#music-view .studio-history-header > span': '📜 音效历史记录',
+    '#clear-music-history-btn': '全部删除',
+    '#music-view .workspace-toolbar > span': '🎧 音频播放器与代码',
+    '#play-music-btn': '▶ 播放',
+    '#stop-music-btn': '⏹ 停止',
+    '#copy-music-code-btn': '📋 复制 JS 代码',
+    '#music-loading-overlay > div:nth-child(2)': '正在创作音效...',
+    '#music-loading-overlay > div:nth-child(3)': 'Astral AI 正在构建 Web Audio 波形程序',
+    '#music-placeholder h3': 'Astral Sound Studio',
+    '#music-placeholder p': '在左侧面板选择类型并描述声音，然后点击“🎵 生成音效”。<br>你可以试听生成的音乐和音效，也可以复制用于游戏的 JavaScript 代码！',
+    '#music-code-hint': '提示：复制下方代码并粘贴到游戏创建模式的代码中，即可在游戏里播放声音。',
+    '#history-pin-btn': '📍 固定',
+    '#history-rename-btn': '✏️ 重命名',
+    '#history-delete-btn': '🗑️ 删除',
+    '#rename-modal-title': '重命名聊天',
+    '#rename-cancel-btn': '取消',
+    '#rename-confirm-btn': '重命名',
+    '#delete-modal-title': '要删除此聊天吗？',
+    '.history-modal-sub': '此聊天将被永久删除，无法恢复。',
+    '#delete-cancel-btn': '取消',
+    '#delete-confirm-btn': '删除'
+});
+Object.assign(INDEX_I18N['zh-CN'].attrs, {
+    '#ob-password-input:placeholder': '例如：myastral2026',
+    '#ob-username-input:placeholder': '例如：小明 / Alex',
+    '#ob-custom-instruction:placeholder': '例如：请作为我的游戏开发伙伴，和我一起构思创意并排查问题。',
+    '#ob-slider-warmth:aria-label': '亲和度',
+    '#ob-slider-tempo:aria-label': '节奏与活力',
+    '#ob-slider-detail:aria-label': '详细程度',
+    '#sidebar-toggle-btn:title': '切换侧边栏',
+    '#header-model-select:title': '模型',
+    '#talk-quick-buttons:aria-label': '快速选择对话风格',
+    '#talk-style-select:aria-label': '选择对话风格',
+    '.file-btn-label:title': '选择文件',
+    '#user-input:aria-label': '输入消息',
+    '#game-name:placeholder': '例如：滑行攻击、迷宫谜题',
+    '#game-content:placeholder': '例如：跳过障碍并收集金币，速度逐渐加快。显示分数并添加重试按钮！',
+    '#game-controls:placeholder': '例如：按空格键或点击屏幕跳跃。玩家有 3 条生命。',
+    '#clear-game-history-btn:title': '删除所有历史记录',
+    '#recreate-game-btn:title': '从头重新创建游戏',
+    '#game-code-view:placeholder': '生成的游戏 HTML/JS 代码将显示在这里...',
+    '#image-prompt-input:placeholder': '例如：夜晚穿梭于霓虹赛博朋克城市中的未来跑车',
+    '#clear-image-history-btn:title': '删除所有历史记录',
+    '#music-prompt-input:placeholder': '例如：节奏快速、充满活力的赛博朋克赛车游戏背景音乐',
+    '#clear-music-history-btn:title': '删除所有历史记录',
+    '#rename-history-input:placeholder': '输入新名称',
+    'img#generated-image-preview:alt': '生成的图像'
+});
+
+const SIMPLIFIED_TO_TRADITIONAL = {
+    '万': '萬', '与': '與', '专': '專', '业': '業', '东': '東', '丝': '絲', '为': '為', '丽': '麗',
+    '习': '習', '乡': '鄉', '书': '書', '买': '買', '乱': '亂', '争': '爭', '于': '於', '亏': '虧',
+    '云': '雲', '亚': '亞', '产': '產', '亲': '親', '仅': '僅', '从': '從', '仓': '倉', '仪': '儀',
+    '们': '們', '价': '價', '众': '眾', '个': '個', '优': '優', '会': '會', '传': '傳', '伤': '傷', '伦': '倫',
+    '体': '體', '余': '餘', '侠': '俠', '侣': '侶', '侦': '偵', '侧': '側', '侨': '僑', '俩': '倆',
+    '债': '債', '倾': '傾', '偿': '償', '儿': '兒', '党': '黨', '兰': '蘭', '关': '關', '兴': '興',
+    '养': '養', '兽': '獸', '冯': '馮', '冲': '衝', '决': '決', '况': '況', '冻': '凍', '净': '淨',
+    '凉': '涼', '减': '減', '凑': '湊', '几': '幾', '凤': '鳳', '凭': '憑', '凯': '凱', '击': '擊',
+    '刘': '劉', '则': '則', '刚': '剛', '创': '創', '删': '刪', '别': '別', '剂': '劑', '剑': '劍',
+    '剧': '劇', '办': '辦', '务': '務',     '动': '動', '励': '勵', '势': '勢', '勋': '勳', '区': '區', '游': '遊',
+    '医': '醫', '华': '華', '协': '協', '单': '單', '卖': '賣', '卢': '盧', '卫': '衛', '却': '卻',
+    '厅': '廳', '历': '歷', '压': '壓', '厌': '厭', '厢': '廂', '县': '縣', '叁': '參', '双': '雙',
+    '发': '發', '变': '變', '叙': '敘', '叶': '葉', '号': '號', '叹': '嘆', '吓': '嚇', '吕': '呂',
+    '听': '聽', '启': '啟', '吴': '吳', '呐': '吶', '员': '員', '呛': '嗆', '呜': '嗚', '咏': '詠',
+    '咙': '嚨', '响': '響', '哑': '啞', '哗': '嘩', '唤': '喚', '啧': '嘖', '喂': '餵', '喷': '噴',
+    '嘱': '囑', '团': '團', '园': '園', '困': '睏', '围': '圍', '国': '國', '图': '圖', '画': '畫', '圆': '圓',
+    '场': '場', '坏': '壞', '块': '塊', '坚': '堅', '坛': '壇', '坝': '壩', '坞': '塢', '垄': '壟',
+    '垒': '壘', '垦': '墾', '垫': '墊', '墙': '牆', '壮': '壯', '声': '聲', '壳': '殼', '处': '處',
+    '备': '備', '复': '復', '够': '夠', '头': '頭', '夹': '夾', '夺': '奪', '奋': '奮', '奖': '獎',
+    '妇': '婦', '妈': '媽', '娱': '娛', '娴': '嫻', '婴': '嬰', '孙': '孫', '学': '學', '宁': '寧',
+    '宝': '寶', '实': '實', '审': '審', '宪': '憲', '宫': '宮', '宽': '寬', '宾': '賓', '对': '對',
+    '寻': '尋', '导': '導', '寿': '壽', '将': '將', '尔': '爾', '尘': '塵', '尝': '嘗', '层': '層',
+    '属': '屬', '岁': '歲', '岂': '豈', '岗': '崗', '岛': '島', '岭': '嶺', '岳': '嶽', '峡': '峽',
+    '币': '幣', '帅': '帥', '师': '師', '帐': '帳', '帘': '簾', '带': '帶', '帮': '幫', '干': '幹',
+    '并': '並', '广': '廣', '庞': '龐', '庄': '莊', '庆': '慶', '床': '床', '库': '庫', '应': '應', '废': '廢',
+    '庙': '廟', '开': '開', '异': '異', '弃': '棄', '张': '張', '弥': '彌', '弯': '彎', '归': '歸',
+    '录': '錄', '径': '徑', '忆': '憶', '忏': '懺', '忧': '憂', '怀': '懷', '态': '態', '怂': '慫',
+    '总': '總', '恋': '戀', '恳': '懇', '恶': '惡', '恼': '惱', '悦': '悅', '悬': '懸', '惊': '驚',
+    '惧': '懼', '惨': '慘', '惯': '慣', '愿': '願', '戏': '戲', '户': '戶', '执': '執', '扩': '擴',
+    '扫': '掃', '扬': '揚', '扰': '擾', '抚': '撫', '护': '護', '报': '報', '担': '擔', '拟': '擬',
+    '拥': '擁', '择': '擇', '挂': '掛', '挚': '摯', '挛': '攣', '挟': '挾', '挠': '撓', '挡': '擋',
+    '挣': '掙', '挥': '揮', '损': '損', '换': '換', '据': '據', '掷': '擲', '掸': '撣', '掺': '摻',
+    '揽': '攬', '搀': '攙', '搁': '擱', '搂': '摟', '搅': '攪', '携': '攜', '摄': '攝', '摆': '擺',
+    '摇': '搖', '摊': '攤', '撇': '撇', '撑': '撐', '撵': '攆', '敌': '敵', '数': '數', '斋': '齋',
+    '斩': '斬', '断': '斷', '无': '無', '旧': '舊', '后': '後', '时': '時', '显': '顯', '晋': '晉', '晒': '曬',
+    '晓': '曉', '晕': '暈', '暂': '暫', '术': '術', '机': '機', '杀': '殺', '杂': '雜', '权': '權',
+    '条': '條', '来': '來', '杨': '楊', '极': '極', '构': '構', '枪': '槍', '枣': '棗', '标': '標',
+    '栋': '棟', '栏': '欄', '树': '樹', '样': '樣', '桥': '橋', '档': '檔', '检': '檢', '楼': '樓',
+    '欢': '歡', '欧': '歐', '毕': '畢', '岁': '歲', '汉': '漢', '汤': '湯', '沟': '溝', '没': '沒', '浏': '瀏',
+    '沣': '灃', '泼': '潑', '泽': '澤', '洁': '潔', '浅': '淺', '浆': '漿', '浇': '澆', '测': '測',
+    '济': '濟', '浑': '渾', '浓': '濃', '涂': '塗', '涌': '湧', '涛': '濤', '润': '潤', '涨': '漲',
+    '涩': '澀', '淀': '澱', '渊': '淵', '渍': '漬', '渐': '漸', '渔': '漁', '湾': '灣', '湿': '濕',
+    '溃': '潰', '滚': '滾', '满': '滿', '滞': '滯', '滤': '濾', '滥': '濫', '滨': '濱', '滩': '灘',
+    '灭': '滅', '灯': '燈', '灵': '靈', '灾': '災', '炉': '爐', '点': '點', '炼': '煉', '烛': '燭',
+    '烟': '煙', '烦': '煩', '烧': '燒', '烫': '燙', '热': '熱', '乐': '樂', '爱': '愛', '爷': '爺', '牵': '牽',
+    '状': '狀', '犹': '猶', '狭': '狹', '狮': '獅', '独': '獨', '狱': '獄', '猎': '獵', '猪': '豬',
+    '猫': '貓', '献': '獻', '环': '環', '现': '現', '电': '電', '疗': '療', '疯': '瘋', '痴': '癡',
+    '瘪': '癟', '皱': '皺', '监': '監', '盖': '蓋', '盘': '盤', '着': '著', '矫': '矯', '矿': '礦',
+    '码': '碼', '砖': '磚', '砚': '硯', '确': '確', '碍': '礙', '礼': '禮', '离': '離', '种': '種',
+    '积': '積', '称': '稱', '稳': '穩', '窃': '竊', '竞': '競', '笔': '筆', '笼': '籠', '筑': '築',
+    '筛': '篩', '签': '簽', '简': '簡', '筹': '籌', '粮': '糧', '紧': '緊', '纠': '糾', '纪': '紀',
+    '约': '約', '红': '紅', '纤': '纖', '级': '級', '纷': '紛', '纸': '紙', '纹': '紋', '纺': '紡',
+    '纽': '紐', '线': '線', '练': '練', '组': '組', '细': '細', '织': '織', '终': '終', '经': '經',
+    '绑': '綁', '绒': '絨', '结': '結', '绕': '繞', '绘': '繪', '给': '給', '络': '絡', '绝': '絕',
+    '统': '統', '继': '繼', '绩': '績', '绪': '緒', '续': '續', '维': '維', '绵': '綿', '绿': '綠',
+    '缀': '綴', '网': '網', '罗': '羅', '罚': '罰', '罢': '罷', '职': '職', '联': '聯', '聪': '聰',
+    '肃': '肅', '肠': '腸', '肤': '膚', '肾': '腎', '胀': '脹', '胆': '膽', '胜': '勝', '胶': '膠',
+    '脉': '脈', '脏': '臟', '脑': '腦', '脚': '腳', '脱': '脫', '脸': '臉', '腊': '臘', '腻': '膩',
+    '腾': '騰', '舆': '輿', '舰': '艦', '舱': '艙', '艺': '藝', '节': '節', '芜': '蕪', '苏': '蘇',
+    '苹': '蘋', '范': '範', '茧': '繭', '荆': '荊', '荐': '薦', '荡': '蕩', '荣': '榮', '药': '藥',
+    '获': '獲', '萝': '蘿', '萧': '蕭', '萨': '薩', '葱': '蔥', '蒋': '蔣', '蓝': '藍', '蓟': '薊',
+    '蔡': '蔡', '蔼': '藹', '蕴': '蘊', '蘖': '蘗',     '虏': '虜', '虑': '慮', '虚': '虛', '虫': '蟲',
+    '虽': '雖', '虾': '蝦', '蚀': '蝕', '蚁': '蟻', '蚂': '螞', '蛊': '蠱', '蛎': '蠣', '蜡': '蠟',
+    '蝇': '蠅', '蝉': '蟬', '衅': '釁', '衔': '銜', '补': '補', '表': '表', '袜': '襪', '装': '裝',
+    '裆': '襠', '裤': '褲',     '见': '見', '观': '觀', '规': '規', '觅': '覓', '视': '視', '览': '覽', '预': '預',
+    '觉': '覺', '触': '觸', '誉': '譽', '计': '計', '订': '訂', '认': '認', '讨': '討', '让': '讓',
+    '训': '訓', '议': '議', '讯': '訊', '记': '記', '讲': '講', '讳': '諱', '许': '許', '论': '論',
+    '讼': '訟', '设': '設', '访': '訪', '证': '證', '评': '評', '识': '識', '诉': '訴', '诊': '診',
+    '词': '詞', '译': '譯', '试': '試', '诚': '誠', '话': '話', '诞': '誕', '询': '詢', '该': '該',
+    '详': '詳', '语': '語', '误': '誤', '诱': '誘', '说': '說', '请': '請', '诸': '諸', '读': '讀',
+    '课': '課', '谁': '誰', '调': '調', '谈': '談', '谊': '誼', '谋': '謀', '谎': '謊', '谓': '謂',
+    '谚': '諺', '谜': '謎', '谢': '謝', '谣': '謠', '谨': '謹', '谱': '譜', '贝': '貝', '负': '負',
+    '贡': '貢', '财': '財', '责': '責', '贤': '賢', '败': '敗', '账': '帳', '货': '貨', '质': '質',
+    '贩': '販', '贪': '貪', '贫': '貧', '购': '購', '贯': '貫', '贴': '貼', '贵': '貴', '贷': '貸',
+    '贸': '貿', '费': '費', '贺': '賀', '资': '資', '赌': '賭', '赏': '賞', '赔': '賠', '赖': '賴',
+    '赶': '趕', '趋': '趨', '跃': '躍', '践': '踐', '踊': '踴', '车': '車', '轨': '軌', '转': '轉',
+    '轮': '輪', '软': '軟', '轻': '輕', '载': '載', '较': '較', '辅': '輔', '辆': '輛', '辉': '輝',
+    '辑': '輯', '输': '輸', '辖': '轄', '辞': '辭', '边': '邊', '达': '達', '迁': '遷', '过': '過',
+    '迈': '邁', '运': '運', '还': '還', '这': '這', '进': '進', '远': '遠', '违': '違', '连': '連',
+    '迟': '遲', '适': '適', '选': '選', '逊': '遜', '递': '遞', '逻': '邏', '遗': '遺', '邮': '郵',
+    '邻': '鄰', '郑': '鄭', '郁': '鬱', '郑': '鄭', '酝': '醞', '释': '釋', '钟': '鐘', '钢': '鋼',
+    '钥': '鑰', '钓': '釣', '钞': '鈔', '钟': '鐘', '钢': '鋼', '钱': '錢', '钻': '鑽', '铁': '鐵',
+    '铃': '鈴', '铅': '鉛', '铜': '銅', '银': '銀', '铺': '鋪', '链': '鏈', '销': '銷', '锁': '鎖',
+    '锅': '鍋', '锋': '鋒', '错': '錯', '锈': '鏽', '键': '鍵', '镇': '鎮', '镜': '鏡', '长': '長',
+    '门': '門', '闪': '閃', '闭': '閉', '问': '問', '闯': '闖', '闲': '閒', '间': '間', '闷': '悶',
+    '阅': '閱', '队': '隊', '阳': '陽', '阴': '陰', '阵': '陣', '阶': '階', '际': '際', '陆': '陸',
+    '陈': '陳', '险': '險', '随': '隨', '隐': '隱', '难': '難', '雾': '霧', '静': '靜', '顶': '頂',
+    '项': '項', '顺': '順', '须': '須', '顾': '顧', '顿': '頓', '颁': '頒', '频': '頻', '题': '題',
+    '颜': '顏', '额': '額', '风': '風', '飞': '飛', '饭': '飯', '饮': '飲', '饰': '飾', '饱': '飽',
+    '馆': '館', '马': '馬', '驮': '馱', '驶': '駛', '驼': '駝', '驾': '駕', '骂': '罵', '骄': '驕',
+    '验': '驗', '骑': '騎', '骗': '騙', '骚': '騷', '鱼': '魚', '鲜': '鮮', '鸟': '鳥', '鸣': '鳴',
+    '鸡': '雞', '鸭': '鴨', '鹅': '鵝', '鹤': '鶴', '麦': '麥', '黄': '黃', '齐': '齊', '齿': '齒',
+    '龙': '龍', '龟': '龜'
+};
+function toTraditionalChinese(text) {
+    let converted = Array.from(text, character => SIMPLIFIED_TO_TRADITIONAL[character] || character).join('');
+    const wordPairs = [
+        ['創建', '建立'], ['設置', '設定'], ['保存', '儲存'], ['助手', '助理'],
+        ['消息', '訊息'], ['文件', '檔案'], ['視頻', '影片'], ['代碼', '程式碼'],
+        ['生成', '產生'], ['響應', '回應'], ['回復', '回覆'], ['用戶', '使用者'],
+        ['分辨率', '解析度'], ['多聊天', '多個聊天室'], ['賽博朋克', '賽博龐克'],
+        ['赛博朋克', '賽博龐克'], ['實時', '即時'], ['全屏', '全螢幕']
+    ];
+    for (const [simplified, traditional] of wordPairs) {
+        converted = converted.replaceAll(simplified, traditional);
+    }
+    return converted;
+}
+INDEX_I18N['zh-TW'].ui = Object.fromEntries(
+    Object.entries(INDEX_I18N['zh-CN'].ui).map(([selector, text]) => [selector, toTraditionalChinese(text)])
+);
+INDEX_I18N['zh-TW'].attrs = Object.fromEntries(
+    Object.entries(INDEX_I18N['zh-CN'].attrs).map(([selector, text]) => [selector, toTraditionalChinese(text)])
+);
 
 function normalizeLang(raw) {
     return SUPPORTED_LANGS.includes(raw) ? raw : 'ja';
 }
 
 function getCurrentLang() {
-    return normalizeLang(localStorage.getItem(LANG_STORAGE_KEY));
+    return getSavedOrDeviceLang();
 }
 
 function tIndex(key, ...args) {
     const lang = getCurrentLang();
     const dict = INDEX_I18N[lang] || INDEX_I18N.ja;
-    const val = dict[key] !== undefined ? dict[key] : INDEX_I18N.ja[key];
+    const val = dict[key] !== undefined
+        ? dict[key]
+        : (dict.messages && dict.messages[key] !== undefined
+            ? dict.messages[key]
+            : (INDEX_I18N.ja[key] !== undefined ? INDEX_I18N.ja[key] : INDEX_I18N.ja.messages[key]));
     return typeof val === 'function' ? val(...args) : val;
 }
 
@@ -2318,7 +3855,25 @@ document.querySelectorAll('[data-ob-theme]').forEach(btn => {
 function applyIndexLanguage() {
     const lang = getCurrentLang();
     const dict = INDEX_I18N[lang] || INDEX_I18N.ja;
+    obSelectedLang = lang;
     document.documentElement.lang = dict.htmlLang;
+
+    Object.entries(dict.ui || {}).forEach(([selector, text]) => {
+        const element = document.querySelector(selector);
+        if (!element) return;
+        if (text.includes('<br>')) {
+            element.innerHTML = text;
+        } else {
+            element.textContent = text;
+        }
+    });
+    Object.entries(dict.attrs || {}).forEach(([key, value]) => {
+        const separatorIndex = key.lastIndexOf(':');
+        const selector = key.slice(0, separatorIndex);
+        const attribute = key.slice(separatorIndex + 1);
+        const element = document.querySelector(selector);
+        if (element) element.setAttribute(attribute, value);
+    });
 
     const modeTitleEl = document.querySelector('.mode-section .mode-title');
     if (modeTitleEl) modeTitleEl.textContent = dict.modeSectionTitle;
@@ -2355,6 +3910,39 @@ function applyIndexLanguage() {
     syncStep4Meters();
     showOnboardingStep(obCurrentStep);
     renderSendButtonState(isGeneratingChat);
+    renderHistory();
+    renderAllStudioHistories();
+    if (fileNameDisplay && (!fileInput || fileInput.files.length === 0)) {
+        fileNameDisplay.textContent = tIndex('filesSelected');
+    }
+    if (musicStatusText && musicPlayerBox) {
+        const statusKeys = ['musicStatusReady', 'musicStatusStopped', 'musicStatusPlaying', 'musicStatusStarting'];
+        const knownStatusKey = statusKeys.find(key =>
+            Object.values(INDEX_I18N).some(language => language[key] === musicStatusText.textContent)
+        );
+        if (musicPlayerBox.style.display === 'none') {
+            musicStatusText.textContent = dict.musicStatusReady;
+        } else if (knownStatusKey) {
+            musicStatusText.textContent = dict[knownStatusKey];
+        }
+    }
+    if (typeof currentGeneratedGameCode !== 'undefined' && !currentGeneratedGameCode) {
+        setInitialWelcomeScreen();
+    }
+    if (modeGameBtn && modeGameBtn.classList.contains('game-active')) {
+        currentChatTitle.textContent = dict.gameStudioTitle;
+    } else if (modeImageBtn && modeImageBtn.classList.contains('active')) {
+        currentChatTitle.textContent = dict.imageStudioTitle;
+    } else if (modeMusicBtn && modeMusicBtn.classList.contains('active')) {
+        currentChatTitle.textContent = dict.musicStudioTitle;
+    } else if (Object.values(INDEX_I18N).some(language => language.defaultChatTitle === currentChatTitle.textContent.trim())) {
+        currentChatTitle.textContent = dict.defaultChatTitle;
+    }
+    updateTalkModeUI(false);
+    if (accountSelect && accountSelect.disabled && accountSelect.options.length === 1 && accountSelect.options[0].value === '') {
+        accountSelect.options[0].textContent = dict.notRegistered;
+    }
+    syncOnboardingLangThemeButtons();
 }
 window.addEventListener('storage', (event) => {
     if (event.key === THEME_STORAGE_KEY) {
@@ -2451,6 +4039,17 @@ window.addEventListener('pageshow', () => {
             }
         ];
 
+        function getLocalizedTalkStyleLabel(style, short = false) {
+            const keys = {
+                assistant: 'talkStyleAssistant',
+                chat: 'talkStyleChat',
+                creative: short ? 'talkStyleCreativeShort' : 'talkStyleCreative',
+                concise: short ? 'talkStyleConciseShort' : 'talkStyleConcise'
+            };
+            const key = keys[style.id];
+            return key ? tIndex(key) : (short ? style.shortLabel || style.label : style.label);
+        }
+
         function isValidHeaderModel(model) {
             return Boolean(model) && Array.from(headerModelSelect.options).some(opt => opt.value === model);
         }
@@ -2529,7 +4128,7 @@ window.addEventListener('pageshow', () => {
                     btn.type = 'button';
                     btn.className = `talk-switch-btn ${st.colorClass || 'custom'}` + (st.id === activeId ? ' active' : '');
                     btn.dataset.talkMode = st.id;
-                    btn.textContent = st.shortLabel || st.label;
+                    btn.textContent = getLocalizedTalkStyleLabel(st, true);
                     btn.addEventListener('click', () => setTalkMode(st.id));
                     talkQuickButtons.appendChild(btn);
                 });
@@ -2540,7 +4139,7 @@ window.addEventListener('pageshow', () => {
                 styles.forEach(st => {
                     const opt = document.createElement('option');
                     opt.value = st.id;
-                    opt.textContent = st.label;
+                    opt.textContent = getLocalizedTalkStyleLabel(st);
                     opt.selected = st.id === activeId;
                     talkStyleSelect.appendChild(opt);
                 });
@@ -2564,7 +4163,7 @@ window.addEventListener('pageshow', () => {
             const activeOption = headerModelSelect.options[headerModelSelect.selectedIndex];
             const modelLabel = activeOption ? activeOption.textContent : headerModelSelect.value;
             if (talkModeStatus) {
-                talkModeStatus.textContent = `${profile.label} / ${modelLabel}`;
+                talkModeStatus.textContent = `${getLocalizedTalkStyleLabel(profile)} / ${modelLabel}`;
             }
         }
 
@@ -2649,16 +4248,30 @@ window.addEventListener('pageshow', () => {
 
             // 1. 1回の送信チェック（本数 -> 1本容量 -> 1回合計容量）
             if (videoFiles.length > VIDEO_LIMITS.perSendCount) {
-                return { ok: false, message: '一回に送信できる動画は2本までです。' };
+                return { ok: false, message: tIndex('videoCountLimit', VIDEO_LIMITS.perSendCount) };
             }
             for (const video of videoFiles) {
                 if (video.size > VIDEO_LIMITS.perFileBytes) {
-                    return { ok: false, message: `この動画の容量が大きすぎます（上限${VIDEO_LIMITS.perFileBytes / (1024 * 1024)} MiB）。${formatMb(video.size)}` };
+                    return {
+                        ok: false,
+                        message: tIndex(
+                            'videoFileTooLarge',
+                            VIDEO_LIMITS.perFileBytes / (1024 * 1024),
+                            formatMb(video.size)
+                        )
+                    };
                 }
             }
             const batchVideoBytes = videoFiles.reduce((sum, file) => sum + (Number(file.size) || 0), 0);
             if (batchVideoBytes > VIDEO_LIMITS.perSendOrMinuteBytes) {
-                return { ok: false, message: `一度に送信できる動画の容量（上限${formatMb(VIDEO_LIMITS.perSendOrMinuteBytes)}）を超えています。${formatMb(batchVideoBytes)}` };
+                return {
+                    ok: false,
+                    message: tIndex(
+                        'videoBatchTooLarge',
+                        formatMb(VIDEO_LIMITS.perSendOrMinuteBytes),
+                        formatMb(batchVideoBytes)
+                    )
+                };
             }
 
             // 2. 1分間の送信チェック（1回制限は通過済みなので、直近60秒の累計超過時に表示）
@@ -2666,16 +4279,23 @@ window.addEventListener('pageshow', () => {
             const minuteCount = usage.events.reduce((sum, event) => sum + (Number(event.count) || 0), 0);
             const minuteBytes = usage.events.reduce((sum, event) => sum + (Number(event.bytes) || 0), 0);
             if (minuteCount + videoFiles.length > VIDEO_LIMITS.perMinuteCount) {
-                return { ok: false, message: '1分間に送信できる動画は2本までです。' };
+                return { ok: false, message: tIndex('videoMinuteCountLimit', VIDEO_LIMITS.perMinuteCount) };
             }
             if (minuteBytes + batchVideoBytes > VIDEO_LIMITS.perSendOrMinuteBytes) {
-                return { ok: false, message: `1分間の動画送信容量（上限${formatMb(VIDEO_LIMITS.perSendOrMinuteBytes)}）を超えています。${formatMb(minuteBytes + batchVideoBytes)}` };
+                return {
+                    ok: false,
+                    message: tIndex(
+                        'videoMinuteSizeLimit',
+                        formatMb(VIDEO_LIMITS.perSendOrMinuteBytes),
+                        formatMb(minuteBytes + batchVideoBytes)
+                    )
+                };
             }
 
             // 3. 1日の送信チェック（JST 3:00 リセット）
             if (usage.day.count + videoFiles.length > VIDEO_LIMITS.perDayCount ||
                 usage.day.bytes + batchVideoBytes > VIDEO_LIMITS.perDayBytes) {
-                return { ok: false, message: '1日の送信量制限を超えました。毎日3:00amに制限がリセットされます。' };
+                return { ok: false, message: tIndex('dailyMediaLimit') };
             }
 
             return { ok: true, videoCount: videoFiles.length, videoBytes: batchVideoBytes };
@@ -2704,7 +4324,7 @@ window.addEventListener('pageshow', () => {
             sendTimestamps = sendTimestamps.filter(time => now - time < 60000);
             if (sendTimestamps.length >= MAX_REQUESTS_PER_MINUTE) {
                 const waitSeconds = Math.ceil((60000 - (now - sendTimestamps[0])) / 1000);
-                alert(`⚠️ 頻繁に送信しすぎです。あと ${waitSeconds} 秒ほど待ってから送信してください。`);
+                alert(tIndex('rateLimited', waitSeconds));
                 return false;
             }
             sendTimestamps.push(now);
@@ -2868,7 +4488,7 @@ async function executeGameGeneration() {
 
     const abstractKeywords = ['なんでもいい', 'おまかせ', '適当', '特になし', 'わからん', 'ふつう'];
     if (content.length < 4 || abstractKeywords.some(keyword => content.includes(keyword))) {
-        alert('エラーが発生しました\n内容を具体的・詳しく書いてください！');
+        alert(tIndex('describeMore'));
         return;
     }
     if (!checkRateLimit()) return;
@@ -3070,17 +4690,17 @@ async function executeGameGeneration() {
                 })
             });
             if (!groqJsonOk) {
-                alert('⚠️ サーバー応答がタイムアウトまたは不正形式になりました（' + rawText.slice(0, 120) + '）。');
+                alert(tIndex('responseMalformed', rawText));
                 return;
             }
             if (!response.ok || data.error) {
                 const errorMsg = data.error ? (data.error.message || JSON.stringify(data.error)) : 'ステータスコード: ' + response.status;
-                alert('Groq APIエラー:\n' + errorMsg);
+                alert(tIndex('groqApiError', errorMsg));
                 return;
             }
             const choice = data.choices?.[0];
             if (choice?.finish_reason === 'length') {
-                alert('Groqの出力がトークン上限で途切れました。もう一度お試しください。');
+                alert(tIndex('groqTruncated'));
                 return;
             }
             const groqText = choice?.message?.content;
@@ -3125,19 +4745,19 @@ async function executeGameGeneration() {
                 })
             });
             if (!geminiJsonOk) {
-                alert('⚠️ サーバー応答がタイムアウトまたは不正形式になりました（' + rawText.slice(0, 120) + '）。');
+                alert(tIndex('responseMalformed', rawText));
                 return;
             }
             if (!response.ok || data.error) {
                 const errorMsg = typeof data.error === 'string'
                     ? data.error
                     : data.error && data.error.message;
-                alert('APIエラー: ' + (errorMsg || 'ステータスコード: ' + response.status));
+                alert(tIndex('apiError', errorMsg || `Status code: ${response.status}`));
                 return;
             }
             const candidate = data.candidates?.[0];
             if (candidate?.finishReason === 'MAX_TOKENS') {
-                alert('Geminiの出力がトークン上限で途切れました。内容を短くするか、もう一度お試しください。');
+                alert(tIndex('geminiTruncated'));
                 return;
             }
             rawResponse = candidate?.content?.parts?.find(part => typeof part.text === 'string')?.text || "";
@@ -3161,7 +4781,7 @@ if (!isCompleteGameHtml(cleanHtml)) {
     currentGeneratedGameCode = rawResponse || cleanHtml;
     gameCodeView.value = currentGeneratedGameCode;
     copyCodeBtn.disabled = !currentGeneratedGameCode;
-    alert('⚠️ AIのHTML応答が不正か途中で途切れています。「💻 コード」タブで返ってきた中身を確認できます。');
+    alert(tIndex('gameHtmlInvalid'));
     return;
 }
 
@@ -3185,11 +4805,11 @@ if (!isCompleteGameHtml(cleanHtml)) {
             controls: controls
         });
         if (!historySaved) {
-            alert('ゲームは作成されましたが、履歴を保存できませんでした。ブラウザーの保存容量を確認してください。');
+            alert(tIndex('gameHistorySaveFailed'));
         }
     } catch (err) {
         console.error('Fetch Exception:', err);
-        alert('通信またはコード生成エラーが発生しました。\n' + (err instanceof Error ? err.message : ''));
+        alert(tIndex('gameGenerationError', err instanceof Error ? err.message : ''));
     } finally {
         generateGameBtn.disabled = false;
         if (currentGeneratedGameCode) {
@@ -3213,7 +4833,7 @@ if (!isCompleteGameHtml(cleanHtml)) {
 
         // 「🔄 再作成」ボタンを押したとき（一からコードを書き直させる）
         recreateGameBtn.addEventListener('click', () => {
-            if (confirm('今のゲームを破棄して、一から新しくコードを再作成しますか？')) {
+            if (confirm(tIndex('regenerateGameConfirm'))) {
                 executeGameGeneration();
             }
         });
@@ -3223,8 +4843,8 @@ if (!isCompleteGameHtml(cleanHtml)) {
             gamePreviewFrame.srcdoc =
                 '<body style="margin:0;background:#090d16;color:#94a3b8;font-family:sans-serif;display:flex;flex-direction:column;justify-content:center;align-items:center;height:100vh;text-align:center;">' +
                 '<div style="font-size:3rem;margin-bottom:10px;">🎮</div>' +
-                '<h2 style="color:#e2e8f0;margin:0 0 8px 0;">Astral Game Studio</h2>' +
-                '<p style="margin:0;font-size:0.9rem;">左側のオプションを設定して「✨ ゲームを作成する」を押すと、<br>ここに完成したゲームが自動で読み込まれます！</p>';
+                '<h2 style="color:#e2e8f0;margin:0 0 8px 0;">' + tIndex('gameWelcomeTitle') + '</h2>' +
+                '<p style="margin:0;font-size:0.9rem;">' + tIndex('gameWelcomeDesc') + '</p>';
         }
         setInitialWelcomeScreen();
 
@@ -3246,15 +4866,15 @@ if (!isCompleteGameHtml(cleanHtml)) {
             } else if (mode === 'game') {
                 modeGameBtn.classList.add('game-active');
                 gameView.style.display = 'flex';
-                currentChatTitle.textContent = '🎮 ゲーム作成スタジオ';
+                currentChatTitle.textContent = tIndex('gameStudioTitle');
             } else if (mode === 'image') {
                 modeImageBtn.classList.add('active');
                 imageView.style.display = 'flex';
-                currentChatTitle.textContent = '🎨 画像作成スタジオ';
+                currentChatTitle.textContent = tIndex('imageStudioTitle');
             } else if (mode === 'music') {
                 modeMusicBtn.classList.add('active');
                 musicView.style.display = 'flex';
-                currentChatTitle.textContent = '🎵 音楽・効果音スタジオ';
+                currentChatTitle.textContent = tIndex('musicStudioTitle');
             }
         }
 
@@ -3304,7 +4924,7 @@ if (!isCompleteGameHtml(cleanHtml)) {
                 return [{
                     id: 'chat_guest',
                     title: '新しいチャット',
-                    messages: [{ sender: 'ai', text: 'こんにちは！GoogleのGeminiをベースに拡張された「Astral AI」です。何かお手伝いできることはある？' }]
+                    messages: [{ sender: 'ai', text: tIndex('chatWelcome') }]
                 }];
             }
             const key = 'gemini_chats_' + accountName;
@@ -3327,7 +4947,7 @@ if (!isCompleteGameHtml(cleanHtml)) {
                 chats = [{
                     id: 'chat_' + Date.now(),
                     title: '新しいチャット',
-                    messages: [{ sender: 'ai', text: 'こんにちは！GoogleのGeminiをベースに拡張された「Astral AI」です。何かお手伝いできることはある？' }]
+                    messages: [{ sender: 'ai', text: tIndex('chatWelcome') }]
                 }];
                 localStorage.setItem(key, JSON.stringify(chats));
             }
@@ -3529,7 +5149,7 @@ if (!isCompleteGameHtml(cleanHtml)) {
             if (accounts.length === 0) {
                 const opt = document.createElement('option');
                 opt.value = '';
-                opt.textContent = '（未登録）';
+                opt.textContent = tIndex('notRegistered');
                 accountSelect.appendChild(opt);
                 accountSelect.disabled = true;
             } else {
@@ -3574,7 +5194,7 @@ if (!isCompleteGameHtml(cleanHtml)) {
                 const moreBtn = document.createElement('button');
                 moreBtn.type = 'button';
                 moreBtn.className = 'more-menu-btn';
-                moreBtn.title = '履歴の操作';
+                moreBtn.title = tIndex('historyActionTitle');
                 moreBtn.setAttribute('aria-label', '履歴の操作');
                 moreBtn.textContent = '⋮';
                 moreBtn.addEventListener('click', (e) => {
@@ -3626,7 +5246,9 @@ function sortWithPinnedFirst(items) {
         }
 
         function formatHistoryDisplayTitle(item) {
-            const base = item.title || '無題';
+            const base = item.title === '新しいチャット'
+                ? tIndex('defaultChatTitle')
+                : (item.title || tIndex('noChatTitle'));
             return item.pinned ? `📍 ${base}` : base;
         }
 
@@ -3657,7 +5279,7 @@ function sortWithPinnedFirst(items) {
                 }
             } catch (error) {
                 console.error('Legacy chat attachment migration failed:', error);
-                addMessageElement('以前の添付ファイルを保存領域へ移せませんでした。古い画像は表示できますが、再読込後の利用に制限がある場合があります。', 'error');
+                addMessageElement(tIndex('legacyAttachmentMigrationFailed'), 'error');
             }
 
             for (const message of chat.messages) {
@@ -3666,7 +5288,7 @@ function sortWithPinnedFirst(items) {
                     await renderChatMessage(message, renderToken, new Map(), chat, chats, accountName);
                 } catch (error) {
                     console.error('Chat message rendering failed:', error);
-                    addMessageElement('添付ファイルを表示できませんでした。', 'error');
+                    addMessageElement(tIndex('attachmentDisplayFailed'), 'error');
                 }
             }
         }
@@ -3693,7 +5315,7 @@ function sortWithPinnedFirst(items) {
                 if (renderToken !== chatRenderToken) return null;
                 if (!stored || !stored.blob) {
                     const label = document.createElement('div');
-                    label.textContent = '📎 ' + (attachment.name || '添付ファイル') + '（読み込めません）';
+                    label.textContent = '📎 ' + (attachment.name || tIndex('attachmentLabel')) + ' ' + tIndex('attachmentUnreadable');
                     messageDiv.appendChild(label);
                     continue;
                 }
@@ -3721,7 +5343,7 @@ function sortWithPinnedFirst(items) {
                     const link = document.createElement('a');
                     link.href = url;
                     link.download = attachment.name || '添付ファイル';
-                    link.textContent = '📎 ' + (attachment.name || '添付ファイル');
+                    link.textContent = '📎 ' + (attachment.name || tIndex('attachmentLabel'));
                     messageDiv.appendChild(link);
                 }
             }
@@ -3827,7 +5449,7 @@ function sortWithPinnedFirst(items) {
             const newChat = {
                 id: 'chat_' + Date.now(),
                 title: '新しいチャット',
-                messages: [{ sender: 'ai', text: '新しいチャットルームへようこそ！メッセージを入力してね。' }]
+                messages: [{ sender: 'ai', text: tIndex('newRoomWelcome') }]
             };
             chats.unshift(newChat);
             saveChats(currentAccount, chats);
@@ -3908,11 +5530,11 @@ function sortWithPinnedFirst(items) {
             }
 
             if (photoFiles.length > PHOTO_LIMITS.perSendCount) {
-                return { ok: false, message: `一回に送信できる量は${PHOTO_LIMITS.perSendCount}枚までです。` };
+                return { ok: false, message: tIndex('photoCountLimit', PHOTO_LIMITS.perSendCount) };
             }
             for (const photo of photoFiles) {
                 if (photo.size > PHOTO_LIMITS.perFileBytes) {
-                    return { ok: false, message: `この写真の容量が大きすぎます。${formatMb(photo.size)}` };
+                    return { ok: false, message: tIndex('photoFileTooLarge', formatMb(photo.size)) };
                 }
             }
 
@@ -3922,15 +5544,22 @@ function sortWithPinnedFirst(items) {
             const minuteCount = usage.events.reduce((sum, event) => sum + (Number(event.count) || 0), 0);
             const minuteBytes = usage.events.reduce((sum, event) => sum + (Number(event.bytes) || 0), 0);
             if (minuteCount + photoFiles.length > PHOTO_LIMITS.perMinuteCount) {
-                return { ok: false, message: `1分間に送信できる量は${PHOTO_LIMITS.perMinuteCount}枚までです。` };
+                return { ok: false, message: tIndex('photoMinuteCountLimit', PHOTO_LIMITS.perMinuteCount) };
             }
             if (minuteBytes + batchPhotoBytes > PHOTO_LIMITS.perMinuteBytes) {
-                return { ok: false, message: `1分間の写真送信容量（${formatMb(PHOTO_LIMITS.perMinuteBytes)}）を超えています。${formatMb(batchPhotoBytes)}` };
+                return {
+                    ok: false,
+                    message: tIndex(
+                        'photoMinuteSizeLimit',
+                        formatMb(PHOTO_LIMITS.perMinuteBytes),
+                        formatMb(batchPhotoBytes)
+                    )
+                };
             }
 
             if (usage.day.count + photoFiles.length > PHOTO_LIMITS.perDayCount ||
                 usage.day.bytes + batchPhotoBytes > PHOTO_LIMITS.perDayBytes) {
-                return { ok: false, message: '1日の送信量制限を超えました。毎日3:00amに制限がリセットされます。' };
+                return { ok: false, message: tIndex('dailyMediaLimit') };
             }
 
             return {
@@ -4172,12 +5801,12 @@ function renderSendButtonState(generating) {
     sendBtn.disabled = false;
     if (generating) {
         sendBtn.classList.add('is-generating');
-        sendBtn.title = '返答を停止';
+        sendBtn.title = tIndex('stopTitle');
         sendBtn.setAttribute('aria-label', '返答を停止');
         sendBtn.innerHTML = '<span class="stop-square-icon" aria-hidden="true"></span>';
     } else {
         sendBtn.classList.remove('is-generating');
-        sendBtn.title = '送信';
+        sendBtn.title = tIndex('sendTitle');
         sendBtn.setAttribute('aria-label', '送信');
         sendBtn.innerHTML = `
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -4282,7 +5911,7 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
     const isLatestResponse = () => chat?.messages?.[chat.messages.length - 1] === messageObj;
     retryBtn.disabled = !isLatestResponse();
     if (retryBtn.disabled) {
-        retryBtn.title = '最新の回答のみ再生成できます';
+        retryBtn.title = tIndex('retryTitle');
         retryBtn.setAttribute('aria-label', '最新の回答のみ再生成できます');
     }
     retryBtn.addEventListener('click', async () => {
@@ -4291,7 +5920,7 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
         if (aiIndex === -1) return;
         if (aiIndex !== chat.messages.length - 1) {
             retryBtn.disabled = true;
-            retryBtn.title = '最新の回答のみ再生成できます';
+            retryBtn.title = tIndex('retryTitle');
             retryBtn.setAttribute('aria-label', '最新の回答のみ再生成できます');
             return;
         }
@@ -4325,7 +5954,7 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
             if (Array.isArray(targetUserMsg.attachments)) {
                 for (const att of targetUserMsg.attachments) {
                     if (controller.signal.aborted) {
-                        if (isCurrentConversation()) addMessageElement('回答の生成を停止しました。元の回答は保持されています。', 'error');
+                        if (isCurrentConversation()) addMessageElement(tIndex('generationStopped'), 'error');
                         return;
                     }
                     let rec;
@@ -4343,9 +5972,9 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
 
             const res = await getGeminiResponse(promptText, restoredFiles, historyBeforeUser, controller.signal, isCurrentConversation);
             if (res.aborted) {
-                if (isCurrentConversation()) addMessageElement('回答の生成を停止しました。元の回答は保持されています。', 'error');
+                if (isCurrentConversation()) addMessageElement(tIndex('generationStopped'), 'error');
             } else if (res.error) {
-                if (isCurrentConversation()) addMessageElement(`${res.error} 元の回答は保持されています。`, 'error');
+                if (isCurrentConversation()) addMessageElement(`${res.error} ${tIndex('originalResponseKept')}`, 'error');
             } else {
                 const newAiMsg = { sender: 'ai', text: res.text, feedback: null };
                 chat.messages.splice(aiIndex, 1, newAiMsg);
@@ -4362,7 +5991,7 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
         } catch (error) {
             console.error('Retrying AI response failed:', error);
             if (isCurrentConversation()) {
-                addMessageElement(error instanceof Error ? error.message : '回答を再生成できませんでした。元の回答は保持されています。', 'error');
+                addMessageElement(error instanceof Error ? error.message : tIndex('regenerateResponseFailed'), 'error');
             }
         } finally {
             if (activeChatAbortController === controller) {
@@ -4490,7 +6119,7 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
             if (externalSignal?.aborted || err?.name === 'AbortError') {
                 return timedOut ? { error: '応答がタイムアウトしました（120秒以内に返答がありませんでした）。' } : { aborted: true };
             }
-            return { error: err instanceof Error && err.message ? err.message : 'ファイル読み込みに失敗しました。' };
+            return { error: err instanceof Error && err.message ? err.message : tIndex('fileReadFailed') };
         }
     }
 
@@ -4536,11 +6165,11 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
 
         if (!response.ok || data.error) {
             const errorDetail = typeof data.error === 'string' ? data.error : data.error && data.error.message;
-            return { error: 'APIエラー: ' + (errorDetail || 'HTTP ' + response.status) };
+            return { error: tIndex('apiError', errorDetail || `HTTP ${response.status}`) };
         }
         const text = data.candidates?.[0]?.content?.parts?.find(part => typeof part.text === 'string')?.text;
         if (typeof text !== 'string' || !text.trim()) {
-            return { error: 'AIから有効なテキスト応答が得られませんでした。' };
+            return { error: tIndex('emptyResponse') };
         }
         return { text };
     } catch (err) {
@@ -4548,12 +6177,12 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
         if (externalSignal) externalSignal.removeEventListener('abort', onExternalAbort);
         loadingDiv?.remove();
         if (timedOut) {
-            return { error: '応答がタイムアウトしました（120秒以内に返答がありませんでした）。' };
+            return { error: tIndex('responseTimeout') };
         }
         if (externalSignal?.aborted || err?.name === 'AbortError') {
             return { aborted: true };
         }
-        return { error: '通信エラーが発生しました。' };
+        return { error: tIndex('networkError') };
     }
 }
 
@@ -4563,7 +6192,7 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
     const currentFiles = selectedFiles.slice();
     if (!text && !currentFiles.length) return;
     if (!getCurrentAccount()) {
-        alert('チャットを保存するアカウントがありません。初回セットアップでアカウントを登録してください。');
+        alert(tIndex('accountRequired'));
         openOnboardingFullscreen();
         return;
     }
@@ -4699,7 +6328,7 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
                 saveChats(currentAccount, chats);
             } catch (storageError) {
                 console.error('Chat error message could not be saved:', storageError);
-                if (isCurrentConversation()) addMessageElement('エラー内容を会話履歴に保存できませんでした。', 'error');
+                if (isCurrentConversation()) addMessageElement(tIndex('conversationSaveFailed'), 'error');
             }
         }
         if (isSelectedConversation() && conversationRenderToken !== chatRenderToken) {
@@ -4792,7 +6421,7 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
 
         async function copyGameCode() {
             if (!currentGeneratedGameCode) {
-                alert('コピーするゲームコードがありません。先にゲームを作成してください。');
+                alert(tIndex('missingGameCode'));
                 return;
             }
 
@@ -4821,13 +6450,13 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
 
                 if (!copied) {
                     console.error('Clipboard copy failed:', error);
-                    alert('コードをコピーできませんでした。ブラウザーの権限を確認してください。');
+                    alert(tIndex('clipboardPermission'));
                     return;
                 }
             }
 
             const originalText = copyCodeBtn.textContent;
-            copyCodeBtn.textContent = '✅ コピー完了！';
+            copyCodeBtn.textContent = tIndex('copyComplete');
             setTimeout(() => { copyCodeBtn.textContent = originalText; }, 2000);
         }
 
@@ -4845,7 +6474,7 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
 
         fullscreenBtn.addEventListener('click', async () => {
             if (!currentGeneratedGameCode) {
-                alert('先にゲームを作成してください。');
+                alert(tIndex('gameRequired'));
                 return;
             }
             if (gamePreviewFrame.style.display === 'none') {
@@ -4914,7 +6543,7 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
         generateImageBtn.addEventListener('click', async () => {
             const rawPrompt = imagePromptInput.value.trim();
             if (rawPrompt.length < 2) {
-                alert('作りたい画像の説明を入力してください！');
+                alert(tIndex('imagePromptRequired'));
                 return;
             }
             if (!checkRateLimit()) return;
@@ -4981,11 +6610,11 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
                     style: imageStyleSelect.value
                 });
                 if (!historySaved) {
-                    alert('画像は生成されましたが、履歴を保存できませんでした。ブラウザーの保存容量を確認してください。');
+                    alert(tIndex('imageHistorySaveFailed'));
                 }
             } catch (err) {
                 console.error('Image generation error:', err);
-                alert(err instanceof Error ? err.message : '画像生成中に予期しないエラーが発生しました。');
+                alert(tIndex('imageUnexpectedError', err instanceof Error ? err.message : ''));
             } finally {
                 generateImageBtn.disabled = false;
                 imageLoadingOverlay.style.display = 'none';
@@ -5048,7 +6677,7 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
             if (!AudioContextClass) throw new Error('このブラウザーはWeb Audio APIに対応していません。');
             audioContext = new AudioContextClass();
             if (audioContext.state === 'suspended') await audioContext.resume();
-            if (audioContext.state !== 'running') throw new Error('音声を開始できませんでした。');
+            if (audioContext.state !== 'running') throw new Error(tIndex('musicStartError'));
 
             const trackedSetInterval = (fn, delay) => {
                 const id = window.setInterval(fn, delay);
@@ -5060,7 +6689,7 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
         } catch (error) {
             parent.postMessage({
                 type: 'error',
-                message: error instanceof Error ? error.message : '音声を開始できませんでした。'
+                message: error instanceof Error ? error.message : tIndex('musicStartError')
             }, '*');
         }
     });
@@ -5078,7 +6707,7 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
                 window.removeEventListener('message', activeAudioMessageHandler);
                 activeAudioMessageHandler = null;
             }
-            musicStatusText.textContent = '⏹ 停止中（「▶ 再生」で何度でも試聴できます）';
+            musicStatusText.textContent = tIndex('musicStatusStopped');
             musicStatusText.style.color = '#94a3b8';
         }
 
@@ -5087,7 +6716,7 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
             stopCurrentSound();
             const playbackToken = ++audioPlaybackToken;
             const frame = document.createElement('iframe');
-            frame.title = '分離された音楽再生環境';
+            frame.title = tIndex('musicIframeTitle');
             frame.setAttribute('sandbox', 'allow-scripts');
             frame.setAttribute('allow', 'autoplay');
             frame.setAttribute('aria-hidden', 'true');
@@ -5096,19 +6725,19 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
             activeAudioMessageHandler = event => {
                 if (event.source !== frame.contentWindow || playbackToken !== audioPlaybackToken) return;
                 if (event.data?.type === 'started') {
-                    musicStatusText.textContent = '🔊 再生中...';
+                    musicStatusText.textContent = tIndex('musicStatusPlaying');
                     musicStatusText.style.color = '#34d399';
                 } else if (event.data?.type === 'error') {
                     console.error('Sandboxed audio playback failed:', event.data.message);
                     stopCurrentSound();
-                    musicStatusText.textContent = `音声を再生できませんでした: ${String(event.data.message || '').slice(0, 160)}`;
+                    musicStatusText.textContent = tIndex('musicPlaybackError', String(event.data.message || '').slice(0, 160));
                     musicStatusText.style.color = '#f87171';
                 }
             };
             window.addEventListener('message', activeAudioMessageHandler);
             frame.addEventListener('load', () => {
                 if (activeAudioFrame !== frame || playbackToken !== audioPlaybackToken) return;
-                musicStatusText.textContent = '🔊 音声を開始しています...';
+                musicStatusText.textContent = tIndex('musicStatusStarting');
                 musicStatusText.style.color = '#34d399';
                 frame.contentWindow?.postMessage({ type: 'start', code: currentMusicCode }, '*');
             }, { once: true });
@@ -5127,7 +6756,7 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
         generateMusicBtn.addEventListener('click', async () => {
             const rawPrompt = musicPromptInput.value.trim();
             if (rawPrompt.length < 2) {
-                alert('作りたい音楽や効果音のイメージを入力してください！');
+                alert(tIndex('musicPromptRequired'));
                 return;
             }
             if (!checkRateLimit()) return;
@@ -5172,16 +6801,16 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
                     const errorDetail = typeof data.error === 'string'
                         ? data.error
                         : data.error && data.error.message;
-                    alert('APIエラー: ' + (errorDetail || 'ステータスコード: ' + response.status));
+                    alert(tIndex('musicApiError', errorDetail || `Status code: ${response.status}`));
                 } else if (data.candidates && data.candidates.length > 0) {
                     const candidate = data.candidates[0];
                     if (candidate.finishReason === 'MAX_TOKENS') {
-                        alert('音楽コードが出力上限で途中終了しました。プロンプトを短くするか、もう一度お試しください。');
+                        alert(tIndex('musicTruncated'));
                         return;
                     }
                     const rawResponse = candidate.content?.parts?.find(part => typeof part.text === 'string')?.text;
                     if (typeof rawResponse !== 'string' || !rawResponse.trim()) {
-                        alert('AIから有効な音楽コード応答が得られませんでした。');
+                        alert(tIndex('musicInvalidCode'));
                         return;
                     }
                     currentMusicCode = extractJsCode(rawResponse);
@@ -5206,14 +6835,14 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
                     // 生成完了と同時に自動試聴スタート
                     playGeneratedSound();
                     if (!historySaved) {
-                        alert('音楽は生成されましたが、履歴を保存できませんでした。ブラウザーの保存容量を確認してください。');
+                        alert(tIndex('musicHistorySaveFailed'));
                     }
                 } else {
-                    alert('AIからの応答が空でした。もう一度お試しください。');
+                    alert(tIndex('emptyResponse'));
                 }
             } catch (err) {
                 console.error('Music generation error:', err);
-                alert('通信エラーが発生しました。');
+                alert(tIndex('networkError'));
             } finally {
                 generateMusicBtn.disabled = false;
                 musicLoadingOverlay.style.display = 'none';
@@ -5228,10 +6857,10 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
             try {
                 await navigator.clipboard.writeText(musicCodeView.value);
                 const orig = copyMusicCodeBtn.textContent;
-                copyMusicCodeBtn.textContent = '✅ コピー完了！';
+                copyMusicCodeBtn.textContent = tIndex('copyComplete');
                 setTimeout(() => { copyMusicCodeBtn.textContent = orig; }, 2000);
             } catch (err) {
-                alert('コピーに失敗しました。');
+                alert(tIndex('copyFailed'));
             }
         });
 
@@ -5331,7 +6960,7 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
 
             container.innerHTML = '';
             if (list.length === 0) {
-                container.innerHTML = '<div style="font-size:0.78rem; color:#64748b; text-align:center; padding:8px 0;">まだ履歴がありません</div>';
+                container.innerHTML = '<div style="font-size:0.78rem; color:#64748b; text-align:center; padding:8px 0;">' + tIndex('historyEmpty') + '</div>';
                 return;
             }
 
@@ -5341,7 +6970,7 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
                 div.innerHTML = `
                     <div class="studio-history-top">
                         <div class="studio-history-title">${escapeHtml(formatHistoryDisplayTitle(item))}</div>
-                        <button type="button" class="more-menu-btn" title="履歴の操作" aria-label="履歴の操作">⋮</button>
+                        <button type="button" class="more-menu-btn" title="${escapeHtml(tIndex('historyActionTitle'))}" aria-label="${escapeHtml(tIndex('historyActionTitle'))}">⋮</button>
                     </div>
                     <div class="studio-history-meta">
                         <span>${escapeHtml(item.meta)}</span>
@@ -5412,19 +7041,19 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
 
         // 各履歴の全削除ボタン
         document.getElementById('clear-game-history-btn').addEventListener('click', () => {
-            if (confirm('ゲームの履歴をすべて削除しますか？')) {
+            if (confirm(tIndex('deleteGameHistoryConfirm'))) {
                 localStorage.removeItem(getStudioHistoryKey('game'));
                 renderStudioHistory('game');
             }
         });
         document.getElementById('clear-image-history-btn').addEventListener('click', () => {
-            if (confirm('画像の履歴をすべて削除しますか？')) {
+            if (confirm(tIndex('deleteImageHistoryConfirm'))) {
                 localStorage.removeItem(getStudioHistoryKey('image'));
                 renderStudioHistory('image');
             }
         });
         document.getElementById('clear-music-history-btn').addEventListener('click', () => {
-            if (confirm('音楽・効果音の履歴をすべて削除しますか？')) {
+            if (confirm(tIndex('deleteMusicHistoryConfirm'))) {
                 localStorage.removeItem(getStudioHistoryKey('music'));
                 renderStudioHistory('music');
             }
@@ -5572,7 +7201,7 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
         document.getElementById('ob-step3-next')?.addEventListener('click', () => {
             const pw = (obPasswordInput?.value || '').trim();
             if (pw.length < 4) {
-                obPasswordError.textContent = '⚠️ プロフィールキーは4文字以上で入力してください。';
+                obPasswordError.textContent = tIndex('profileKeyTooShort');
                 obPasswordInput?.focus();
                 return;
             }
@@ -5593,7 +7222,7 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
             const pw = (obPasswordInput?.value || '').trim();
             if (pw.length < 4) {
                 showOnboardingStep(3);
-                obPasswordError.textContent = '⚠️ プロフィールキーは4文字以上で入力してください。';
+                obPasswordError.textContent = tIndex('profileKeyTooShort');
                 return;
             }
 
@@ -5631,13 +7260,13 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
                 }
 
                 if (existingChats === null) {
-                    const greetingName = userName ? `${userName}さん、` : '';
+                    const greetingName = tIndex('welcomeGreetingName', userName);
                     const initialChats = [{
                         id: 'chat_' + Date.now(),
                         title: '新しいチャット',
                         messages: [{
                             sender: 'ai',
-                            text: `${greetingName}ようこそ Astral Studio へ！セットアップが完了しました。チャットでもゲーム・画像・音楽制作でも、いつでも声をかけてね！`
+                            text: tIndex('onboardingWelcome', greetingName)
                         }]
                     }];
                     localStorage.setItem(chatsKey, JSON.stringify(initialChats));
@@ -5650,7 +7279,7 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
                 localStorage.setItem(ONBOARDING_LOCK_BACKUP_KEY, 'locked');
             } catch (error) {
                 console.error('Initial setup could not be saved:', error);
-                alert('初期設定を保存できませんでした。ブラウザーの保存容量を確認してください。');
+                alert(tIndex('setupSaveFailed'));
                 return;
             }
 
@@ -5661,7 +7290,7 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
             } catch (error) {
                 console.error('Initial setup UI update failed:', error);
                 closeOnboardingFullscreen();
-                alert('初期設定は保存されましたが、画面の更新に失敗しました。ページを再読み込みしてください。');
+                alert(tIndex('setupRefreshFailed'));
                 return;
             }
             closeOnboardingFullscreen();
@@ -5694,7 +7323,7 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
             activeHistoryTarget = target;
             if (!historyActionPopover || !anchorEl) return;
 
-            historyPinBtn.textContent = target.pinned ? '📌 固定を解除' : '📍 固定';
+            historyPinBtn.textContent = target.pinned ? tIndex('historyUnpin') : tIndex('historyPin');
 
             const rect = anchorEl.getBoundingClientRect();
             historyActionPopover.classList.add('open');
@@ -5852,7 +7481,7 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
                     chats = [{
                         id: 'chat_' + Date.now(),
                         title: '新しいチャット',
-                        messages: [{ sender: 'ai', text: '新しいチャットルームへようこそ！メッセージを入力してね。' }]
+                        messages: [{ sender: 'ai', text: tIndex('newRoomWelcome') }]
                     }];
                 }
                 saveChats(acc, chats);
