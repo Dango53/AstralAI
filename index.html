@@ -1208,15 +1208,60 @@ body.light-theme .mode-btn.game-active {
             #music-view {
                 flex-direction: column-reverse;
             }
+            .chat-header {
+                box-sizing: border-box;
+                min-width: 0;
+                padding: 10px 12px;
+                gap: 8px;
+            }
+            .sidebar.closed ~ .main-content .chat-header {
+                padding-left: 64px;
+            }
+            .chat-header > div:first-child {
+                flex: 1 1 0;
+                min-width: 0;
+                overflow: hidden;
+            }
+            .chat-header > div:last-child {
+                flex: 0 1 auto;
+                min-width: 0;
+            }
+            #current-chat-title {
+                display: block;
+                flex: 1 1 0;
+                min-width: 0;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+            #header-model-select {
+                box-sizing: border-box;
+                width: min(40vw, 170px);
+                max-width: 100%;
+                min-width: 0;
+                padding: 6px;
+                font-size: 0.78rem;
+            }
             .game-config-panel {
                 width: 100%;
                 min-width: 0;
                 max-width: none;
+                box-sizing: border-box;
                 max-height: 50%;
                 min-height: 160px;
                 flex: 0 1 44%;
                 border-right: 0;
                 border-top: 1px solid var(--border-color);
+            }
+            .config-group {
+                width: 100%;
+                min-width: 0;
+            }
+            .config-group input[type="text"],
+            .config-group select,
+            .config-group textarea {
+                min-width: 0;
+                max-width: 100%;
             }
             .game-workspace {
                 flex: 1 1 56%;
