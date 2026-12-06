@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Astral - Multimodal & Game Studio</title>
+    <script src="astral-common.js"></script>
     <!-- iPhone / iPad（Safariでホーム画面に追加したとき用） -->
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png">
 
@@ -113,6 +114,8 @@ body.light-theme .mode-btn.game-active {
 
         /* --- 左側サイドバー --- */
         .sidebar {
+            position: relative;
+            z-index: 20;
             width: 300px;
             background-color: var(--sidebar-bg);
             border-right: 1px solid var(--border-color);
@@ -259,8 +262,10 @@ body.light-theme .mode-btn.game-active {
         .new-chat-btn:hover { background-color: #2563eb; }
 
         .history-list {
+            position: relative;
             flex: 1;
             min-height: 0;
+            overflow-x: hidden;
             overflow-y: auto;
             display: flex;
             flex-direction: column;
@@ -282,14 +287,15 @@ body.light-theme .mode-btn.game-active {
         .history-item.active { background-color: #3b82f6; color: white; font-weight: bold; }
 
 .history-item-row {
-            position: relative;
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            border-radius: 6px;
-            background-color: rgba(255, 255, 255, 0.03);
-            flex-shrink: 0;
-        }
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    border-radius: 6px;
+    background-color: rgba(255, 255, 255, 0.03);
+    overflow: visible;
+    flex-shrink: 0;
+}
         .history-item-row:hover {
             background-color: rgba(255, 255, 255, 0.08);
         }
@@ -631,7 +637,6 @@ body.light-theme .mode-btn.game-active {
             flex-direction: column;
             gap: 16px;
         }
-
         .message {
             max-width: 80%;
             padding: 12px 16px;
@@ -1586,6 +1591,219 @@ body.light-theme .mode-btn.game-active {
     box-shadow: 0 0 10px rgba(56, 189, 248, 0.65);
     cursor: pointer;
 }
+/* 三点リーダーメニュー */
+.msg-more-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.msg-more-menu {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  right: 0;
+  min-width: 170px;
+  background: var(--bg-elevated, #1e2430);
+  color: var(--text-color, #e6edf3);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  padding: 4px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  z-index: 999;
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.msg-more-menu.open {
+  display: flex;
+}
+
+.ai-message-more-menu {
+  min-width: 220px;
+}
+
+.msg-more-item {
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: inherit;
+  font-size: 13px;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.msg-more-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* 分岐線インジケーターは背面側へ */
+.history-branch-indicator {
+    position: relative;
+    z-index: 1;
+    align-self: stretch;
+    display: inline-flex;
+    align-items: center;
+    width: 12px;
+    margin-left: -12px;
+    margin-right: 4px;
+    flex-shrink: 0;
+    color: #94a3b8;
+    pointer-events: none;
+}
+
+/* 縦線（行間の gap 6px も跨いで連続させる） */
+.history-branch-indicator::before {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: -6px;
+    bottom: -6px;
+    width: 2px;
+    border-radius: 999px;
+    background-color: currentColor;
+    opacity: 0.95;
+}
+
+/* 各分岐行へ伸びる横線 */
+.history-branch-indicator::after {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 50%;
+    width: 8px;
+    height: 2px;
+    border-radius: 999px;
+    background-color: currentColor;
+    opacity: 0.95;
+    transform: translateY(-50%);
+}
+
+/* 同じ分岐元グループの先頭行は、上へ伸びる線を中央で止める */
+.history-branch-indicator.is-branch-first::before {
+    top: 50%;
+}
+
+/* 同じ分岐元グループの末尾行は、下へ伸びる線を中央で止める */
+.history-branch-indicator.is-branch-last::before {
+    bottom: -4px; /* 行の高さ＋gapに合わせて微調整（例: -20px 〜 -32px） */
+}
+
+/* 単独の分岐行：横線の高さ（中央）から下の分岐元まで縦線を伸ばす */
+.history-branch-indicator.is-branch-first.is-branch-last::before {
+    display: block;
+    top: 50%;
+    bottom: -4px;
+}
+
+.history-item-row.active .history-branch-indicator {
+    color: #cbd5e1;
+}
+
+.history-item-row.is-chat-branch {
+    box-sizing: border-box;
+    width: calc(100% - 16px);
+    min-height: 36px;
+    margin-left: 16px;
+    overflow: visible;
+}
+
+.history-item-row.is-chat-branch .history-item {
+    padding-left: 6px;
+}
+
+/* チャット本体（カード・ボタン）は線より前面へ */
+.history-item-row .history-item,
+.history-item-row > button,
+.history-item-row > a {
+    position: relative;
+    z-index: 2;
+}
+
+/* 問題報告モーダル */
+.report-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  padding: 16px;
+}
+
+.report-modal-backdrop.open {
+  display: flex;
+}
+
+.report-modal-box {
+  width: 100%;
+  max-width: 420px;
+  background: var(--bg-elevated, #1e2430);
+  color: var(--text-color, #e6edf3);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 14px;
+  padding: 18px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.report-modal-title {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0 0 10px;
+}
+
+.report-modal-notice {
+  margin: 0 0 12px;
+  color: var(--text-muted, #9aa5b1);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.report-modal-textarea {
+  width: 100%;
+  min-height: 110px;
+  resize: vertical;
+  box-sizing: border-box;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(0, 0, 0, 0.25);
+  color: inherit;
+  padding: 10px;
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.report-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.report-btn {
+  border: none;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.report-btn-cancel {
+  background: rgba(255, 255, 255, 0.1);
+  color: inherit;
+}
+
+.report-btn-submit {
+  background: #3b82f6;
+  color: #fff;
+}
         .ob-persona-card:hover {
             border-color: #60a5fa;
         }
@@ -1804,17 +2022,17 @@ body.light-theme .mode-btn.game-active {
                 <p id="ob-step2-desc">表示言語と画面テーマを選んでください。後から設定画面でもいつでも変更できます。</p>
 
                 <div class="ob-field">
-                    <label id="ob-lang-label">表示言語</label>
-                    <div class="ob-feature-grid" style="grid-template-columns: repeat(3, 1fr);">
-                        <button type="button" class="ob-btn-back" id="ob-lang-ja" data-ob-lang="ja" data-desktop-label="🇯🇵 日本語" data-mobile-label="日本語">🇯🇵 日本語</button>
-                        <button type="button" class="ob-btn-back" id="ob-lang-en" data-ob-lang="en" data-desktop-label="🇺🇸 English" data-mobile-label="English">🇺🇸 English</button>
-                        <button type="button" class="ob-btn-back" id="ob-lang-vi" data-ob-lang="vi" data-desktop-label="🇻🇳 Tiếng Việt" data-mobile-label="Tiếng Việt">🇻🇳 Tiếng Việt</button>
-                        <button type="button" class="ob-btn-back" id="ob-lang-es" data-ob-lang="es" data-desktop-label="🇪🇸 Español" data-mobile-label="Español">🇪🇸 Español</button>
-                        <button type="button" class="ob-btn-back" id="ob-lang-zh-cn" data-ob-lang="zh-CN" data-desktop-label="🇨🇳 简体中文" data-mobile-label="简体中文">🇨🇳 简体中文</button>
-                        <button type="button" class="ob-btn-back" id="ob-lang-zh-tw" data-ob-lang="zh-TW" data-desktop-label="🇹🇼 繁體中文" data-mobile-label="繁體中文">🇹🇼 繁體中文</button>
-                        <button type="button" class="ob-btn-back" id="ob-lang-ko" data-ob-lang="ko" data-desktop-label="🇰🇷 한국어" data-mobile-label="한국어">🇰🇷 한국어</button>
-                        <button type="button" class="ob-btn-back" id="ob-lang-id" data-ob-lang="id" data-desktop-label="🇮🇩 Bahasa Indonesia" data-mobile-label="Indonesia">🇮🇩 Bahasa Indonesia</button>
-                    </div>
+                    <label id="ob-lang-label" for="ob-language-select">表示言語</label>
+                    <select id="ob-language-select">
+                        <option value="ja">🇯🇵 日本語</option>
+                        <option value="en">🇺🇸 English</option>
+                        <option value="vi">🇻🇳 Tiếng Việt</option>
+                        <option value="es">🇪🇸 Español</option>
+                        <option value="zh-CN">🇨🇳 简体中文</option>
+                        <option value="zh-TW">🇹🇼 繁體中文</option>
+                        <option value="ko">🇰🇷 한국어</option>
+                        <option value="id">🇮🇩 Bahasa Indonesia</option>
+                    </select>
                 </div>
 
                 <div class="ob-field">
@@ -1956,7 +2174,7 @@ body.light-theme .mode-btn.game-active {
         </div>
 
         <div class="account-section">
-            <label for="account-select">保存先プロフィール（このブラウザー内）</label>
+            <label for="account-select">アカウント</label>
             <select id="account-select"></select>
             <p class="account-note">プロフィールキーはこの端末のブラウザーに平文で保存されます。認証・暗号化は行われないため、実際のパスワードや秘密情報は使わないでください。</p>
         </div>
@@ -2291,6 +2509,22 @@ body.light-theme .mode-btn.game-active {
         <img id="chat-image-preview-image" alt="">
     </div>
 
+    <div id="issueReportModal" class="report-modal-backdrop" aria-hidden="true">
+  <div class="report-modal-box" role="dialog" aria-modal="true" aria-labelledby="issueReportTitle" aria-describedby="issueReportNotice">
+    <h3 id="issueReportTitle" class="report-modal-title">問題を報告</h3>
+      <p id="issueReportNotice" class="report-modal-notice"></p>
+    <textarea
+      id="issueReportTextarea"
+      class="report-modal-textarea"
+      placeholder="報告内容を入力してください..."
+    ></textarea>
+    <div class="report-modal-actions">
+      <button type="button" id="issueReportCancelBtn" class="report-btn report-btn-cancel">キャンセル</button>
+      <button type="button" id="issueReportSubmitBtn" class="report-btn report-btn-submit">報告</button>
+    </div>
+  </div>
+</div>
+
     <script>
         const sidebar = document.getElementById('sidebar');
         const sidebarToggleBtn = document.getElementById('sidebar-toggle-btn');
@@ -2298,11 +2532,8 @@ body.light-theme .mode-btn.game-active {
         const currentChatTitle = document.getElementById('current-chat-title');
 
         const THEME_STORAGE_KEY = 'astral_theme';
+const { SUPPORTED_LANGS, getSavedOrDeviceLang, normalizeLang, normalizeThemeChoice } = AstralCommon;
 const systemThemeMedia = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
-
-function normalizeThemeChoice(raw) {
-    return (raw === 'light' || raw === 'dark' || raw === 'system') ? raw : 'dark';
-}
 
 function resolveEffectiveTheme(choice) {
     const normalized = normalizeThemeChoice(choice);
@@ -2336,46 +2567,9 @@ if (systemThemeMedia) {
 }
 
 const LANG_STORAGE_KEY = 'astral_lang';
-const SUPPORTED_LANGS = ['ja', 'en', 'vi', 'es', 'zh-CN', 'zh-TW', 'ko', 'id'];
-
-function detectDeviceLang() {
-    const candidates = Array.isArray(navigator.languages) && navigator.languages.length > 0
-        ? navigator.languages
-        : [navigator.language || ''];
-
-    for (const raw of candidates) {
-        if (typeof raw !== 'string') continue;
-        const tag = raw.trim().toLowerCase();
-        if (tag === 'zh-tw' || tag.startsWith('zh-tw-') || tag === 'zh-hant' || tag.startsWith('zh-hant-') || tag === 'zh-hk' || tag.startsWith('zh-hk-') || tag === 'zh-mo' || tag.startsWith('zh-mo-')) return 'zh-TW';
-        if (tag === 'zh' || tag.startsWith('zh-')) return 'zh-CN';
-        if (tag === 'es' || tag.startsWith('es-')) return 'es';
-        if (tag === 'ko' || tag.startsWith('ko-')) return 'ko';
-        if (tag === 'id' || tag.startsWith('id-')) return 'id';
-        if (tag === 'vi' || tag.startsWith('vi-')) return 'vi';
-        if (tag === 'en' || tag.startsWith('en-')) return 'en';
-        if (tag === 'ja' || tag.startsWith('ja-')) return 'ja';
-    }
-    return 'ja';
-}
-
-function getSavedOrDeviceLang() {
-    const saved = localStorage.getItem(LANG_STORAGE_KEY);
-    if (saved && SUPPORTED_LANGS.includes(saved)) {
-        return saved;
-    }
-    return detectDeviceLang();
-}
-
-function normalizeLang(raw) {
-    return SUPPORTED_LANGS.includes(raw) ? raw : 'ja';
-}
 
 function getCurrentLang() {
-    const saved = localStorage.getItem(LANG_STORAGE_KEY);
-    if (saved && SUPPORTED_LANGS.includes(saved)) {
-        return saved;
-    }
-    return detectDeviceLang();
+    return getSavedOrDeviceLang();
 }
 
 const INDEX_I18N = {
@@ -2494,6 +2688,22 @@ const INDEX_I18N = {
             photoMinuteSizeLimit: (limit, size) => `1分間の写真送信容量（${limit}）を超えています。${size}`,
             dailyMediaLimit: '1日の送信量制限を超えました。毎日3:00amに制限がリセットされます。',
             retryTitle: '最新の回答のみ再生成できます',
+            assistantMore: 'その他の操作',
+            assistantTranslate: '🌐 Google翻訳で翻訳',
+            assistantBranch: '↪ この回答からチャットを分岐',
+            assistantReport: '⚠️ 問題を報告',
+            branchChatTitle: title => `${title}（分岐）`,
+            branchFailed: 'チャットを分岐できませんでした。',
+            translationPopupBlocked: '翻訳ページを開けませんでした。ポップアップを許可してください。',
+            issueReportTitle: '回答の問題を報告',
+            issueReportNotice: '報告内容と回答の抜粋は、このブラウザー内に保存されます。外部には送信されません。',
+            issueReportPlaceholder: '問題の内容を入力してください...',
+            issueReportCancel: 'キャンセル',
+            issueReportSubmit: '報告する',
+            issueReportEmpty: '報告内容を入力してください。',
+            issueReportSaved: '報告内容をこのブラウザーに保存しました（外部には送信されていません）。',
+            issueReportLoadFailed: '以前の報告を読み込めません。保存データを確認してください。',
+            issueReportSaveFailed: '報告を保存できませんでした。ブラウザーの空き容量を確認してください。',
             legacyAttachmentMigrationFailed: '以前の添付ファイルを保存領域へ移せませんでした。古い画像は表示できますが、再読込後の利用に制限がある場合があります。',
             attachmentDisplayFailed: '添付ファイルを表示できませんでした。',
             generationStopped: '回答の生成を停止しました。元の回答は保持されています。',
@@ -2543,7 +2753,7 @@ const INDEX_I18N = {
             '.ob-step[data-step="6"] [data-ob-prev]': '← 戻る',
             '#ob-start-mode-select option[value="chat"]': '💬 通常チャットから始める',
             '#ob-start-mode-select option[value="game"]': '🎮 ゲーム作成スタジオから始める',
-            'label[for="account-select"]': '保存先プロフィール（このブラウザー内）',
+            'label[for="account-select"]': 'アカウント',
             '.account-note': 'プロフィールキーはこの端末のブラウザーに平文で保存されます。認証・暗号化は行われないため、実際のパスワードや秘密情報は使わないでください。',
             '#remove-file': '✕ 全取消',
             '#game-view .game-config-panel > h2': '🎮 ゲーム設計オプション',
@@ -2782,6 +2992,22 @@ const INDEX_I18N = {
             photoMinuteSizeLimit: (limit, size) => `The photo size per minute exceeds the limit (${limit}). ${size}`,
             dailyMediaLimit: 'You have exceeded the daily sending limit. It resets every day at 3:00 AM.',
             retryTitle: 'Only the latest response can be regenerated',
+            assistantMore: 'More actions',
+            assistantTranslate: '🌐 Translate with Google',
+            assistantBranch: '↪ Branch chat from this answer',
+            assistantReport: '⚠️ Report an issue',
+            branchChatTitle: title => `${title} (branch)`,
+            branchFailed: 'Could not create a branched chat.',
+            translationPopupBlocked: 'Could not open the translation page. Allow pop-ups and try again.',
+            issueReportTitle: 'Report an issue with this answer',
+            issueReportNotice: 'The report and answer excerpt are saved only in this browser. They are not sent externally.',
+            issueReportPlaceholder: 'Describe the issue...',
+            issueReportCancel: 'Cancel',
+            issueReportSubmit: 'Save report',
+            issueReportEmpty: 'Enter a description of the issue.',
+            issueReportSaved: 'The report was saved in this browser only. It was not sent externally.',
+            issueReportLoadFailed: 'Could not read previous reports. Check the saved browser data.',
+            issueReportSaveFailed: 'Could not save the report. Check available browser storage.',
             legacyAttachmentMigrationFailed: 'Could not move an older attachment to storage. Older images may still be visible, but may not be available after reloading.',
             attachmentDisplayFailed: 'Could not display the attachment.',
             generationStopped: 'Response generation was stopped. The original response has been kept.',
@@ -3070,6 +3296,22 @@ const INDEX_I18N = {
             photoMinuteSizeLimit: (limit, size) => `Dung lượng ảnh mỗi phút vượt giới hạn (${limit}). ${size}`,
             dailyMediaLimit: 'Bạn đã vượt giới hạn gửi trong ngày. Giới hạn được đặt lại lúc 3:00 sáng mỗi ngày.',
             retryTitle: 'Chỉ có thể tạo lại câu trả lời mới nhất',
+            assistantMore: 'Thao tác khác',
+            assistantTranslate: '🌐 Dịch bằng Google',
+            assistantBranch: '↪ Tạo nhánh trò chuyện từ câu trả lời này',
+            assistantReport: '⚠️ Báo cáo sự cố',
+            branchChatTitle: title => `${title} (nhánh)`,
+            branchFailed: 'Không thể tạo nhánh trò chuyện.',
+            translationPopupBlocked: 'Không thể mở trang dịch. Hãy cho phép cửa sổ bật lên rồi thử lại.',
+            issueReportTitle: 'Báo cáo vấn đề với câu trả lời này',
+            issueReportNotice: 'Báo cáo và trích đoạn câu trả lời chỉ được lưu trong trình duyệt này, không được gửi ra ngoài.',
+            issueReportPlaceholder: 'Mô tả vấn đề...',
+            issueReportCancel: 'Hủy',
+            issueReportSubmit: 'Lưu báo cáo',
+            issueReportEmpty: 'Vui lòng nhập mô tả vấn đề.',
+            issueReportSaved: 'Báo cáo chỉ được lưu trong trình duyệt này, không được gửi ra ngoài.',
+            issueReportLoadFailed: 'Không thể đọc báo cáo trước đó. Hãy kiểm tra dữ liệu đã lưu trong trình duyệt.',
+            issueReportSaveFailed: 'Không thể lưu báo cáo. Hãy kiểm tra dung lượng lưu trữ còn trống.',
             legacyAttachmentMigrationFailed: 'Không thể chuyển tệp đính kèm cũ vào bộ nhớ. Hình ảnh cũ vẫn có thể hiển thị nhưng có thể không dùng được sau khi tải lại.',
             attachmentDisplayFailed: 'Không thể hiển thị tệp đính kèm.',
             generationStopped: 'Đã dừng tạo câu trả lời. Câu trả lời ban đầu vẫn được giữ lại.',
@@ -3372,6 +3614,22 @@ registerIndexLocale('es', {
         photoMinuteSizeLimit: (limit, size) => `El tamaño de imágenes por minuto supera el límite (${limit}). ${size}`,
         dailyMediaLimit: 'Has superado el límite diario de envíos. Se restablece cada día a las 3:00.',
         retryTitle: 'Solo se puede volver a generar la respuesta más reciente',
+        assistantMore: 'Más acciones',
+        assistantTranslate: '🌐 Traducir con Google',
+        assistantBranch: '↪ Crear un chat desde esta respuesta',
+        assistantReport: '⚠️ Informar de un problema',
+        branchChatTitle: title => `${title} (rama)`,
+        branchFailed: 'No se pudo crear el chat derivado.',
+        translationPopupBlocked: 'No se pudo abrir la página de traducción. Permite las ventanas emergentes e inténtalo de nuevo.',
+        issueReportTitle: 'Informar de un problema con esta respuesta',
+        issueReportNotice: 'El informe y el fragmento de respuesta solo se guardan en este navegador. No se envían a ningún sitio.',
+        issueReportPlaceholder: 'Describe el problema...',
+        issueReportCancel: 'Cancelar',
+        issueReportSubmit: 'Guardar informe',
+        issueReportEmpty: 'Escribe una descripción del problema.',
+        issueReportSaved: 'El informe se guardó solo en este navegador; no se envió.',
+        issueReportLoadFailed: 'No se pudieron leer los informes anteriores. Comprueba los datos guardados.',
+        issueReportSaveFailed: 'No se pudo guardar el informe. Comprueba el espacio disponible en el navegador.',
         legacyAttachmentMigrationFailed: 'No se pudo mover un archivo adjunto antiguo al almacenamiento. Las imágenes antiguas aún pueden mostrarse, pero quizá no estén disponibles después de recargar.',
         attachmentDisplayFailed: 'No se pudo mostrar el archivo adjunto.',
         generationStopped: 'Se detuvo la generación de la respuesta. Se conservó la respuesta original.',
@@ -3504,6 +3762,22 @@ registerIndexLocale('zh-CN', {
         photoMinuteSizeLimit: (limit, size) => `每分钟的图片总大小超过上限（${limit}）。${size}`,
         dailyMediaLimit: '已超过每日发送上限。每天凌晨 3:00 重置。',
         retryTitle: '只能重新生成最新的一条回复',
+        assistantMore: '更多操作',
+        assistantTranslate: '🌐 使用 Google 翻译',
+        assistantBranch: '↪ 从此回复创建聊天分支',
+        assistantReport: '⚠️ 报告问题',
+        branchChatTitle: title => `${title}（分支）`,
+        branchFailed: '无法创建聊天分支。',
+        translationPopupBlocked: '无法打开翻译页面。请允许弹出窗口后重试。',
+        issueReportTitle: '报告此回复的问题',
+        issueReportNotice: '报告和回复摘录仅保存在此浏览器中，不会发送到外部。',
+        issueReportPlaceholder: '请描述问题...',
+        issueReportCancel: '取消',
+        issueReportSubmit: '保存报告',
+        issueReportEmpty: '请输入问题说明。',
+        issueReportSaved: '报告仅保存在此浏览器中，未发送到外部。',
+        issueReportLoadFailed: '无法读取以前的报告。请检查浏览器保存的数据。',
+        issueReportSaveFailed: '无法保存报告。请检查浏览器剩余存储空间。',
         legacyAttachmentMigrationFailed: '无法将旧附件迁移到存储空间。旧图像仍可能显示，但重新加载后可能无法使用。',
         attachmentDisplayFailed: '无法显示附件。',
         generationStopped: '已停止生成回复，原始回复已保留。',
@@ -3636,6 +3910,22 @@ registerIndexLocale('zh-TW', {
         photoMinuteSizeLimit: (limit, size) => `每分鐘的圖片總大小超過上限（${limit}）。${size}`,
         dailyMediaLimit: '已超過每日傳送上限。每天凌晨 3:00 重設。',
         retryTitle: '只能重新產生最新的一則回覆',
+        assistantMore: '更多操作',
+        assistantTranslate: '🌐 使用 Google 翻譯',
+        assistantBranch: '↪ 從此回覆建立聊天分支',
+        assistantReport: '⚠️ 回報問題',
+        branchChatTitle: title => `${title}（分支）`,
+        branchFailed: '無法建立聊天分支。',
+        translationPopupBlocked: '無法開啟翻譯頁面。請允許彈出視窗後再試。',
+        issueReportTitle: '回報此回覆的問題',
+        issueReportNotice: '報告和回覆摘錄僅儲存在此瀏覽器中，不會傳送到外部。',
+        issueReportPlaceholder: '請描述問題...',
+        issueReportCancel: '取消',
+        issueReportSubmit: '儲存報告',
+        issueReportEmpty: '請輸入問題說明。',
+        issueReportSaved: '報告僅儲存在此瀏覽器中，未傳送到外部。',
+        issueReportLoadFailed: '無法讀取先前的報告。請檢查瀏覽器儲存的資料。',
+        issueReportSaveFailed: '無法儲存報告。請檢查瀏覽器剩餘儲存空間。',
         legacyAttachmentMigrationFailed: '無法將舊附件遷移至儲存空間。舊圖像仍可能顯示，但重新載入後可能無法使用。',
         attachmentDisplayFailed: '無法顯示附件。',
         generationStopped: '已停止產生回覆，原始回覆已保留。',
@@ -4011,7 +4301,7 @@ const SIMPLIFIED_TO_TRADITIONAL = {
     '晓': '曉', '晕': '暈', '暂': '暫', '术': '術', '机': '機', '杀': '殺', '杂': '雜', '权': '權',
     '条': '條', '来': '來', '杨': '楊', '极': '極', '构': '構', '枪': '槍', '枣': '棗', '标': '標',
     '栋': '棟', '栏': '欄', '树': '樹', '样': '樣', '桥': '橋', '档': '檔', '检': '檢', '楼': '樓',
-    '欢': '歡', '欧': '歐', '毕': '畢', '岁': '歲', '汉': '漢', '汤': '湯', '沟': '溝', '没': '沒', '浏': '瀏',
+    '欢': '歡', '欧': '歐', '毕': '畢', '汉': '漢', '汤': '湯', '沟': '溝', '没': '沒', '浏': '瀏',
     '沣': '灃', '泼': '潑', '泽': '澤', '洁': '潔', '浅': '淺', '浆': '漿', '浇': '澆', '测': '測',
     '济': '濟', '浑': '渾', '浓': '濃', '涂': '塗', '涌': '湧', '涛': '濤', '润': '潤', '涨': '漲',
     '涩': '澀', '淀': '澱', '渊': '淵', '渍': '漬', '渐': '漸', '渔': '漁', '湾': '灣', '湿': '濕',
@@ -4053,8 +4343,8 @@ const SIMPLIFIED_TO_TRADITIONAL = {
     '辑': '輯', '输': '輸', '辖': '轄', '辞': '辭', '边': '邊', '达': '達', '迁': '遷', '过': '過',
     '迈': '邁', '运': '運', '还': '還', '这': '這', '进': '進', '远': '遠', '违': '違', '连': '連',
     '迟': '遲', '适': '適', '选': '選', '逊': '遜', '递': '遞', '逻': '邏', '遗': '遺', '邮': '郵',
-    '邻': '鄰', '郑': '鄭', '郁': '鬱', '郑': '鄭', '酝': '醞', '释': '釋', '钟': '鐘', '钢': '鋼',
-    '钥': '鑰', '钓': '釣', '钞': '鈔', '钟': '鐘', '钢': '鋼', '钱': '錢', '钻': '鑽', '铁': '鐵',
+    '邻': '鄰', '郑': '鄭', '郁': '鬱', '酝': '醞', '释': '釋', '钟': '鐘', '钢': '鋼',
+    '钥': '鑰', '钓': '釣', '钞': '鈔', '钱': '錢', '钻': '鑽', '铁': '鐵',
     '铃': '鈴', '铅': '鉛', '铜': '銅', '银': '銀', '铺': '鋪', '链': '鏈', '销': '銷', '锁': '鎖',
     '锅': '鍋', '锋': '鋒', '错': '錯', '锈': '鏽', '键': '鍵', '镇': '鎮', '镜': '鏡', '长': '長',
     '门': '門', '闪': '閃', '闭': '閉', '问': '問', '闯': '闖', '闲': '閒', '间': '間', '闷': '悶',
@@ -4204,6 +4494,22 @@ registerIndexLocale('ko', {
         photoMinuteSizeLimit: (limit, size) => `1분 동안 보낼 수 있는 사진 용량 한도(${limit})를 초과했습니다. ${size}`,
         dailyMediaLimit: '일일 전송 한도를 초과했습니다. 한도는 매일 오전 3시에 초기화됩니다.',
         retryTitle: '가장 최근 응답만 다시 생성할 수 있습니다',
+        assistantMore: '기타 작업',
+        assistantTranslate: '🌐 Google 번역으로 번역',
+        assistantBranch: '↪ 이 답변에서 채팅 분기',
+        assistantReport: '⚠️ 문제 신고',
+        branchChatTitle: title => `${title} (분기)`,
+        branchFailed: '채팅을 분기하지 못했습니다.',
+        translationPopupBlocked: '번역 페이지를 열 수 없습니다. 팝업을 허용한 후 다시 시도해 주세요.',
+        issueReportTitle: '이 답변의 문제 신고',
+        issueReportNotice: '신고 내용과 답변 발췌문은 이 브라우저에만 저장되며 외부로 전송되지 않습니다.',
+        issueReportPlaceholder: '문제 내용을 입력하세요...',
+        issueReportCancel: '취소',
+        issueReportSubmit: '신고 저장',
+        issueReportEmpty: '문제 내용을 입력해 주세요.',
+        issueReportSaved: '신고 내용은 이 브라우저에만 저장되었으며 외부로 전송되지 않았습니다.',
+        issueReportLoadFailed: '이전 신고를 읽을 수 없습니다. 브라우저에 저장된 데이터를 확인해 주세요.',
+        issueReportSaveFailed: '신고를 저장하지 못했습니다. 브라우저 저장 공간을 확인해 주세요.',
         legacyAttachmentMigrationFailed: '이전 첨부 파일을 저장 공간으로 옮기지 못했습니다. 이전 이미지는 표시될 수 있지만 새로고침 후에는 사용할 수 없을 수 있습니다.',
         attachmentDisplayFailed: '첨부 파일을 표시하지 못했습니다.',
         generationStopped: '응답 생성이 중지되었습니다. 기존 응답은 유지되었습니다.',
@@ -4494,6 +4800,22 @@ registerIndexLocale('id', {
         photoMinuteSizeLimit: (limit, size) => `Ukuran foto per menit melebihi batas (${limit}). ${size}`,
         dailyMediaLimit: 'Anda telah melampaui batas pengiriman harian. Batas direset setiap hari pukul 03.00.',
         retryTitle: 'Hanya respons terbaru yang dapat dibuat ulang',
+        assistantMore: 'Tindakan lainnya',
+        assistantTranslate: '🌐 Terjemahkan dengan Google',
+        assistantBranch: '↪ Buat cabang chat dari jawaban ini',
+        assistantReport: '⚠️ Laporkan masalah',
+        branchChatTitle: title => `${title} (cabang)`,
+        branchFailed: 'Cabang chat tidak dapat dibuat.',
+        translationPopupBlocked: 'Halaman terjemahan tidak dapat dibuka. Izinkan pop-up lalu coba lagi.',
+        issueReportTitle: 'Laporkan masalah pada jawaban ini',
+        issueReportNotice: 'Laporan dan cuplikan jawaban hanya disimpan di browser ini dan tidak dikirim ke luar.',
+        issueReportPlaceholder: 'Jelaskan masalahnya...',
+        issueReportCancel: 'Batal',
+        issueReportSubmit: 'Simpan laporan',
+        issueReportEmpty: 'Masukkan deskripsi masalah.',
+        issueReportSaved: 'Laporan hanya disimpan di browser ini dan tidak dikirim ke luar.',
+        issueReportLoadFailed: 'Laporan sebelumnya tidak dapat dibaca. Periksa data yang tersimpan di browser.',
+        issueReportSaveFailed: 'Laporan tidak dapat disimpan. Periksa ruang penyimpanan browser yang tersedia.',
         legacyAttachmentMigrationFailed: 'Lampiran lama tidak dapat dipindahkan ke penyimpanan. Gambar lama mungkin masih terlihat, tetapi bisa jadi tidak tersedia setelah halaman dimuat ulang.',
         attachmentDisplayFailed: 'Lampiran tidak dapat ditampilkan.',
         generationStopped: 'Pembuatan respons dihentikan. Respons asli tetap disimpan.',
@@ -4668,14 +4990,6 @@ registerIndexLocale('id', {
     aiLangRule: 'Balas dengan bahasa Indonesia yang alami, ramah, dan jelas kecuali pengguna meminta bahasa lain.'
 });
 
-function normalizeLang(raw) {
-    return SUPPORTED_LANGS.includes(raw) ? raw : 'ja';
-}
-
-function getCurrentLang() {
-    return getSavedOrDeviceLang();
-}
-
 function tIndex(key, ...args) {
     const lang = getCurrentLang();
     const dict = INDEX_I18N[lang] || INDEX_I18N.ja;
@@ -4751,30 +5065,10 @@ function updateUnstartedChatWelcome(dict) {
 let obSelectedLang = getCurrentLang();
 let obSelectedTheme = normalizeThemeChoice(localStorage.getItem(THEME_STORAGE_KEY));
 
-const compactDeviceMedia = window.matchMedia('(max-width: 820px), (pointer: coarse)');
-
-function updateOnboardingLanguageLabels() {
-    document.querySelectorAll('[data-ob-lang]').forEach(button => {
-        button.textContent = compactDeviceMedia.matches
-            ? button.dataset.mobileLabel
-            : button.dataset.desktopLabel;
-    });
-}
-
-updateOnboardingLanguageLabels();
-if (compactDeviceMedia.addEventListener) {
-    compactDeviceMedia.addEventListener('change', updateOnboardingLanguageLabels);
-} else {
-    compactDeviceMedia.addListener(updateOnboardingLanguageLabels);
-}
+const onboardingLanguageSelect = document.getElementById('ob-language-select');
 
 function syncOnboardingLangThemeButtons() {
-    document.querySelectorAll('[data-ob-lang]').forEach(btn => {
-        const active = btn.dataset.obLang === obSelectedLang;
-        btn.style.borderColor = active ? '#3b82f6' : '';
-        btn.style.backgroundColor = active ? 'rgba(59, 130, 246, 0.22)' : '';
-        btn.style.color = active ? '#ffffff' : '';
-    });
+    if (onboardingLanguageSelect) onboardingLanguageSelect.value = obSelectedLang;
     document.querySelectorAll('[data-ob-theme]').forEach(btn => {
         const active = btn.dataset.obTheme === obSelectedTheme;
         btn.style.borderColor = active ? '#8b5cf6' : '';
@@ -4783,13 +5077,10 @@ function syncOnboardingLangThemeButtons() {
     });
 }
 
-document.querySelectorAll('[data-ob-lang]').forEach(btn => {
-    btn.addEventListener('click', () => {
-        obSelectedLang = normalizeLang(btn.dataset.obLang);
-        localStorage.setItem(LANG_STORAGE_KEY, obSelectedLang);
-        applyIndexLanguage();
-        syncOnboardingLangThemeButtons();
-    });
+onboardingLanguageSelect?.addEventListener('change', () => {
+    obSelectedLang = normalizeLang(onboardingLanguageSelect.value);
+    localStorage.setItem(LANG_STORAGE_KEY, obSelectedLang);
+    applyIndexLanguage();
 });
 
 document.querySelectorAll('[data-ob-theme]').forEach(btn => {
@@ -4934,9 +5225,10 @@ window.addEventListener('pageshow', () => {
 
         let chatImagePreviewTrigger = null;
         function openChatImagePreview(image) {
+            if (!image.complete || image.naturalWidth <= 0 || chatImagePreview.classList.contains('open')) return;
             chatImagePreviewTrigger = image;
             chatImagePreviewImage.src = image.currentSrc || image.src;
-            chatImagePreviewImage.alt = image.alt;
+            chatImagePreviewImage.alt = image.alt || tIndex('imagePreviewTitle');
             chatImagePreview.setAttribute('aria-label', image.alt || tIndex('imagePreviewTitle'));
             chatImagePreviewClose.setAttribute('aria-label', tIndex('imagePreviewClose'));
             chatImagePreview.setAttribute('aria-hidden', 'false');
@@ -4956,6 +5248,7 @@ window.addEventListener('pageshow', () => {
         }
 
         function makeChatImagePreviewable(image) {
+            if (!image.alt.trim()) image.alt = tIndex('imagePreviewTitle');
             image.tabIndex = 0;
             image.setAttribute('role', 'button');
             image.setAttribute(
@@ -6395,14 +6688,27 @@ if (!isCompleteGameHtml(cleanHtml)) {
 
         function renderHistory() {
             const currentAccount = getCurrentAccount();
-            const chats = sortChatsWithPinnedFirst(getChats(currentAccount));
+            const rawChats = getChats(currentAccount);
+            const existingChatIds = new Set(rawChats.map(chat => chat.id));
+            const sortedEntries = sortChatsWithBranches(rawChats);
             const currentChatId = getCurrentChatId(currentAccount);
 
             historyList.innerHTML = '';
-            chats.forEach(chat => {
+            sortedEntries.forEach((entry, index) => {
+                const { chat, isBranch, branchParentId } = entry;
                 const isActive = chat.id === currentChatId;
+                const branchDepth = isBranch ? getActiveBranchDepth(chat, existingChatIds) : 0;
+
+                const prevEntry = index > 0 ? sortedEntries[index - 1] : null;
+                const nextEntry = index + 1 < sortedEntries.length ? sortedEntries[index + 1] : null;
+
+                const isFirstInBranchGroup = !prevEntry || !prevEntry.isBranch;
+                const isLastInBranchGroup = !nextEntry || !nextEntry.isBranch;
+
                 const row = document.createElement('div');
-                row.className = 'history-item-row' + (isActive ? ' active' : '');
+                row.className = 'history-item-row' +
+                    (isActive ? ' active' : '') +
+                    (branchDepth ? ' is-chat-branch' : '');
 
                 const div = document.createElement('div');
                 div.className = 'history-item' + (isActive ? ' active' : '');
@@ -6428,11 +6734,33 @@ if (!isCompleteGameHtml(cleanHtml)) {
                     openHistoryActionPopover(moreBtn, { kind: 'chat', id: chat.id, title: chat.title || '', pinned: Boolean(chat.pinned) });
                 });
 
+                if (branchDepth) {
+                    row.appendChild(createHistoryBranchIndicator(branchDepth, isFirstInBranchGroup, isLastInBranchGroup));
+                }
                 row.appendChild(div);
                 row.appendChild(moreBtn);
                 historyList.appendChild(row);
             });
         }
+
+        function hasActiveBranchSource(chat, existingChatIds) {
+            const sourceId = chat?.branchOrigin?.sourceChatId;
+            return Boolean(sourceId && sourceId !== chat.id && existingChatIds.has(sourceId));
+        }
+
+        function getActiveBranchDepth(chat, existingChatIds) {
+            if (!hasActiveBranchSource(chat, existingChatIds)) return 0;
+            return Math.max(1, Number(chat.branchOrigin?.depth) || chat.branchOrigin?.trail?.length || 1);
+        }
+
+        function createHistoryBranchIndicator(branchDepth, isFirstInGroup = true, isLastInGroup = true) {
+    const wrap = document.createElement('div');
+    wrap.className = 'history-branch-indicator' +
+        (isFirstInGroup ? ' is-branch-first' : '') +
+        (isLastInGroup ? ' is-branch-last' : '');
+    wrap.setAttribute('aria-hidden', 'true');
+    return wrap;
+}
 
 function sortWithPinnedFirst(items) {
             return (Array.isArray(items) ? items : [])
@@ -6469,6 +6797,45 @@ function sortWithPinnedFirst(items) {
                     return a.idx - b.idx;
                 })
                 .map(entry => entry.chat);
+        }
+
+        function sortChatsWithBranches(chats) {
+            const ordered = sortChatsWithPinnedFirst(chats);
+            const chatIds = new Set(ordered.map(chat => chat.id));
+            const branchesBySource = new Map();
+            ordered.forEach(chat => {
+                if (!hasActiveBranchSource(chat, chatIds)) return;
+                const sourceId = chat.branchOrigin.sourceChatId;
+                if (!branchesBySource.has(sourceId)) branchesBySource.set(sourceId, []);
+                branchesBySource.get(sourceId).push(chat);
+            });
+
+            const result = [];
+            const visited = new Set();
+            const visiting = new Set();
+            const appendWithBranches = (chat, parentSourceId = null) => {
+                if (visited.has(chat.id) || visiting.has(chat.id)) return;
+                visiting.add(chat.id);
+
+                const children = branchesBySource.get(chat.id) || [];
+                children.forEach(child => appendWithBranches(child, chat.id));
+
+                visiting.delete(chat.id);
+                visited.add(chat.id);
+
+                const isBranch = Boolean(parentSourceId && hasActiveBranchSource(chat, chatIds));
+                result.push({
+                    chat,
+                    isBranch,
+                    branchParentId: isBranch ? parentSourceId : null
+                });
+            };
+
+            ordered
+                .filter(chat => !hasActiveBranchSource(chat, chatIds))
+                .forEach(chat => appendWithBranches(chat, null));
+            ordered.forEach(chat => appendWithBranches(chat, null));
+            return result;
         }
 
         function formatHistoryDisplayTitle(item) {
@@ -6508,6 +6875,7 @@ function sortWithPinnedFirst(items) {
                 addMessageElement(tIndex('legacyAttachmentMigrationFailed'), 'error');
             }
 
+            if (renderToken !== chatRenderToken) return;
             for (const message of chat.messages) {
                 if (renderToken !== chatRenderToken) return;
                 try {
@@ -6857,7 +7225,7 @@ function sortWithPinnedFirst(items) {
                     message: tIndex(
                         'photoMinuteSizeLimit',
                         formatMb(PHOTO_LIMITS.perMinuteBytes),
-                        formatMb(batchPhotoBytes)
+                        formatMb(minuteBytes + batchPhotoBytes)
                     )
                 };
             }
@@ -7123,6 +7491,180 @@ function renderSendButtonState(generating) {
 }
 renderSendButtonState(false);
 
+let activeReportTarget = null;
+const issueReportModal = document.getElementById('issueReportModal');
+const issueReportTextarea = document.getElementById('issueReportTextarea');
+const issueReportCancelBtn = document.getElementById('issueReportCancelBtn');
+const issueReportSubmitBtn = document.getElementById('issueReportSubmitBtn');
+
+function getAssistantMessageText(messageObj, messageEl) {
+    if (typeof messageObj?.text === 'string') return messageObj.text.trim();
+    if (!messageEl) return '';
+
+    const contentEl = messageEl.querySelector('.message-content, .assistant-text, .markdown-body') || messageEl;
+    const contentClone = contentEl.cloneNode(true);
+    contentClone.querySelectorAll('.ai-action-bar').forEach(actionBar => actionBar.remove());
+    return (contentClone.innerText || contentClone.textContent || '').trim();
+}
+
+function openGoogleTranslate(text) {
+    const trimmed = text.trim().slice(0, 4500);
+    if (!trimmed) return;
+
+    const targetLang = (navigator.language || 'ja').split('-')[0] || 'ja';
+    const url = `https://translate.google.com/?sl=auto&tl=${encodeURIComponent(targetLang)}&text=${encodeURIComponent(trimmed)}&op=translate`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+}
+
+function openIssueReportModal(messageObj, chatId, trigger) {
+    activeReportTarget = {
+        text: getAssistantMessageText(messageObj),
+        chatId,
+        openedAt: new Date().toISOString(),
+        trigger
+    };
+    issueReportTextarea.value = '';
+    document.getElementById('issueReportTitle').textContent = tIndex('issueReportTitle');
+    document.getElementById('issueReportNotice').textContent = tIndex('issueReportNotice');
+    issueReportTextarea.placeholder = tIndex('issueReportPlaceholder');
+    issueReportTextarea.setAttribute('aria-label', tIndex('issueReportPlaceholder'));
+    issueReportCancelBtn.textContent = tIndex('issueReportCancel');
+    issueReportSubmitBtn.textContent = tIndex('issueReportSubmit');
+    issueReportModal.classList.add('open');
+    issueReportModal.setAttribute('aria-hidden', 'false');
+    setTimeout(() => issueReportTextarea.focus(), 0);
+}
+
+function closeIssueReportModal() {
+    if (!issueReportModal.classList.contains('open')) return;
+    issueReportModal.classList.remove('open');
+    issueReportModal.setAttribute('aria-hidden', 'true');
+    const trigger = activeReportTarget?.trigger;
+    activeReportTarget = null;
+    if (trigger?.isConnected) trigger.focus();
+}
+
+function branchChatFromMessage(messageObj, chat, accountName, chats) {
+    const messageIndex = chat?.messages?.indexOf(messageObj) ?? -1;
+    if (messageIndex < 0 || !accountName) return;
+
+    let branchMessages;
+    try {
+        branchMessages = JSON.parse(JSON.stringify(chat.messages.slice(0, messageIndex + 1)));
+    } catch (error) {
+        console.error('Chat branch messages could not be copied:', error);
+        alert(tIndex('branchFailed'));
+        return;
+    }
+
+    const sourceTitle = chat.title === '新しいチャット'
+        ? tIndex('defaultChatTitle')
+        : (chat.title || tIndex('noChatTitle'));
+    let branchId;
+    do {
+        branchId = `chat_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    } while (chats.some(existingChat => existingChat.id === branchId));
+
+    const sourceText = getAssistantMessageText(messageObj).slice(0, 500);
+    const inheritedBranchTrail = Array.isArray(chat.branchOrigin?.trail)
+        ? chat.branchOrigin.trail
+        : (chat.branchOrigin ? [{
+            sourceChatId: chat.branchOrigin.sourceChatId,
+            text: chat.branchOrigin.text || ''
+        }] : []);
+    const branchTrail = [
+        ...inheritedBranchTrail,
+        { sourceChatId: chat.id, text: sourceText }
+    ];
+    const branchChat = {
+        id: branchId,
+        title: tIndex('branchChatTitle', sourceTitle),
+        messages: branchMessages,
+        branchOrigin: {
+            sourceChatId: chat.id,
+            text: sourceText,
+            depth: branchTrail.length,
+            trail: branchTrail
+        }
+    };
+
+    chats.unshift(branchChat);
+    try {
+        saveChats(accountName, chats);
+    } catch (error) {
+        chats.shift();
+        console.error('Chat branch could not be saved:', error);
+        alert(tIndex('branchFailed'));
+        return;
+    }
+
+    setCurrentChatId(accountName, branchId);
+    switchMode('chat');
+    loadCurrentChatMessages();
+}
+
+function closeAssistantActionMenus() {
+    document.querySelectorAll('.ai-message-more-menu.open').forEach(menu => {
+        menu.classList.remove('open');
+        menu.parentElement?.querySelector('[aria-haspopup="menu"]')?.setAttribute('aria-expanded', 'false');
+    });
+}
+
+issueReportCancelBtn.addEventListener('click', closeIssueReportModal);
+issueReportModal.addEventListener('click', event => {
+    if (event.target === issueReportModal) closeIssueReportModal();
+});
+issueReportSubmitBtn.addEventListener('click', () => {
+    const details = issueReportTextarea.value.trim();
+    if (!details) {
+        alert(tIndex('issueReportEmpty'));
+        issueReportTextarea.focus();
+        return;
+    }
+    if (!activeReportTarget) return;
+
+    const reportsKey = 'astral_issue_reports';
+    let reports;
+    try {
+        reports = JSON.parse(localStorage.getItem(reportsKey) || '[]');
+        if (!Array.isArray(reports)) throw new TypeError('Saved issue reports are not an array.');
+    } catch (error) {
+        console.error('Existing issue reports could not be loaded:', error);
+        alert(tIndex('issueReportLoadFailed'));
+        return;
+    }
+
+    reports.push({
+        details,
+        messageExcerpt: activeReportTarget.text.slice(0, 500),
+        chatId: activeReportTarget.chatId,
+        openedAt: activeReportTarget.openedAt,
+        createdAt: new Date().toISOString()
+    });
+    try {
+        localStorage.setItem(reportsKey, JSON.stringify(reports));
+    } catch (error) {
+        console.error('Issue report could not be saved:', error);
+        alert(tIndex('issueReportSaveFailed'));
+        return;
+    }
+
+    closeIssueReportModal();
+    alert(tIndex('issueReportSaved'));
+});
+
+document.addEventListener('click', event => {
+    if (!(event.target instanceof Element) || !event.target.closest('.msg-more-wrapper')) {
+        closeAssistantActionMenus();
+    }
+});
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+        closeAssistantActionMenus();
+        closeIssueReportModal();
+    }
+});
+
 function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) {
     const bar = document.createElement('div');
     bar.className = 'ai-action-bar';
@@ -7306,18 +7848,63 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
         }
     });
 
-    // ⑤ 横向きの三点リーダー（まずはボタンのみ）
     const moreDotsBtn = makeBtn(
-        'その他',
-        'その他',
+        tIndex('assistantMore'),
+        tIndex('assistantMore'),
         `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <circle cx="5" cy="12" r="2"></circle>
             <circle cx="12" cy="12" r="2"></circle>
             <circle cx="19" cy="12" r="2"></circle>
         </svg>`
     );
+    moreDotsBtn.setAttribute('aria-haspopup', 'menu');
+    moreDotsBtn.setAttribute('aria-expanded', 'false');
 
-    bar.append(copyBtn, likeBtn, dislikeBtn, retryBtn, moreDotsBtn);
+    const moreWrapper = document.createElement('span');
+    moreWrapper.className = 'msg-more-wrapper';
+    const moreMenu = document.createElement('div');
+    moreMenu.className = 'msg-more-menu ai-message-more-menu';
+    moreMenu.setAttribute('role', 'menu');
+    [
+        ['translate', 'assistantTranslate'],
+        ['branch', 'assistantBranch'],
+        ['report', 'assistantReport']
+    ].forEach(([action, labelKey]) => {
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'msg-more-item';
+        item.dataset.menuAction = action;
+        item.setAttribute('role', 'menuitem');
+        item.textContent = tIndex(labelKey);
+        moreMenu.appendChild(item);
+    });
+
+    moreDotsBtn.addEventListener('click', event => {
+        event.stopPropagation();
+        const willOpen = !moreMenu.classList.contains('open');
+        closeAssistantActionMenus();
+        if (willOpen) {
+            moreMenu.classList.add('open');
+            moreDotsBtn.setAttribute('aria-expanded', 'true');
+            moreMenu.querySelector('.msg-more-item')?.focus();
+        }
+    });
+    moreMenu.addEventListener('click', event => {
+        const item = event.target.closest('.msg-more-item');
+        if (!item) return;
+        closeAssistantActionMenus();
+
+        if (item.dataset.menuAction === 'translate') {
+            openGoogleTranslate(getAssistantMessageText(messageObj, messageDiv));
+        } else if (item.dataset.menuAction === 'branch') {
+            branchChatFromMessage(messageObj, chat, currentAccount, chats);
+        } else if (item.dataset.menuAction === 'report') {
+            openIssueReportModal(messageObj, chat.id, moreDotsBtn);
+        }
+    });
+    moreWrapper.append(moreDotsBtn, moreMenu);
+
+    bar.append(copyBtn, likeBtn, dislikeBtn, retryBtn, moreWrapper);
     return bar;
 }
 
@@ -8469,7 +9056,7 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
         // 🌌 初回起動専用・フルスクリーンセットアップ制御
         // ==========================================
         // 【公開前チェック】公開するときは必ず false にする（true にするとテスト用リセットボタンが表示されます）
-        const IS_DEV_TEST = false;
+        const IS_DEV_TEST = true;
 
         const ONBOARDING_LOCK_KEY = 'astral_initial_setup_completed_v1';
         const ONBOARDING_LOCK_BACKUP_KEY = 'astral_onboarding_permanent_lock';
@@ -8587,7 +9174,7 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
 
         document.getElementById('ob-start-btn')?.addEventListener('click', () => {
             showOnboardingStep(2);
-            document.getElementById('ob-lang-ja')?.focus();
+            document.getElementById('ob-language-select')?.focus();
         });
 
         document.querySelectorAll('[data-ob-prev]').forEach(btn => {
