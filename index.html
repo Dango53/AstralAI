@@ -646,7 +646,127 @@ body.light-theme .mode-btn.game-active {
         .message.user { background-color: var(--user-bubble); align-self: flex-end; }
         .message.ai { background-color: var(--ai-bubble); align-self: flex-start; }
         .message.error { background-color: #991b1b; color: #fca5a5; align-self: center; text-align: center; }
+        .message.ai.thinking-indicator {
+            background: transparent;
+            box-shadow: none;
+            padding: 0;
+            color: var(--text-color);
+        }
+        .thinking-content {
+            display: inline-flex;
+            align-items: baseline;
+            transform-origin: center;
+            will-change: transform, opacity;
+        }
+        .thinking-label {
+            display: inline-flex;
+            white-space: pre;
+        }
+        .thinking-label span {
+            display: inline-block;
+        }
+        .thinking-dots {
+            display: inline-flex;
+            margin-left: 0.08em;
+        }
+        .thinking-dots span {
+            display: inline-block;
+            animation: thinking-dot 1.2s ease-in-out infinite;
+        }
+        .thinking-dots span:nth-child(2) { animation-delay: 0.15s; }
+        .thinking-dots span:nth-child(3) { animation-delay: 0.3s; }
+        .thinking-indicator[data-animation="bounce"] .thinking-content {
+            animation: thinking-bounce 0.9s ease-in-out infinite;
+        }
+        .thinking-indicator[data-animation="pendulum"] .thinking-content {
+            transform-origin: left center;
+            animation: thinking-pendulum 1.3s ease-in-out infinite;
+        }
+        .thinking-indicator[data-animation="pulse"] .thinking-content {
+            animation: thinking-pulse 1.4s ease-in-out infinite;
+        }
+        .thinking-indicator[data-animation="wave"] .thinking-label span {
+            animation: thinking-wave 0.95s ease-in-out infinite;
+            animation-delay: var(--thinking-delay);
+        }
+        .thinking-indicator[data-animation="sway"] .thinking-content {
+            animation: thinking-sway 1.5s ease-in-out infinite;
+        }
+        @keyframes thinking-dot {
+            0%, 60%, 100% { opacity: 0.3; transform: translateY(0); }
+            30% { opacity: 1; transform: translateY(-3px); }
+        }
+        @keyframes thinking-bounce {
+            0%, 100% { transform: translateY(0); }
+            45% { transform: translateY(-6px); }
+        }
+        @keyframes thinking-pendulum {
+            0%, 100% { transform: rotate(-7deg); }
+            50% { transform: rotate(7deg); }
+        }
+        @keyframes thinking-pulse {
+            0%, 100% { opacity: 0.72; transform: scale(0.96); }
+            50% { opacity: 1; transform: scale(1.06); }
+        }
+        @keyframes thinking-wave {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        @keyframes thinking-sway {
+            0%, 100% { transform: translateX(-3px) rotate(-1deg); }
+            50% { transform: translateX(3px) rotate(1deg); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .thinking-indicator * { animation: none !important; }
+        }
         .message img, .message video { max-width: 100%; border-radius: 8px; margin-top: 8px; display: block; }
+        .message img { cursor: zoom-in; }
+        .message img:focus-visible { outline: 2px solid #38bdf8; outline-offset: 3px; }
+
+        .chat-image-preview {
+            position: fixed;
+            inset: 0;
+            z-index: 100002;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            box-sizing: border-box;
+            background: rgba(2, 6, 23, 0.72);
+            -webkit-backdrop-filter: blur(12px);
+            backdrop-filter: blur(12px);
+            cursor: zoom-out;
+        }
+        .chat-image-preview.open { display: flex; }
+        .chat-image-preview img {
+            display: block;
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: 10px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+            cursor: default;
+        }
+        .chat-image-preview-close {
+            position: absolute;
+            top: max(16px, env(safe-area-inset-top));
+            right: max(16px, env(safe-area-inset-right));
+            width: 44px;
+            height: 44px;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            border-radius: 50%;
+            background: rgba(15, 23, 42, 0.82);
+            color: #fff;
+            font-size: 28px;
+            line-height: 1;
+            cursor: pointer;
+        }
+        .chat-image-preview-close:hover { background: rgba(51, 65, 85, 0.96); }
+        body.chat-image-preview-open { overflow: hidden; }
+        @media (max-width: 600px) {
+            .chat-image-preview { padding: 16px; }
+            .chat-image-preview img { max-height: calc(100dvh - 32px); }
+        }
 
         .message audio {
             max-width: 100%;
@@ -936,6 +1056,40 @@ body.light-theme .mode-btn.game-active {
             outline: none;
             display: none;
         }
+
+        .game-runtime-error-panel {
+            position: absolute;
+            z-index: 19;
+            left: 16px;
+            right: 16px;
+            bottom: 16px;
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            box-sizing: border-box;
+            color: #fee2e2;
+            background: rgba(69, 10, 10, 0.96);
+            border: 1px solid #ef4444;
+            border-radius: 12px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+        }
+        .game-runtime-error-panel[hidden] { display: none; }
+        .game-runtime-error-title { margin: 0; font-size: 1rem; }
+        .game-runtime-error-detail { margin: 6px 0 0; color: #fecaca; white-space: pre-wrap; overflow-wrap: anywhere; }
+        .game-runtime-error-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+        .game-runtime-error-actions button {
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            border-radius: 7px;
+            padding: 8px 12px;
+            color: #fff;
+            background: #7f1d1d;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .game-runtime-error-actions button:hover { background: #991b1b; }
 
         #game-loading-overlay {
             position: absolute;
@@ -1613,6 +1767,8 @@ body.light-theme .mode-btn.game-active {
                         <button type="button" class="ob-btn-back" id="ob-lang-es" data-ob-lang="es" data-desktop-label="🇪🇸 Español" data-mobile-label="Español">🇪🇸 Español</button>
                         <button type="button" class="ob-btn-back" id="ob-lang-zh-cn" data-ob-lang="zh-CN" data-desktop-label="🇨🇳 简体中文" data-mobile-label="简体中文">🇨🇳 简体中文</button>
                         <button type="button" class="ob-btn-back" id="ob-lang-zh-tw" data-ob-lang="zh-TW" data-desktop-label="🇹🇼 繁體中文" data-mobile-label="繁體中文">🇹🇼 繁體中文</button>
+                        <button type="button" class="ob-btn-back" id="ob-lang-ko" data-ob-lang="ko" data-desktop-label="🇰🇷 한국어" data-mobile-label="한국어">🇰🇷 한국어</button>
+                        <button type="button" class="ob-btn-back" id="ob-lang-id" data-ob-lang="id" data-desktop-label="🇮🇩 Bahasa Indonesia" data-mobile-label="Indonesia">🇮🇩 Bahasa Indonesia</button>
                     </div>
                 </div>
 
@@ -1900,6 +2056,16 @@ body.light-theme .mode-btn.game-active {
                     <iframe id="game-preview-frame" sandbox="allow-scripts" allow="fullscreen"></iframe>
 
                     <textarea id="game-code-view" readonly placeholder="ここに生成されたゲームのHTML/JSコードが表示されます..."></textarea>
+                    <div id="game-runtime-error-panel" class="game-runtime-error-panel" role="alert" aria-live="assertive" hidden>
+                        <div>
+                            <h3 id="game-runtime-error-title" class="game-runtime-error-title"></h3>
+                            <p id="game-runtime-error-detail" class="game-runtime-error-detail"></p>
+                        </div>
+                        <div class="game-runtime-error-actions">
+                            <button type="button" id="game-runtime-show-code-btn"></button>
+                            <button type="button" id="game-runtime-restart-btn"></button>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -2034,7 +2200,7 @@ body.light-theme .mode-btn.game-active {
                     <div id="music-player-box" style="display: none; width: 100%; height: 100%; flex-direction: column; gap: 12px;">
                         <div style="background-color: #1e293b; padding: 16px; border-radius: 10px; border: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
                             <div>
-                                <div id="music-status-text" style="font-weight: bold; color: #34d399; font-size: 1.05rem;">✅ サウンド準備完了！上の「▶ 再生」で試聴できます</div>
+                                <div id="music-status-text" role="status" aria-live="polite" style="font-weight: bold; color: #34d399; font-size: 1.05rem;">✅ サウンド準備完了！上の「▶ 再生」で試聴できます</div>
                                 <div id="music-code-hint" style="font-size: 0.8rem; color: #94a3b8; margin-top: 4px;">※下のコードをコピーして、ゲーム作成モードのコードに貼り付けるとゲーム内で音が鳴ります</div>
                             </div>
                         </div>
@@ -2073,6 +2239,11 @@ body.light-theme .mode-btn.game-active {
                 <button type="button" class="modal-btn-delete" id="delete-confirm-btn">削除</button>
             </div>
         </div>
+    </div>
+
+    <div id="chat-image-preview" class="chat-image-preview" role="dialog" aria-modal="true" aria-hidden="true" aria-label="画像プレビュー">
+        <button type="button" id="chat-image-preview-close" class="chat-image-preview-close" aria-label="画像プレビューを閉じる">×</button>
+        <img id="chat-image-preview-image" alt="">
     </div>
 
     <script>
@@ -2120,7 +2291,7 @@ if (systemThemeMedia) {
 }
 
 const LANG_STORAGE_KEY = 'astral_lang';
-const SUPPORTED_LANGS = ['ja', 'en', 'vi', 'es', 'zh-CN', 'zh-TW'];
+const SUPPORTED_LANGS = ['ja', 'en', 'vi', 'es', 'zh-CN', 'zh-TW', 'ko', 'id'];
 
 function detectDeviceLang() {
     const candidates = Array.isArray(navigator.languages) && navigator.languages.length > 0
@@ -2133,6 +2304,8 @@ function detectDeviceLang() {
         if (tag === 'zh-tw' || tag.startsWith('zh-tw-') || tag === 'zh-hant' || tag.startsWith('zh-hant-') || tag === 'zh-hk' || tag.startsWith('zh-hk-') || tag === 'zh-mo' || tag.startsWith('zh-mo-')) return 'zh-TW';
         if (tag === 'zh' || tag.startsWith('zh-')) return 'zh-CN';
         if (tag === 'es' || tag.startsWith('es-')) return 'es';
+        if (tag === 'ko' || tag.startsWith('ko-')) return 'ko';
+        if (tag === 'id' || tag.startsWith('id-')) return 'id';
         if (tag === 'vi' || tag.startsWith('vi-')) return 'vi';
         if (tag === 'en' || tag.startsWith('en-')) return 'en';
         if (tag === 'ja' || tag.startsWith('ja-')) return 'ja';
@@ -2170,6 +2343,7 @@ const INDEX_I18N = {
         modeMusic: '🎵 音楽・効果音作成',
         newChat: '＋ 新しいチャット',
         defaultChatTitle: '新しいチャット',
+        thinkingStatus: '考え中',
         inputPlaceholder: 'メッセージを入力...',
         sendTitle: '送信',
         stopTitle: '返答を停止',
@@ -2200,6 +2374,20 @@ const INDEX_I18N = {
         filesSelected: '📎 ファイルが選択されています',
         attachmentLabel: '添付ファイル',
         attachmentUnreadable: '（読み込めません）',
+        imagePreviewTitle: '画像プレビュー',
+        imagePreviewClose: '画像プレビューを閉じる',
+        imagePreviewOpen: '画像を拡大表示',
+        gameRuntimeErrorTitle: '⚠️ ゲームプレビューでエラーが発生しました',
+        gameRuntimeErrorDetail: detail => `生成されたコードの実行中に問題が起きました。プレビューを再起動するか、コードを確認してください。\n詳細: ${detail}`,
+        gameRuntimeUnresponsive: 'ゲームが応答しません。無限ループなどで停止した可能性があります。プレビューを再起動するか、コードを確認してください。ページ全体が固まった場合はブラウザーのタブを再読み込みしてください。',
+        gameRuntimeRestart: 'プレビューを再起動',
+        gameRuntimeShowCode: 'コードを確認',
+        musicRuntimeTimeout: '⚠️ 音声コードの応答がありません。無限ループなどで停止した可能性があります。停止してコードを確認し、もう一度再生してください。',
+        musicAudioCodeFailed: '音声コードを実行できませんでした。',
+        musicAudioApiUnavailable: 'このブラウザーではWeb Audioを利用できません。',
+        musicAudioStartFailed: '音声を開始できませんでした。',
+        musicAudioTimerLimit: '生成コードがタイマーを使いすぎています。コードを確認してください。',
+        musicAudioTimerCallbackInvalid: '音声コードのタイマー設定が正しくありません。コードを確認してください。',
         historyPin: '📍 固定',
         historyUnpin: '📌 固定を解除',
         talkStyleAssistant: '🧠 アシスタント',
@@ -2267,7 +2455,7 @@ const INDEX_I18N = {
             regenerateResponseFailed: '回答を再生成できませんでした。元の回答は保持されています。',
             originalResponseKept: '元の回答は保持されています。',
             conversationSaveFailed: 'エラー内容を会話履歴に保存できませんでした。',
-            musicPlaybackError: text => `音声を再生できませんでした: ${text}`,
+            musicPlaybackError: text => `音声コードの実行に失敗しました: ${text}。コードを確認して、もう一度再生してください。`,
             musicStartError: text => text || '音声を開始できませんでした。',
             musicIframeTitle: '分離された音楽再生環境',
             fileReadFailed: 'ファイル読み込みに失敗しました。',
@@ -2443,6 +2631,7 @@ const INDEX_I18N = {
         modeMusic: '🎵 Sound Studio',
         newChat: '＋ New Chat',
         defaultChatTitle: 'New Chat',
+        thinkingStatus: 'Thinking',
         inputPlaceholder: 'Type a message...',
         sendTitle: 'Send',
         stopTitle: 'Stop generating',
@@ -2473,6 +2662,20 @@ const INDEX_I18N = {
         filesSelected: '📎 File selected',
         attachmentLabel: 'Attachment',
         attachmentUnreadable: '(unavailable)',
+        imagePreviewTitle: 'Image preview',
+        imagePreviewClose: 'Close image preview',
+        imagePreviewOpen: 'Enlarge image',
+        gameRuntimeErrorTitle: '⚠️ There was a problem running the game',
+        gameRuntimeErrorDetail: detail => `The generated code encountered an error. Restart the preview or inspect the code.\nDetails: ${detail}`,
+        gameRuntimeUnresponsive: 'The game is not responding. It may be stuck in a long-running loop. Restart the preview or inspect the code. If the whole page is frozen, reload the browser tab.',
+        gameRuntimeRestart: 'Restart preview',
+        gameRuntimeShowCode: 'View code',
+        musicRuntimeTimeout: '⚠️ The audio code did not respond. It may be stuck in a loop. Stop playback, inspect the code, and try again.',
+        musicAudioCodeFailed: 'The audio code could not run.',
+        musicAudioApiUnavailable: 'Web Audio is not available in this browser.',
+        musicAudioStartFailed: 'Audio could not be started.',
+        musicAudioTimerLimit: 'The generated code uses too many timers. Check the code.',
+        musicAudioTimerCallbackInvalid: 'The audio code has an invalid timer callback. Check the code.',
         historyPin: '📍 Pin',
         historyUnpin: '📌 Unpin',
         talkStyleAssistant: '🧠 Assistant',
@@ -2540,7 +2743,7 @@ const INDEX_I18N = {
             regenerateResponseFailed: 'Could not regenerate the response. The original response has been kept.',
             originalResponseKept: 'The original response has been kept.',
             conversationSaveFailed: 'Could not save the error details to chat history.',
-            musicPlaybackError: text => `Could not play audio: ${text}`,
+            musicPlaybackError: text => `The audio code failed: ${text}. Check the code and try playing it again.`,
             musicStartError: text => text || 'Could not start audio.',
             musicIframeTitle: 'Isolated audio playback environment',
             fileReadFailed: 'Could not read the file.',
@@ -2716,6 +2919,7 @@ const INDEX_I18N = {
         modeMusic: '🎵 Âm thanh & Nhạc',
         newChat: '＋ Đoạn chat mới',
         defaultChatTitle: 'Đoạn chat mới',
+        thinkingStatus: 'Đang suy nghĩ',
         inputPlaceholder: 'Nhập tin nhắn...',
         sendTitle: 'Gửi',
         stopTitle: 'Dừng tạo phản hồi',
@@ -2746,6 +2950,20 @@ const INDEX_I18N = {
         filesSelected: '📎 Đã chọn tệp',
         attachmentLabel: 'Tệp đính kèm',
         attachmentUnreadable: '(không thể tải)',
+        imagePreviewTitle: 'Xem trước ảnh',
+        imagePreviewClose: 'Đóng xem trước ảnh',
+        imagePreviewOpen: 'Phóng to ảnh',
+        gameRuntimeErrorTitle: '⚠️ Có lỗi khi chạy trò chơi',
+        gameRuntimeErrorDetail: detail => `Đã xảy ra lỗi khi chạy mã được tạo. Hãy khởi động lại bản xem trước hoặc kiểm tra mã.\nChi tiết: ${detail}`,
+        gameRuntimeUnresponsive: 'Trò chơi không phản hồi, có thể đang mắc kẹt trong vòng lặp chạy quá lâu. Hãy khởi động lại bản xem trước hoặc kiểm tra mã. Nếu cả trang bị treo, hãy tải lại thẻ trình duyệt.',
+        gameRuntimeRestart: 'Khởi động lại bản xem trước',
+        gameRuntimeShowCode: 'Xem mã',
+        musicRuntimeTimeout: '⚠️ Mã âm thanh không phản hồi, có thể bị mắc kẹt trong vòng lặp. Hãy dừng phát, kiểm tra mã rồi thử lại.',
+        musicAudioCodeFailed: 'Không thể chạy mã âm thanh.',
+        musicAudioApiUnavailable: 'Trình duyệt này không hỗ trợ Web Audio.',
+        musicAudioStartFailed: 'Không thể bắt đầu âm thanh.',
+        musicAudioTimerLimit: 'Mã được tạo sử dụng quá nhiều bộ hẹn giờ. Hãy kiểm tra mã.',
+        musicAudioTimerCallbackInvalid: 'Mã âm thanh có hàm hẹn giờ không hợp lệ. Hãy kiểm tra mã.',
         historyPin: '📍 Ghim',
         historyUnpin: '📌 Bỏ ghim',
         talkStyleAssistant: '🧠 Trợ lý',
@@ -2813,7 +3031,7 @@ const INDEX_I18N = {
             regenerateResponseFailed: 'Không thể tạo lại câu trả lời. Câu trả lời ban đầu vẫn được giữ lại.',
             originalResponseKept: 'Câu trả lời ban đầu vẫn được giữ lại.',
             conversationSaveFailed: 'Không thể lưu chi tiết lỗi vào lịch sử trò chuyện.',
-            musicPlaybackError: text => `Không thể phát âm thanh: ${text}`,
+            musicPlaybackError: text => `Mã âm thanh gặp lỗi: ${text}. Hãy kiểm tra mã rồi thử phát lại.`,
             musicStartError: text => text || 'Không thể bắt đầu âm thanh.',
             musicIframeTitle: 'Môi trường phát âm thanh riêng biệt',
             fileReadFailed: 'Không thể đọc tệp.',
@@ -2988,8 +3206,8 @@ function registerIndexLocale(lang, translations) {
         ...base,
         ...translations,
         messages: { ...base.messages, ...translations.messages },
-        ui: { ...base.ui },
-        attrs: { ...base.attrs }
+        ui: { ...base.ui, ...translations.ui },
+        attrs: { ...base.attrs, ...translations.attrs }
     };
 }
 
@@ -3002,6 +3220,7 @@ registerIndexLocale('es', {
     modeMusic: '🎵 Música y sonido',
     newChat: '＋ Nuevo chat',
     defaultChatTitle: 'Nuevo chat',
+    thinkingStatus: 'Pensando',
     inputPlaceholder: 'Escribe un mensaje...',
     sendTitle: 'Enviar',
     stopTitle: 'Detener respuesta',
@@ -3032,6 +3251,20 @@ registerIndexLocale('es', {
     filesSelected: '📎 Hay archivos seleccionados',
     attachmentLabel: 'Archivo adjunto',
     attachmentUnreadable: '(no disponible)',
+    imagePreviewTitle: 'Vista previa de imagen',
+    imagePreviewClose: 'Cerrar vista previa de imagen',
+    imagePreviewOpen: 'Ampliar imagen',
+    gameRuntimeErrorTitle: '⚠️ Se produjo un error al ejecutar el juego',
+    gameRuntimeErrorDetail: detail => `El código generado encontró un error. Reinicia la vista previa o revisa el código.\nDetalles: ${detail}`,
+    gameRuntimeUnresponsive: 'El juego no responde; puede estar atascado en un bucle largo. Reinicia la vista previa o revisa el código. Si toda la página se bloquea, vuelve a cargar la pestaña.',
+    gameRuntimeRestart: 'Reiniciar vista previa',
+    gameRuntimeShowCode: 'Ver código',
+    musicRuntimeTimeout: '⚠️ El código de audio no responde y puede estar atascado en un bucle. Detén la reproducción, revisa el código e inténtalo de nuevo.',
+    musicAudioCodeFailed: 'No se pudo ejecutar el código de audio.',
+    musicAudioApiUnavailable: 'Este navegador no admite Web Audio.',
+    musicAudioStartFailed: 'No se pudo iniciar el audio.',
+    musicAudioTimerLimit: 'El código generado usa demasiados temporizadores. Revisa el código.',
+    musicAudioTimerCallbackInvalid: 'El código de audio tiene una función de temporizador no válida. Revisa el código.',
     historyPin: '📍 Fijar',
     historyUnpin: '📌 Desfijar',
     talkStyleAssistant: '🧠 Asistente',
@@ -3100,7 +3333,7 @@ registerIndexLocale('es', {
         regenerateResponseFailed: 'No se pudo volver a generar la respuesta. Se conservó la respuesta original.',
         originalResponseKept: 'Se conservó la respuesta original.',
         conversationSaveFailed: 'No se pudieron guardar los detalles del error en el historial del chat.',
-        musicPlaybackError: text => `No se pudo reproducir el audio: ${text}`,
+        musicPlaybackError: text => `El código de audio falló: ${text}. Revisa el código e intenta reproducirlo de nuevo.`,
         musicStartError: text => text || 'No se pudo iniciar el audio.',
         musicIframeTitle: 'Entorno aislado de reproducción de audio',
         fileReadFailed: 'No se pudo leer el archivo.',
@@ -3119,6 +3352,7 @@ registerIndexLocale('zh-CN', {
     modeMusic: '🎵 音乐与音效',
     newChat: '＋ 新建聊天',
     defaultChatTitle: '新聊天',
+    thinkingStatus: '思考中',
     inputPlaceholder: '输入消息...',
     sendTitle: '发送',
     stopTitle: '停止回复',
@@ -3149,6 +3383,20 @@ registerIndexLocale('zh-CN', {
     filesSelected: '📎 已选择文件',
     attachmentLabel: '附件',
     attachmentUnreadable: '（无法读取）',
+    imagePreviewTitle: '图片预览',
+    imagePreviewClose: '关闭图片预览',
+    imagePreviewOpen: '放大图片',
+    gameRuntimeErrorTitle: '⚠️ 游戏运行时发生错误',
+    gameRuntimeErrorDetail: detail => `生成的代码运行时发生错误。请重启预览或检查代码。\n详情：${detail}`,
+    gameRuntimeUnresponsive: '游戏没有响应，可能陷入了长时间运行的循环。请重启预览或检查代码。如果整个页面卡住，请重新加载浏览器标签页。',
+    gameRuntimeRestart: '重启预览',
+    gameRuntimeShowCode: '查看代码',
+    musicRuntimeTimeout: '⚠️ 音频代码没有响应，可能陷入循环。请停止播放、检查代码后重试。',
+    musicAudioCodeFailed: '无法运行音频代码。',
+    musicAudioApiUnavailable: '此浏览器不支持 Web Audio。',
+    musicAudioStartFailed: '无法启动音频。',
+    musicAudioTimerLimit: '生成的代码使用了过多计时器。请检查代码。',
+    musicAudioTimerCallbackInvalid: '音频代码的计时器回调无效。请检查代码。',
     historyPin: '📍 固定',
     historyUnpin: '📌 取消固定',
     talkStyleAssistant: '🧠 助手',
@@ -3217,7 +3465,7 @@ registerIndexLocale('zh-CN', {
         regenerateResponseFailed: '无法重新生成回复，原始回复已保留。',
         originalResponseKept: '原始回复已保留。',
         conversationSaveFailed: '无法将错误详情保存到聊天历史记录。',
-        musicPlaybackError: text => `无法播放音频：${text}`,
+        musicPlaybackError: text => `音频代码运行失败：${text}。请检查代码后重试。`,
         musicStartError: text => text || '无法启动音频。',
         musicIframeTitle: '独立音频播放环境',
         fileReadFailed: '无法读取文件。',
@@ -3236,6 +3484,7 @@ registerIndexLocale('zh-TW', {
     modeMusic: '🎵 音樂與音效',
     newChat: '＋ 新增聊天',
     defaultChatTitle: '新聊天',
+    thinkingStatus: '思考中',
     inputPlaceholder: '輸入訊息...',
     sendTitle: '傳送',
     stopTitle: '停止回覆',
@@ -3266,6 +3515,20 @@ registerIndexLocale('zh-TW', {
     filesSelected: '📎 已選取檔案',
     attachmentLabel: '附件',
     attachmentUnreadable: '（無法讀取）',
+    imagePreviewTitle: '圖片預覽',
+    imagePreviewClose: '關閉圖片預覽',
+    imagePreviewOpen: '放大圖片',
+    gameRuntimeErrorTitle: '⚠️ 遊戲執行時發生錯誤',
+    gameRuntimeErrorDetail: detail => `產生的程式碼執行時發生錯誤。請重新啟動預覽或檢查程式碼。\n詳細資訊：${detail}`,
+    gameRuntimeUnresponsive: '遊戲沒有回應，可能陷入長時間執行的迴圈。請重新啟動預覽或檢查程式碼。如果整個頁面卡住，請重新載入瀏覽器分頁。',
+    gameRuntimeRestart: '重新啟動預覽',
+    gameRuntimeShowCode: '查看程式碼',
+    musicRuntimeTimeout: '⚠️ 音訊程式碼沒有回應，可能陷入迴圈。請停止播放、檢查程式碼後再試。',
+    musicAudioCodeFailed: '無法執行音訊程式碼。',
+    musicAudioApiUnavailable: '此瀏覽器不支援 Web Audio。',
+    musicAudioStartFailed: '無法啟動音訊。',
+    musicAudioTimerLimit: '產生的程式碼使用過多計時器。請檢查程式碼。',
+    musicAudioTimerCallbackInvalid: '音訊程式碼的計時器回呼無效。請檢查程式碼。',
     historyPin: '📍 釘選',
     historyUnpin: '📌 取消釘選',
     talkStyleAssistant: '🧠 助理',
@@ -3334,7 +3597,7 @@ registerIndexLocale('zh-TW', {
         regenerateResponseFailed: '無法重新產生回覆，原始回覆已保留。',
         originalResponseKept: '原始回覆已保留。',
         conversationSaveFailed: '無法將錯誤詳情儲存至聊天歷史記錄。',
-        musicPlaybackError: text => `無法播放音訊：${text}`,
+        musicPlaybackError: text => `音訊程式碼執行失敗：${text}。請檢查程式碼後再試。`,
         musicStartError: text => text || '無法啟動音訊。',
         musicIframeTitle: '獨立音訊播放環境',
         fileReadFailed: '無法讀取檔案。',
@@ -3780,6 +4043,586 @@ INDEX_I18N['zh-TW'].attrs = Object.fromEntries(
     Object.entries(INDEX_I18N['zh-CN'].attrs).map(([selector, text]) => [selector, toTraditionalChinese(text)])
 );
 
+registerIndexLocale('ko', {
+    htmlLang: 'ko',
+    pageTitle: 'Astral - 멀티모달 및 게임 스튜디오',
+    modeSectionTitle: '🚀 모드',
+    modeChat: '💬 채팅',
+    modeGame: '🎮 게임 스튜디오',
+    modeImage: '🎨 이미지 스튜디오',
+    modeMusic: '🎵 음악·효과음 스튜디오',
+    newChat: '＋ 새 채팅',
+    defaultChatTitle: '새 채팅',
+    thinkingStatus: '생각 중',
+    inputPlaceholder: '메시지를 입력하세요...',
+    sendTitle: '보내기',
+    stopTitle: '응답 생성 중지',
+    settingsLink: '⚙️ 설정',
+    obHeaderTitle: '🌌 Astral Studio 초기 설정',
+    obStepIndicator: (cur, total) => `단계 ${cur} / ${total}`,
+    obStep1Title: '🌌 Astral Studio에 오신 것을 환영합니다!',
+    obStep1Desc: '간단한 초기 설정을 진행해 주세요. 약 1분이면 완료되며, 다음부터는 바로 스튜디오를 사용할 수 있습니다.',
+    obStartBtn: '시작하기 →',
+    obStep2Title: '🌐 2단계: 언어 및 테마',
+    obStep2Desc: '표시 언어와 화면 테마를 선택하세요. 설정에서 언제든지 변경할 수 있습니다.',
+    obLangLabel: '표시 언어',
+    obThemeLabel: '테마',
+    obBackBtn: '← 뒤로',
+    obNextBtn: '다음 →',
+    obFinishBtn: '✨ 설정 완료!',
+    levelLow: '낮음',
+    levelMid: '보통',
+    levelHigh: '높음',
+    gameWelcomeTitle: 'Astral 게임 스튜디오',
+    gameWelcomeDesc: '왼쪽 패널에서 옵션을 설정하고 “✨ 게임 만들기”를 누르면,<br>완성된 게임이 여기에 자동으로 표시됩니다!',
+    gameStudioTitle: '🎮 게임 스튜디오',
+    imageStudioTitle: '🎨 이미지 스튜디오',
+    musicStudioTitle: '🎵 음악·효과음 스튜디오',
+    historyEmpty: '아직 기록이 없습니다',
+    historyActionTitle: '기록 작업',
+    notRegistered: '(등록되지 않음)',
+    filesSelected: '📎 파일이 선택되었습니다',
+    attachmentLabel: '첨부 파일',
+    attachmentUnreadable: '(읽을 수 없음)',
+    imagePreviewTitle: '이미지 미리보기',
+    imagePreviewClose: '이미지 미리보기 닫기',
+    imagePreviewOpen: '이미지 확대 보기',
+    gameRuntimeErrorTitle: '⚠️ 게임 실행 중 오류가 발생했습니다',
+    gameRuntimeErrorDetail: detail => `생성된 코드를 실행하는 중 오류가 발생했습니다. 미리보기를 다시 시작하거나 코드를 확인해 주세요.\n세부 정보: ${detail}`,
+    gameRuntimeUnresponsive: '게임이 응답하지 않습니다. 오래 실행되는 반복문에 갇혔을 수 있습니다. 미리보기를 다시 시작하거나 코드를 확인해 주세요. 페이지 전체가 멈추면 브라우저 탭을 새로고침해 주세요.',
+    gameRuntimeRestart: '미리보기 다시 시작',
+    gameRuntimeShowCode: '코드 보기',
+    musicRuntimeTimeout: '⚠️ 오디오 코드가 응답하지 않습니다. 반복문에 갇혔을 수 있습니다. 재생을 중지하고 코드를 확인한 뒤 다시 시도해 주세요.',
+    musicAudioCodeFailed: '오디오 코드를 실행할 수 없습니다.',
+    musicAudioApiUnavailable: '이 브라우저에서는 Web Audio를 사용할 수 없습니다.',
+    musicAudioStartFailed: '오디오를 시작할 수 없습니다.',
+    musicAudioTimerLimit: '생성된 코드가 타이머를 너무 많이 사용합니다. 코드를 확인해 주세요.',
+    musicAudioTimerCallbackInvalid: '오디오 코드의 타이머 콜백이 올바르지 않습니다. 코드를 확인해 주세요.',
+    historyPin: '📍 고정',
+    historyUnpin: '📌 고정 해제',
+    talkStyleAssistant: '🧠 어시스턴트',
+    talkStyleChat: '💬 편안한 대화',
+    talkStyleCreative: '🎮 창작 파트너',
+    talkStyleCreativeShort: '🎮 창작',
+    talkStyleConcise: '⚡ 핵심 요약',
+    talkStyleConciseShort: '⚡ 간결하게',
+    musicStatusStopped: '⏹ 중지됨 (“▶ 재생”을 눌러 다시 들을 수 있습니다)',
+    musicStatusPlaying: '🔊 재생 중...',
+    musicStatusStarting: '🔊 오디오를 시작하는 중...',
+    musicStatusReady: '✅ 사운드 준비 완료! 위의 “▶ 재생”을 눌러 들어 보세요',
+    musicCodeHint: '참고: 아래 코드를 복사해 게임 스튜디오에 붙여 넣으면 게임에 사운드를 추가할 수 있습니다.',
+    chatWelcome: '안녕하세요! Google Gemini를 기반으로 만든 Astral AI입니다. 무엇을 도와드릴까요?',
+    newRoomWelcome: '새 채팅방에 오신 것을 환영합니다! 메시지를 입력해 시작하세요.',
+    noChatTitle: '제목 없음',
+    welcomeGreetingName: name => name ? `${name}님, ` : '',
+    onboardingWelcome: greeting => `${greeting}Astral Studio에 오신 것을 환영합니다! 설정이 완료되었습니다. 채팅, 게임·이미지 제작, 음악 작업을 언제든 시작해 보세요!`,
+    copyComplete: '✅ 복사 완료!',
+    messages: {
+        rateLimited: seconds => `⚠️ 메시지를 너무 빠르게 보내고 있습니다. ${seconds}초 정도 기다린 후 다시 시도해 주세요.`,
+        describeMore: '오류가 발생했습니다.\n더 구체적이고 자세하게 설명해 주세요!',
+        responseMalformed: text => `⚠️ 서버 응답 시간이 초과되었거나 형식이 올바르지 않습니다 (${text.slice(0, 120)}).`,
+        groqApiError: text => `Groq API 오류:\n${text}`,
+        groqTruncated: '토큰 한도로 인해 Groq 출력이 잘렸습니다. 다시 시도해 주세요.',
+        apiError: text => `API 오류: ${text}`,
+        geminiTruncated: '토큰 한도로 인해 Gemini 출력이 잘렸습니다. 프롬프트를 짧게 하거나 다시 시도해 주세요.',
+        gameHtmlInvalid: '⚠️ AI가 올바르지 않거나 불완전한 HTML을 반환했습니다. “💻 코드” 탭에서 응답을 확인하세요.',
+        gameHistorySaveFailed: '게임을 만들었지만 기록을 저장하지 못했습니다. 브라우저 저장 공간을 확인하세요.',
+        gameGenerationError: text => `네트워크 또는 코드 생성 오류가 발생했습니다.\n${text}`,
+        regenerateGameConfirm: '현재 게임을 버리고 처음부터 코드를 다시 만들까요?',
+        accountRequired: '채팅을 저장할 프로필이 없습니다. 초기 설정에서 프로필을 등록하세요.',
+        missingGameCode: '복사할 게임 코드가 없습니다. 먼저 게임을 만들어 주세요.',
+        clipboardPermission: '코드를 복사하지 못했습니다. 브라우저 권한을 확인하세요.',
+        gameRequired: '먼저 게임을 만들어 주세요.',
+        imagePromptRequired: '만들고 싶은 이미지를 설명해 주세요.',
+        imageHistorySaveFailed: '이미지를 만들었지만 기록을 저장하지 못했습니다. 브라우저 저장 공간을 확인하세요.',
+        imageUnexpectedError: text => text || '이미지를 생성하는 중 예기치 않은 오류가 발생했습니다.',
+        musicPromptRequired: '만들고 싶은 음악이나 효과음을 설명해 주세요.',
+        musicApiError: text => `API 오류: ${text}`,
+        musicTruncated: '출력 한도로 인해 음악 코드가 잘렸습니다. 프롬프트를 짧게 하거나 다시 시도해 주세요.',
+        musicInvalidCode: 'AI가 유효한 음악 코드 응답을 반환하지 않았습니다.',
+        musicHistorySaveFailed: '음악을 만들었지만 기록을 저장하지 못했습니다. 브라우저 저장 공간을 확인하세요.',
+        emptyResponse: 'AI 응답이 비어 있습니다. 다시 시도해 주세요.',
+        networkError: '네트워크 오류가 발생했습니다.',
+        copyFailed: '복사하지 못했습니다.',
+        deleteGameHistoryConfirm: '게임 기록을 모두 삭제할까요?',
+        deleteImageHistoryConfirm: '이미지 기록을 모두 삭제할까요?',
+        deleteMusicHistoryConfirm: '음악 및 효과음 기록을 모두 삭제할까요?',
+        profileKeyTooShort: '⚠️ 프로필 키는 4자 이상이어야 합니다.',
+        videoCountLimit: count => `한 번에 최대 ${count}개의 동영상만 보낼 수 있습니다.`,
+        videoFileTooLarge: (limit, size) => `동영상 파일이 너무 큽니다 (한도: ${limit} MiB). ${size}`,
+        videoBatchTooLarge: (limit, size) => `한 번에 보낼 수 있는 동영상 용량 한도(${limit})를 초과했습니다. ${size}`,
+        videoMinuteCountLimit: count => `1분에 최대 ${count}개의 동영상만 보낼 수 있습니다.`,
+        videoMinuteSizeLimit: (limit, size) => `1분 동안 보낼 수 있는 동영상 용량 한도(${limit})를 초과했습니다. ${size}`,
+        photoCountLimit: count => `한 번에 최대 ${count}장의 사진만 보낼 수 있습니다.`,
+        photoFileTooLarge: size => `사진 파일이 너무 큽니다. ${size}`,
+        photoMinuteCountLimit: count => `1분에 최대 ${count}장의 사진만 보낼 수 있습니다.`,
+        photoMinuteSizeLimit: (limit, size) => `1분 동안 보낼 수 있는 사진 용량 한도(${limit})를 초과했습니다. ${size}`,
+        dailyMediaLimit: '일일 전송 한도를 초과했습니다. 한도는 매일 오전 3시에 초기화됩니다.',
+        retryTitle: '가장 최근 응답만 다시 생성할 수 있습니다',
+        legacyAttachmentMigrationFailed: '이전 첨부 파일을 저장 공간으로 옮기지 못했습니다. 이전 이미지는 표시될 수 있지만 새로고침 후에는 사용할 수 없을 수 있습니다.',
+        attachmentDisplayFailed: '첨부 파일을 표시하지 못했습니다.',
+        generationStopped: '응답 생성이 중지되었습니다. 기존 응답은 유지되었습니다.',
+        regenerateResponseFailed: '응답을 다시 생성하지 못했습니다. 기존 응답은 유지되었습니다.',
+        originalResponseKept: '기존 응답은 유지되었습니다.',
+        conversationSaveFailed: '오류 내용을 채팅 기록에 저장하지 못했습니다.',
+        musicPlaybackError: text => `오디오 코드 실행에 실패했습니다: ${text}. 코드를 확인한 뒤 다시 재생해 주세요.`,
+        musicStartError: text => text || '오디오를 시작하지 못했습니다.',
+        musicIframeTitle: '분리된 오디오 재생 환경',
+        fileReadFailed: '파일을 읽지 못했습니다.',
+        responseTimeout: '응답 시간이 초과되었습니다 (120초 안에 답변을 받지 못했습니다).',
+        setupSaveFailed: '초기 설정을 저장하지 못했습니다. 브라우저 저장 공간을 확인하세요.',
+        setupRefreshFailed: '설정은 저장했지만 화면을 새로 고치지 못했습니다. 페이지를 다시 불러오세요.'
+    },
+    ui: {
+        '.ob-feature-item:nth-child(1) strong': '💬 멀티 채팅',
+        '.ob-feature-item:nth-child(1) span': '한 번의 클릭으로 어시스턴트와 자유 대화를 전환',
+        '.ob-feature-item:nth-child(2) strong': '🎮 게임 제작',
+        '.ob-feature-item:nth-child(2) span': '브라우저 게임을 자동 생성하고 바로 플레이',
+        '.ob-feature-item:nth-child(3) strong': '🎨 이미지 제작',
+        '.ob-feature-item:nth-child(3) span': '프롬프트로 고해상도 일러스트 만들기',
+        '.ob-feature-item:nth-child(4) strong': '🎵 음악 및 효과음',
+        '.ob-feature-item:nth-child(4) span': 'Web Audio 배경 음악과 효과음을 실시간으로 작곡',
+        '#ob-theme-system': '🖥️ 시스템',
+        '#ob-theme-light': '☀️ 라이트',
+        '#ob-theme-dark': '🌙 다크',
+        '.ob-step[data-step="3"] h2': '🔑 3단계: 프로필 만들기',
+        '.ob-step[data-step="3"] p': '이 브라우저에서 기록을 분리할 프로필 키를 설정하세요. 로그인 인증이나 데이터 암호화 기능이 아닙니다. 다른 곳에서 사용하는 비밀번호를 입력하지 마세요.',
+        '.ob-step[data-step="3"] label': '프로필 키 (4자 이상, 원하는 문자)',
+        '.ob-step[data-step="4"] h2': '👤 4단계: 어떻게 불러 드릴까요?',
+        '.ob-step[data-step="4"] p': 'Astral이 부를 이름이나 별명을 입력하세요. 비워 두고 계속해도 됩니다.',
+        '.ob-step[data-step="4"] label': '이름 또는 별명',
+        '.ob-step[data-step="5"] h2': '🤖 5단계: Astral의 대화 스타일',
+        '.ob-step[data-step="5"] p': '따뜻함, 대화 속도, 답변의 상세함을 조정하세요. 사용자 지정 지침도 추가할 수 있습니다.',
+        '.ob-meter-row:nth-child(1) .ob-meter-label': '따뜻함',
+        '.ob-meter-row:nth-child(2) .ob-meter-label': '속도와 활기',
+        '.ob-meter-row:nth-child(3) .ob-meter-label': '상세함과 구체성',
+        '#ob-custom-instruction-wrap label': '사용자 지정 지침 (성격, 역할, 말투)',
+        '.ob-step[data-step="6"] h2': '🚀 6단계: 마무리 설정',
+        '.ob-step[data-step="6"] p': '기본 AI 모델과 설정 완료 후 처음 열 화면을 선택하세요.',
+        'label[for="ob-model-select"]': '기본 AI 모델',
+        '#ob-model-select option:nth-child(1)': 'Astral 3.5 Flash Lite (안정적, 빠름, 추천)',
+        'label[for="ob-start-mode-select"]': '설정 후 처음 열 화면',
+        '.ob-step[data-step="3"] [data-ob-prev]': '← 뒤로',
+        '.ob-step[data-step="4"] [data-ob-prev]': '← 뒤로',
+        '.ob-step[data-step="5"] [data-ob-prev]': '← 뒤로',
+        '.ob-step[data-step="6"] [data-ob-prev]': '← 뒤로',
+        '#ob-start-mode-select option[value="chat"]': '💬 채팅으로 시작',
+        '#ob-start-mode-select option[value="game"]': '🎮 게임 스튜디오로 시작',
+        'label[for="account-select"]': '저장할 프로필 (이 브라우저)',
+        '.account-note': '프로필 키는 이 기기의 브라우저에 일반 텍스트로 저장됩니다. 인증이나 암호화가 적용되지 않으므로 실제 비밀번호나 민감한 정보를 사용하지 마세요.',
+        '#remove-file': '✕ 모두 지우기',
+        '#game-view .game-config-panel > h2': '🎮 게임 설계 옵션',
+        'label[for="game-name"]': '게임 이름 (기록에 표시)',
+        'label[for="game-engine-select"]': '개발 AI 엔진 (코드 생성)',
+        '#game-engine-select option:nth-child(1)': '자동 (Qwen UI → Gemini → ERNIE → Gemma → GPT)',
+        '#game-engine-select option:nth-child(2)': '🌌 Gemini (단독 사용, 장편·복잡한 게임용)',
+        '#game-engine-select option:nth-child(3)': '🌐 OpenRouter (다중 모델 및 대체 모델 지원)',
+        '#game-engine-select option:nth-child(4)': '🌐 OpenRouter - Gemma 4 31B (무료)',
+        '#game-engine-select option:nth-child(5)': '⚡ OpenRouter - Gemma 4 26B A4B (무료)',
+        '#game-engine-select option:nth-child(6)': '⚡ ERNIE-5.5-Flash-Preview (미리 보기 모델)',
+        '#game-engine-select option:nth-child(7)': '🧠 Groq - GPT-OSS 120B (대형 모델, 빠른 추론)',
+        '#game-engine-select option:nth-child(8)': '⚡ Groq - Qwen 3.8 27B (1,000자 미만 미니 게임)',
+        '#exit-pseudo-fullscreen-btn': '✕ 전체 화면 종료',
+        'label[for="game-genre"]': '게임 장르',
+        '#game-genre option:nth-child(1)': '액션 / 플랫폼',
+        '#game-genre option:nth-child(2)': '슈팅',
+        '#game-genre option:nth-child(3)': '리듬 / 타이밍',
+        '#game-genre option:nth-child(4)': '퍼즐 / 두뇌 게임',
+        '#game-genre option:nth-child(5)': '회피 / 생존',
+        '#game-genre option:nth-child(6)': '클리커 / 방치형',
+        '#game-genre option:nth-child(7)': '직접 지정',
+        'label[for="game-style"]': '디자인 및 배경',
+        '#game-style option:nth-child(1)': '네온 사이버펑크',
+        '#game-style option:nth-child(2)': '레트로 아케이드',
+        '#game-style option:nth-child(3)': '팝 파스텔',
+        '#game-style option:nth-child(4)': '심플 미니멀',
+        'label[for="game-content"]': '게임 내용 및 규칙 (자유롭게 입력)',
+        'label[for="game-controls"]': '조작 방법, 난이도 및 기타 설정',
+        '#generate-game-btn': '✨ 게임 만들기',
+        '#game-view .studio-history-header > span': '📜 게임 기록',
+        '#clear-game-history-btn': '모두 삭제',
+        '#tab-play-btn': '▶ 플레이',
+        '#tab-code-btn': '💻 코드',
+        '#recreate-game-btn': '🔄 다시 만들기',
+        '#copy-code-btn': '📋 코드 복사',
+        '#fullscreen-btn': '⛶ 전체 화면',
+        '#game-loading-overlay > div:nth-child(2)': '게임을 만드는 중...',
+        '#game-loading-overlay > div:nth-child(3)': 'Astral AI가 코드를 작성하고 있습니다',
+        '#image-view .game-config-panel > h2': '🎨 이미지 스튜디오',
+        'label[for="image-model-select"]': '이미지 생성 모델',
+        '#image-model-select option:nth-child(1)': '⚡ FLUX.2 Klein 4B (초고속 생성)',
+        '#image-model-select option:nth-child(2)': '✨ FLUX.2 Dev (고화질, 사실적인 표현)',
+        '#image-model-select option:nth-child(3)': '🎨 Lucid Origin (일러스트 및 아트 특화)',
+        '#image-model-select option:nth-child(4)': '🚀 FLUX.1 Schnell (인기 모델, 균형 잡힌 성능)',
+        'label[for="image-style-select"]': '그림 스타일',
+        '#image-style-select option[value=""]': '스타일 없음 (프롬프트 따름)',
+        '#image-style-select option:nth-child(2)': '애니메이션 / 일러스트',
+        '#image-style-select option:nth-child(3)': '실사 사진',
+        '#image-style-select option:nth-child(4)': '사이버펑크 네온',
+        '#image-style-select option:nth-child(5)': '픽셀 아트 / 레트로',
+        'label[for="image-prompt-input"]': '만들 이미지 설명',
+        '#generate-image-btn': '🎨 이미지 생성',
+        '#image-view .studio-history-header > span': '📜 이미지 기록',
+        '#clear-image-history-btn': '모두 삭제',
+        '#image-view .workspace-toolbar > span': '🖼️ 미리 보기',
+        '#download-image-btn': '💾 이미지 저장',
+        '#image-loading-overlay > div:nth-child(2)': '이미지를 생성하는 중...',
+        '#image-loading-overlay > div:nth-child(3)': 'Astral AI가 캔버스에 그림을 그리고 있습니다',
+        '#image-placeholder h3': 'Astral 이미지 스튜디오',
+        '#image-placeholder p': '왼쪽 패널에서 모델을 선택하고 이미지 내용을 입력한 뒤 “🎨 이미지 생성”을 누르세요.',
+        '#music-view .game-config-panel > h2': '🎵 음악 및 효과음 스튜디오',
+        'label[for="music-type-select"]': '제작 유형',
+        '#music-type-select option:nth-child(1)': '🎼 배경 음악 (반복되는 멜로디)',
+        '#music-type-select option:nth-child(2)': '🔊 효과음 (점프, 폭발 등)',
+        'label[for="music-style-select"]': '장르 및 음색',
+        '#music-style-select option:nth-child(1)': '👾 8비트 레트로 게임',
+        '#music-style-select option:nth-child(2)': '🌃 사이버펑크 전자 음악',
+        '#music-style-select option:nth-child(3)': '✨ 밝은 팝',
+        '#music-style-select option:nth-child(4)': '🔥 긴박하고 빠른 보스전',
+        '#music-style-select option:nth-child(5)': '🌌 몽환적인 앰비언트',
+        'label[for="music-prompt-input"]': '만들 소리나 음악 설명',
+        '#generate-music-btn': '🎵 사운드 생성',
+        '#music-view .studio-history-header > span': '📜 사운드 기록',
+        '#clear-music-history-btn': '모두 삭제',
+        '#music-view .workspace-toolbar > span': '🎧 사운드 플레이어 및 코드',
+        '#play-music-btn': '▶ 재생',
+        '#stop-music-btn': '⏹ 중지',
+        '#copy-music-code-btn': '📋 JS 코드 복사',
+        '#music-loading-overlay > div:nth-child(2)': '사운드를 작곡하는 중...',
+        '#music-loading-overlay > div:nth-child(3)': 'Astral AI가 Web Audio 파형 프로그램을 만들고 있습니다',
+        '#music-placeholder h3': 'Astral 사운드 스튜디오',
+        '#music-placeholder p': '왼쪽 패널에서 유형과 사운드를 설명한 뒤 “🎵 사운드 생성”을 누르세요.<br>생성된 음악과 효과음을 미리 듣고 게임용 JavaScript 코드도 복사할 수 있습니다!',
+        '#music-code-hint': '참고: 아래 코드를 복사해 게임 스튜디오에 붙여 넣으면 게임에 사운드를 추가할 수 있습니다.',
+        '#history-pin-btn': '📍 고정',
+        '#history-rename-btn': '✏️ 이름 변경',
+        '#history-delete-btn': '🗑️ 삭제',
+        '#rename-modal-title': '채팅 이름 변경',
+        '#rename-cancel-btn': '취소',
+        '#rename-confirm-btn': '이름 변경',
+        '#delete-modal-title': '이 채팅을 삭제할까요?',
+        '.history-modal-sub': '채팅이 영구 삭제되며 복원할 수 없습니다.',
+        '#delete-cancel-btn': '취소',
+        '#delete-confirm-btn': '삭제'
+    },
+    attrs: {
+        '#ob-password-input:placeholder': '예: myastral2026',
+        '#ob-username-input:placeholder': '예: 민수 / 지수',
+        '#ob-custom-instruction:placeholder': '예: 게임 개발 파트너가 되어 아이디어를 함께 내고 버그 해결을 도와주세요.',
+        '#ob-slider-warmth:aria-label': '따뜻함',
+        '#ob-slider-tempo:aria-label': '속도와 활기',
+        '#ob-slider-detail:aria-label': '상세함과 구체성',
+        '#sidebar-toggle-btn:title': '사이드바 전환',
+        '#header-model-select:title': '모델',
+        '#talk-quick-buttons:aria-label': '대화 스타일 빠른 선택',
+        '#talk-style-select:aria-label': '대화 스타일 선택',
+        '.file-btn-label:title': '파일 선택',
+        '#user-input:aria-label': '메시지 입력',
+        '#game-name:placeholder': '예: 슬라이드 어택, 퍼즐 미로',
+        '#game-content:placeholder': '예: 장애물을 점프해 피하면서 코인을 모으는 게임. 점점 속도를 높이고 점수와 재시도 버튼을 표시해 주세요!',
+        '#game-controls:placeholder': '예: 스페이스바 또는 화면 클릭으로 점프. 생명은 3개.',
+        '#clear-game-history-btn:title': '기록 모두 삭제',
+        '#recreate-game-btn:title': '게임을 처음부터 다시 만들기',
+        '#game-code-view:placeholder': '생성된 게임 HTML/JS 코드가 여기에 표시됩니다...',
+        '#image-prompt-input:placeholder': '예: 밤의 네온 불빛이 빛나는 사이버펑크 도시를 달리는 미래형 스포츠카',
+        '#clear-image-history-btn:title': '기록 모두 삭제',
+        '#music-prompt-input:placeholder': '예: 빠르고 세련된 분위기의 사이버펑크 레이싱 게임 배경 음악',
+        '#clear-music-history-btn:title': '기록 모두 삭제',
+        '#rename-history-input:placeholder': '새 이름 입력',
+        'img#generated-image-preview:alt': '생성된 이미지'
+    },
+    aiLangRule: '사용자가 다른 언어를 요청하지 않는 한 자연스럽고 친근하며 명확한 한국어로 답변하세요.'
+});
+
+registerIndexLocale('id', {
+    htmlLang: 'id',
+    pageTitle: 'Astral - Studio Multimodal & Game',
+    modeSectionTitle: '🚀 MODE',
+    modeChat: '💬 Obrolan',
+    modeGame: '🎮 Studio Game',
+    modeImage: '🎨 Studio Gambar',
+    modeMusic: '🎵 Studio Musik & Efek Suara',
+    newChat: '＋ Obrolan Baru',
+    defaultChatTitle: 'Obrolan Baru',
+    thinkingStatus: 'Sedang berpikir',
+    inputPlaceholder: 'Ketik pesan...',
+    sendTitle: 'Kirim',
+    stopTitle: 'Hentikan pembuatan respons',
+    settingsLink: '⚙️ Pengaturan',
+    obHeaderTitle: '🌌 Pengaturan Awal Astral Studio',
+    obStepIndicator: (cur, total) => `Langkah ${cur} / ${total}`,
+    obStep1Title: '🌌 Selamat datang di Astral Studio!',
+    obStep1Desc: 'Selesaikan pengaturan awal singkat. Prosesnya sekitar satu menit dan setelah ini Anda dapat langsung menggunakan studio.',
+    obStartBtn: 'Mulai →',
+    obStep2Title: '🌐 Langkah 2: Bahasa & Tema',
+    obStep2Desc: 'Pilih bahasa tampilan dan tema layar. Anda dapat mengubahnya kapan saja melalui Pengaturan.',
+    obLangLabel: 'Bahasa tampilan',
+    obThemeLabel: 'Tema',
+    obBackBtn: '← Kembali',
+    obNextBtn: 'Berikutnya →',
+    obFinishBtn: '✨ Selesaikan Pengaturan!',
+    levelLow: 'Rendah',
+    levelMid: 'Sedang',
+    levelHigh: 'Tinggi',
+    gameWelcomeTitle: 'Astral Game Studio',
+    gameWelcomeDesc: 'Atur opsi di panel kiri, lalu klik “✨ Buat Game”.<br>Game yang selesai akan dimuat di sini secara otomatis!',
+    gameStudioTitle: '🎮 Studio Game',
+    imageStudioTitle: '🎨 Studio Gambar',
+    musicStudioTitle: '🎵 Studio Musik & Efek Suara',
+    historyEmpty: 'Belum ada riwayat',
+    historyActionTitle: 'Tindakan riwayat',
+    notRegistered: '(belum terdaftar)',
+    filesSelected: '📎 File dipilih',
+    attachmentLabel: 'Lampiran',
+    attachmentUnreadable: '(tidak dapat dibaca)',
+    imagePreviewTitle: 'Pratinjau gambar',
+    imagePreviewClose: 'Tutup pratinjau gambar',
+    imagePreviewOpen: 'Perbesar gambar',
+    gameRuntimeErrorTitle: '⚠️ Terjadi masalah saat menjalankan game',
+    gameRuntimeErrorDetail: detail => `Terjadi kesalahan saat menjalankan kode yang dibuat. Mulai ulang pratinjau atau periksa kodenya.\nDetail: ${detail}`,
+    gameRuntimeUnresponsive: 'Game tidak merespons dan mungkin terjebak dalam loop yang berjalan terlalu lama. Mulai ulang pratinjau atau periksa kodenya. Jika seluruh halaman macet, muat ulang tab browser.',
+    gameRuntimeRestart: 'Mulai ulang pratinjau',
+    gameRuntimeShowCode: 'Lihat kode',
+    musicRuntimeTimeout: '⚠️ Kode audio tidak merespons dan mungkin terjebak dalam loop. Hentikan pemutaran, periksa kode, lalu coba lagi.',
+    musicAudioCodeFailed: 'Kode audio tidak dapat dijalankan.',
+    musicAudioApiUnavailable: 'Web Audio tidak tersedia di browser ini.',
+    musicAudioStartFailed: 'Audio tidak dapat dimulai.',
+    musicAudioTimerLimit: 'Kode yang dibuat menggunakan terlalu banyak timer. Periksa kodenya.',
+    musicAudioTimerCallbackInvalid: 'Callback timer pada kode audio tidak valid. Periksa kodenya.',
+    historyPin: '📍 Sematkan',
+    historyUnpin: '📌 Lepas sematan',
+    talkStyleAssistant: '🧠 Asisten',
+    talkStyleChat: '💬 Obrolan santai',
+    talkStyleCreative: '🎮 Rekan kreatif',
+    talkStyleCreativeShort: '🎮 Kreatif',
+    talkStyleConcise: '⚡ Ringkasan cepat',
+    talkStyleConciseShort: '⚡ Singkat',
+    musicStatusStopped: '⏹ Berhenti (tekan “▶ Putar” untuk mendengarkan lagi)',
+    musicStatusPlaying: '🔊 Memutar...',
+    musicStatusStarting: '🔊 Memulai audio...',
+    musicStatusReady: '✅ Suara siap! Tekan “▶ Putar” di atas untuk mendengarkan',
+    musicCodeHint: 'Catatan: Salin kode di bawah dan tempelkan ke Studio Game untuk menambahkan suara ke game Anda.',
+    chatWelcome: 'Halo! Saya Astral AI, yang dikembangkan berdasarkan Google Gemini. Ada yang bisa saya bantu?',
+    newRoomWelcome: 'Selamat datang di ruang obrolan baru! Ketik pesan untuk memulai.',
+    noChatTitle: 'Tanpa judul',
+    welcomeGreetingName: name => name ? `${name}, ` : '',
+    onboardingWelcome: greeting => `${greeting}selamat datang di Astral Studio! Pengaturan selesai. Silakan mengobrol, membuat game atau gambar, maupun membuat musik kapan saja!`,
+    copyComplete: '✅ Berhasil disalin!',
+    messages: {
+        rateLimited: seconds => `⚠️ Anda mengirim pesan terlalu cepat. Tunggu sekitar ${seconds} detik sebelum mencoba lagi.`,
+        describeMore: 'Terjadi kesalahan.\nMohon berikan penjelasan yang lebih spesifik dan terperinci!',
+        responseMalformed: text => `⚠️ Respons server kehabisan waktu atau formatnya tidak valid (${text.slice(0, 120)}).`,
+        groqApiError: text => `Kesalahan API Groq:\n${text}`,
+        groqTruncated: 'Keluaran Groq terpotong karena batas token. Silakan coba lagi.',
+        apiError: text => `Kesalahan API: ${text}`,
+        geminiTruncated: 'Keluaran Gemini terpotong karena batas token. Persingkat prompt atau coba lagi.',
+        gameHtmlInvalid: '⚠️ AI mengembalikan HTML yang tidak valid atau belum lengkap. Periksa respons di tab “💻 Kode”.',
+        gameHistorySaveFailed: 'Game berhasil dibuat, tetapi riwayatnya tidak dapat disimpan. Periksa penyimpanan browser Anda.',
+        gameGenerationError: text => `Terjadi kesalahan jaringan atau pembuatan kode.\n${text}`,
+        regenerateGameConfirm: 'Buang game saat ini dan buat ulang kodenya dari awal?',
+        accountRequired: 'Tidak ada profil untuk menyimpan obrolan. Daftarkan profil di pengaturan awal.',
+        missingGameCode: 'Tidak ada kode game untuk disalin. Buat game terlebih dahulu.',
+        clipboardPermission: 'Kode tidak dapat disalin. Periksa izin browser Anda.',
+        gameRequired: 'Buat game terlebih dahulu.',
+        imagePromptRequired: 'Jelaskan gambar yang ingin Anda buat.',
+        imageHistorySaveFailed: 'Gambar berhasil dibuat, tetapi riwayatnya tidak dapat disimpan. Periksa penyimpanan browser Anda.',
+        imageUnexpectedError: text => text || 'Terjadi kesalahan tak terduga saat membuat gambar.',
+        musicPromptRequired: 'Jelaskan musik atau efek suara yang ingin Anda buat.',
+        musicApiError: text => `Kesalahan API: ${text}`,
+        musicTruncated: 'Kode musik terpotong karena batas keluaran. Persingkat prompt atau coba lagi.',
+        musicInvalidCode: 'AI tidak mengembalikan respons kode musik yang valid.',
+        musicHistorySaveFailed: 'Musik berhasil dibuat, tetapi riwayatnya tidak dapat disimpan. Periksa penyimpanan browser Anda.',
+        emptyResponse: 'Respons AI kosong. Silakan coba lagi.',
+        networkError: 'Terjadi kesalahan jaringan.',
+        copyFailed: 'Gagal menyalin.',
+        deleteGameHistoryConfirm: 'Hapus semua riwayat game?',
+        deleteImageHistoryConfirm: 'Hapus semua riwayat gambar?',
+        deleteMusicHistoryConfirm: 'Hapus semua riwayat musik dan efek suara?',
+        profileKeyTooShort: '⚠️ Kunci profil harus terdiri dari setidaknya 4 karakter.',
+        videoCountLimit: count => `Anda dapat mengirim hingga ${count} video sekaligus.`,
+        videoFileTooLarge: (limit, size) => `Ukuran video ini terlalu besar (batas: ${limit} MiB). ${size}`,
+        videoBatchTooLarge: (limit, size) => `Total ukuran video melebihi batas per pengiriman (${limit}). ${size}`,
+        videoMinuteCountLimit: count => `Anda dapat mengirim hingga ${count} video per menit.`,
+        videoMinuteSizeLimit: (limit, size) => `Ukuran video per menit melebihi batas (${limit}). ${size}`,
+        photoCountLimit: count => `Anda dapat mengirim hingga ${count} foto sekaligus.`,
+        photoFileTooLarge: size => `Ukuran foto ini terlalu besar. ${size}`,
+        photoMinuteCountLimit: count => `Anda dapat mengirim hingga ${count} foto per menit.`,
+        photoMinuteSizeLimit: (limit, size) => `Ukuran foto per menit melebihi batas (${limit}). ${size}`,
+        dailyMediaLimit: 'Anda telah melampaui batas pengiriman harian. Batas direset setiap hari pukul 03.00.',
+        retryTitle: 'Hanya respons terbaru yang dapat dibuat ulang',
+        legacyAttachmentMigrationFailed: 'Lampiran lama tidak dapat dipindahkan ke penyimpanan. Gambar lama mungkin masih terlihat, tetapi bisa jadi tidak tersedia setelah halaman dimuat ulang.',
+        attachmentDisplayFailed: 'Lampiran tidak dapat ditampilkan.',
+        generationStopped: 'Pembuatan respons dihentikan. Respons asli tetap disimpan.',
+        regenerateResponseFailed: 'Respons tidak dapat dibuat ulang. Respons asli tetap disimpan.',
+        originalResponseKept: 'Respons asli tetap disimpan.',
+        conversationSaveFailed: 'Detail kesalahan tidak dapat disimpan ke riwayat obrolan.',
+        musicPlaybackError: text => `Kode audio gagal dijalankan: ${text}. Periksa kodenya lalu coba putar lagi.`,
+        musicStartError: text => text || 'Audio tidak dapat dimulai.',
+        musicIframeTitle: 'Lingkungan pemutaran audio terpisah',
+        fileReadFailed: 'File tidak dapat dibaca.',
+        responseTimeout: 'Waktu respons habis (tidak ada balasan dalam 120 detik).',
+        setupSaveFailed: 'Pengaturan awal tidak dapat disimpan. Periksa penyimpanan browser Anda.',
+        setupRefreshFailed: 'Pengaturan berhasil disimpan, tetapi halaman tidak dapat dimuat ulang. Muat ulang halaman secara manual.'
+    },
+    ui: {
+        '.ob-feature-item:nth-child(1) strong': '💬 Multi-obrolan',
+        '.ob-feature-item:nth-child(1) span': 'Beralih antara asisten dan obrolan santai dengan satu klik',
+        '.ob-feature-item:nth-child(2) strong': '🎮 Studio Game',
+        '.ob-feature-item:nth-child(2) span': 'Buat game browser secara otomatis dan langsung mainkan',
+        '.ob-feature-item:nth-child(3) strong': '🎨 Studio Gambar',
+        '.ob-feature-item:nth-child(3) span': 'Buat ilustrasi beresolusi tinggi dari prompt',
+        '.ob-feature-item:nth-child(4) strong': '🎵 Musik & Efek Suara',
+        '.ob-feature-item:nth-child(4) span': 'Buat musik latar dan efek suara Web Audio secara langsung',
+        '#ob-theme-system': '🖥️ Sistem',
+        '#ob-theme-light': '☀️ Terang',
+        '#ob-theme-dark': '🌙 Gelap',
+        '.ob-step[data-step="3"] h2': '🔑 Langkah 3: Buat Profil',
+        '.ob-step[data-step="3"] p': 'Atur kunci profil untuk memisahkan riwayat di browser ini. Ini bukan autentikasi login atau enkripsi data. Jangan masukkan kata sandi yang Anda gunakan di tempat lain.',
+        '.ob-step[data-step="3"] label': 'Kunci profil (minimal 4 karakter, bebas)',
+        '.ob-step[data-step="4"] h2': '👤 Langkah 4: Nama Panggilan Anda',
+        '.ob-step[data-step="4"] p': 'Masukkan nama atau nama panggilan yang akan digunakan Astral untuk menyapa Anda. Anda juga dapat membiarkannya kosong.',
+        '.ob-step[data-step="4"] label': 'Nama atau nama panggilan Anda',
+        '.ob-step[data-step="5"] h2': '🤖 Langkah 5: Gaya Astral',
+        '.ob-step[data-step="5"] p': 'Atur kehangatan, tempo percakapan, dan detail jawaban. Anda juga dapat menambahkan instruksi khusus.',
+        '.ob-meter-row:nth-child(1) .ob-meter-label': 'Kehangatan',
+        '.ob-meter-row:nth-child(2) .ob-meter-label': 'Tempo & Energi',
+        '.ob-meter-row:nth-child(3) .ob-meter-label': 'Detail & Kekhususan',
+        '#ob-custom-instruction-wrap label': 'Instruksi khusus (kepribadian, peran, atau gaya bicara)',
+        '.ob-step[data-step="6"] h2': '🚀 Langkah 6: Pengaturan Akhir',
+        '.ob-step[data-step="6"] p': 'Pilih model AI utama dan halaman yang akan dibuka pertama kali setelah pengaturan selesai.',
+        'label[for="ob-model-select"]': 'Model AI utama',
+        '#ob-model-select option:nth-child(1)': 'Astral 3.5 Flash Lite (stabil, cepat, direkomendasikan)',
+        'label[for="ob-start-mode-select"]': 'Halaman yang dibuka setelah pengaturan',
+        '.ob-step[data-step="3"] [data-ob-prev]': '← Kembali',
+        '.ob-step[data-step="4"] [data-ob-prev]': '← Kembali',
+        '.ob-step[data-step="5"] [data-ob-prev]': '← Kembali',
+        '.ob-step[data-step="6"] [data-ob-prev]': '← Kembali',
+        '#ob-start-mode-select option[value="chat"]': '💬 Mulai dengan Obrolan',
+        '#ob-start-mode-select option[value="game"]': '🎮 Mulai dengan Studio Game',
+        'label[for="account-select"]': 'Simpan ke profil (di browser ini)',
+        '.account-note': 'Kunci profil disimpan sebagai teks biasa di browser perangkat ini. Tidak ada autentikasi atau enkripsi; jangan gunakan kata sandi asli atau informasi sensitif.',
+        '#remove-file': '✕ Hapus semua',
+        '#game-view .game-config-panel > h2': '🎮 Opsi Desain Game',
+        'label[for="game-name"]': 'Nama game (ditampilkan di riwayat)',
+        'label[for="game-engine-select"]': 'Mesin AI pengembangan (pembuatan kode)',
+        '#game-engine-select option:nth-child(1)': 'Otomatis (Qwen UI → Gemini → ERNIE → Gemma → GPT)',
+        '#game-engine-select option:nth-child(2)': '🌌 Gemini (mandiri, untuk game panjang dan kompleks)',
+        '#game-engine-select option:nth-child(3)': '🌐 OpenRouter (multi-model dengan model cadangan)',
+        '#game-engine-select option:nth-child(4)': '🌐 OpenRouter - Gemma 4 31B (gratis)',
+        '#game-engine-select option:nth-child(5)': '⚡ OpenRouter - Gemma 4 26B A4B (gratis)',
+        '#game-engine-select option:nth-child(6)': '⚡ ERNIE-5.5-Flash-Preview (model pratinjau)',
+        '#game-engine-select option:nth-child(7)': '🧠 Groq - GPT-OSS 120B (model besar, inferensi cepat)',
+        '#game-engine-select option:nth-child(8)': '⚡ Groq - Qwen 3.8 27B (mini-game di bawah 1.000 karakter)',
+        '#exit-pseudo-fullscreen-btn': '✕ Keluar dari layar penuh',
+        'label[for="game-genre"]': 'Genre game',
+        '#game-genre option:nth-child(1)': 'Aksi / Platformer',
+        '#game-genre option:nth-child(2)': 'Tembak-menembak',
+        '#game-genre option:nth-child(3)': 'Ritme / Ketepatan waktu',
+        '#game-genre option:nth-child(4)': 'Teka-teki / Asah otak',
+        '#game-genre option:nth-child(5)': 'Menghindar / Bertahan hidup',
+        '#game-genre option:nth-child(6)': 'Klik / Idle',
+        '#game-genre option:nth-child(7)': 'Kustom',
+        'label[for="game-style"]': 'Desain & latar',
+        '#game-style option:nth-child(1)': 'Neon Cyberpunk',
+        '#game-style option:nth-child(2)': 'Arkade Retro',
+        '#game-style option:nth-child(3)': 'Pop Pastel',
+        '#game-style option:nth-child(4)': 'Minimalis Sederhana',
+        'label[for="game-content"]': 'Konten & aturan game (deskripsi bebas)',
+        'label[for="game-controls"]': 'Kontrol, tingkat kesulitan, dan pengaturan lainnya',
+        '#generate-game-btn': '✨ Buat Game',
+        '#game-view .studio-history-header > span': '📜 Riwayat Game',
+        '#clear-game-history-btn': 'Hapus Semua',
+        '#tab-play-btn': '▶ Mainkan',
+        '#tab-code-btn': '💻 Kode',
+        '#recreate-game-btn': '🔄 Buat Ulang',
+        '#copy-code-btn': '📋 Salin Kode',
+        '#fullscreen-btn': '⛶ Layar Penuh',
+        '#game-loading-overlay > div:nth-child(2)': 'Membuat game...',
+        '#game-loading-overlay > div:nth-child(3)': 'Astral AI sedang menulis kode',
+        '#image-view .game-config-panel > h2': '🎨 Studio Gambar',
+        'label[for="image-model-select"]': 'Model pembuat gambar',
+        '#image-model-select option:nth-child(1)': '⚡ FLUX.2 Klein 4B (pembuatan super cepat)',
+        '#image-model-select option:nth-child(2)': '✨ FLUX.2 Dev (detail tinggi, realistis)',
+        '#image-model-select option:nth-child(3)': '🎨 Lucid Origin (khusus ilustrasi dan seni)',
+        '#image-model-select option:nth-child(4)': '🚀 FLUX.1 Schnell (populer, seimbang)',
+        'label[for="image-style-select"]': 'Gaya gambar',
+        '#image-style-select option[value=""]': 'Tanpa gaya (ikuti prompt)',
+        '#image-style-select option:nth-child(2)': 'Anime / Ilustrasi',
+        '#image-style-select option:nth-child(3)': 'Fotorealistis',
+        '#image-style-select option:nth-child(4)': 'Neon Cyberpunk',
+        '#image-style-select option:nth-child(5)': 'Seni Piksel / Retro',
+        'label[for="image-prompt-input"]': 'Jelaskan gambar yang ingin dibuat',
+        '#generate-image-btn': '🎨 Buat Gambar',
+        '#image-view .studio-history-header > span': '📜 Riwayat Gambar',
+        '#clear-image-history-btn': 'Hapus Semua',
+        '#image-view .workspace-toolbar > span': '🖼️ Pratinjau',
+        '#download-image-btn': '💾 Simpan Gambar',
+        '#image-loading-overlay > div:nth-child(2)': 'Membuat gambar...',
+        '#image-loading-overlay > div:nth-child(3)': 'Astral AI sedang melukis di kanvas',
+        '#image-placeholder h3': 'Astral Image Studio',
+        '#image-placeholder p': 'Pilih model dan jelaskan gambar di panel kiri, lalu klik “🎨 Buat Gambar”.',
+        '#music-view .game-config-panel > h2': '🎵 Studio Musik & Efek Suara',
+        'label[for="music-type-select"]': 'Jenis pembuatan',
+        '#music-type-select option:nth-child(1)': '🎼 Musik latar (melodi berulang)',
+        '#music-type-select option:nth-child(2)': '🔊 Efek suara (lompat, ledakan, dll.)',
+        'label[for="music-style-select"]': 'Genre & suara',
+        '#music-style-select option:nth-child(1)': '👾 Game retro 8-bit',
+        '#music-style-select option:nth-child(2)': '🌃 Elektronik Cyberpunk',
+        '#music-style-select option:nth-child(3)': '✨ Pop ceria',
+        '#music-style-select option:nth-child(4)': '🔥 Pertarungan bos yang intens dan cepat',
+        '#music-style-select option:nth-child(5)': '🌌 Ambient yang dreamy',
+        'label[for="music-prompt-input"]': 'Jelaskan suara atau musik yang diinginkan',
+        '#generate-music-btn': '🎵 Buat Suara',
+        '#music-view .studio-history-header > span': '📜 Riwayat Suara',
+        '#clear-music-history-btn': 'Hapus Semua',
+        '#music-view .workspace-toolbar > span': '🎧 Pemutar & Kode Suara',
+        '#play-music-btn': '▶ Putar',
+        '#stop-music-btn': '⏹ Hentikan',
+        '#copy-music-code-btn': '📋 Salin Kode JS',
+        '#music-loading-overlay > div:nth-child(2)': 'Menyusun suara...',
+        '#music-loading-overlay > div:nth-child(3)': 'Astral AI sedang membuat program gelombang Web Audio',
+        '#music-placeholder h3': 'Astral Sound Studio',
+        '#music-placeholder p': 'Pilih jenis dan jelaskan suara di panel kiri, lalu klik “🎵 Buat Suara”.<br>Anda dapat mendengarkan musik dan efek suara yang dibuat serta menyalin JavaScript untuk game Anda!',
+        '#music-code-hint': 'Catatan: Salin kode di bawah dan tempelkan ke Studio Game untuk menambahkan suara ke game Anda.',
+        '#history-pin-btn': '📍 Sematkan',
+        '#history-rename-btn': '✏️ Ganti Nama',
+        '#history-delete-btn': '🗑️ Hapus',
+        '#rename-modal-title': 'Ganti Nama Obrolan',
+        '#rename-cancel-btn': 'Batal',
+        '#rename-confirm-btn': 'Ganti Nama',
+        '#delete-modal-title': 'Hapus obrolan ini?',
+        '.history-modal-sub': 'Obrolan ini akan dihapus permanen dan tidak dapat dipulihkan.',
+        '#delete-cancel-btn': 'Batal',
+        '#delete-confirm-btn': 'Hapus'
+    },
+    attrs: {
+        '#ob-password-input:placeholder': 'Contoh: myastral2026',
+        '#ob-username-input:placeholder': 'Contoh: Budi / Sari',
+        '#ob-custom-instruction:placeholder': 'Contoh: Jadilah rekan pengembangan game saya dan bantu bertukar ide atau mengatasi bug.',
+        '#ob-slider-warmth:aria-label': 'Kehangatan',
+        '#ob-slider-tempo:aria-label': 'Tempo dan energi',
+        '#ob-slider-detail:aria-label': 'Detail dan kekhususan',
+        '#sidebar-toggle-btn:title': 'Alihkan bilah samping',
+        '#header-model-select:title': 'Model',
+        '#talk-quick-buttons:aria-label': 'Pilihan cepat gaya obrolan',
+        '#talk-style-select:aria-label': 'Pilih gaya obrolan',
+        '.file-btn-label:title': 'Pilih file',
+        '#user-input:aria-label': 'Masukkan pesan',
+        '#game-name:placeholder': 'Contoh: Slide Attack, Puzzle Maze',
+        '#game-content:placeholder': 'Contoh: Kumpulkan koin sambil melompati rintangan. Tingkatkan kecepatan secara bertahap. Tampilkan skor dan tombol coba lagi!',
+        '#game-controls:placeholder': 'Contoh: Tekan Spasi atau klik layar untuk melompat. Sediakan 3 nyawa.',
+        '#clear-game-history-btn:title': 'Hapus semua riwayat',
+        '#recreate-game-btn:title': 'Buat ulang game dari awal',
+        '#game-code-view:placeholder': 'Kode HTML/JS game yang dibuat akan muncul di sini...',
+        '#image-prompt-input:placeholder': 'Contoh: Mobil sport futuristik melaju di kota cyberpunk bercahaya neon pada malam hari',
+        '#clear-image-history-btn:title': 'Hapus semua riwayat',
+        '#music-prompt-input:placeholder': 'Contoh: Musik latar game balap cyberpunk yang cepat, energik, dan keren',
+        '#clear-music-history-btn:title': 'Hapus semua riwayat',
+        '#rename-history-input:placeholder': 'Masukkan nama baru',
+        'img#generated-image-preview:alt': 'Gambar yang dibuat'
+    },
+    aiLangRule: 'Balas dengan bahasa Indonesia yang alami, ramah, dan jelas kecuali pengguna meminta bahasa lain.'
+});
+
 function normalizeLang(raw) {
     return SUPPORTED_LANGS.includes(raw) ? raw : 'ja';
 }
@@ -3797,6 +4640,67 @@ function tIndex(key, ...args) {
             ? dict.messages[key]
             : (INDEX_I18N.ja[key] !== undefined ? INDEX_I18N.ja[key] : INDEX_I18N.ja.messages[key]));
     return typeof val === 'function' ? val(...args) : val;
+}
+
+function findInitialWelcomeKey(message, accountName) {
+    if (
+        !message ||
+        message.sender !== 'ai' ||
+        Object.prototype.hasOwnProperty.call(message, 'feedback') ||
+        typeof message.text !== 'string'
+    ) return null;
+
+    const userName = (
+        localStorage.getItem('astral_user_name_' + accountName) ||
+        localStorage.getItem('astral_user_name') ||
+        ''
+    ).trim();
+
+    if (['chatWelcome', 'newRoomWelcome', 'onboardingWelcome'].includes(message.welcomeKey)) {
+        return message.welcomeKey;
+    }
+
+    for (const language of Object.values(INDEX_I18N)) {
+        if (message.text === language.chatWelcome) return 'chatWelcome';
+        if (message.text === language.newRoomWelcome) return 'newRoomWelcome';
+
+        if (typeof language.onboardingWelcome === 'function') {
+            const namedGreeting = language.welcomeGreetingName(userName);
+            if (message.text === language.onboardingWelcome(namedGreeting)) {
+                return 'onboardingWelcome';
+            }
+        }
+    }
+
+    return null;
+}
+
+function updateUnstartedChatWelcome(dict) {
+    const accountName = getCurrentAccount();
+    if (!accountName) return false;
+
+    const chats = getChats(accountName);
+    const currentChatId = getCurrentChatId(accountName);
+    const chat = chats.find(item => item.id === currentChatId);
+    if (!chat || !Array.isArray(chat.messages) || chat.messages.length !== 1) return false;
+
+    const welcomeKey = findInitialWelcomeKey(chat.messages[0], accountName);
+    if (!welcomeKey) return false;
+
+    let translatedWelcome = dict[welcomeKey];
+    if (welcomeKey === 'onboardingWelcome') {
+        const userName = (
+            localStorage.getItem('astral_user_name_' + accountName) ||
+            localStorage.getItem('astral_user_name') ||
+            ''
+        ).trim();
+        translatedWelcome = dict.onboardingWelcome(dict.welcomeGreetingName(userName));
+    }
+    if (chat.messages[0].text === translatedWelcome) return false;
+
+    chat.messages[0].text = translatedWelcome;
+    saveChats(accountName, chats);
+    return true;
 }
 
 let obSelectedLang = getCurrentLang();
@@ -3857,6 +4761,8 @@ function applyIndexLanguage() {
     const dict = INDEX_I18N[lang] || INDEX_I18N.ja;
     obSelectedLang = lang;
     document.documentElement.lang = dict.htmlLang;
+    document.title = dict.pageTitle || 'Astral - Multimodal & Game Studio';
+    const updatedWelcome = updateUnstartedChatWelcome(dict);
 
     Object.entries(dict.ui || {}).forEach(([selector, text]) => {
         const element = document.querySelector(selector);
@@ -3912,6 +4818,7 @@ function applyIndexLanguage() {
     renderSendButtonState(isGeneratingChat);
     renderHistory();
     renderAllStudioHistories();
+    if (updatedWelcome) loadCurrentChatMessages();
     if (fileNameDisplay && (!fileInput || fileInput.files.length === 0)) {
         fileNameDisplay.textContent = tIndex('filesSelected');
     }
@@ -3967,6 +4874,9 @@ window.addEventListener('pageshow', () => {
         const musicView = document.getElementById('music-view');
 
         const chatMessages = document.getElementById('chat-messages');
+        const chatImagePreview = document.getElementById('chat-image-preview');
+        const chatImagePreviewImage = document.getElementById('chat-image-preview-image');
+        const chatImagePreviewClose = document.getElementById('chat-image-preview-close');
         const userInput = document.getElementById('user-input');
         const sendBtn = document.getElementById('send-btn');
         const fileInput = document.getElementById('file-input');
@@ -3976,6 +4886,59 @@ window.addEventListener('pageshow', () => {
         const accountSelect = document.getElementById('account-select');
         const newChatBtn = document.getElementById('new-chat-btn');
         const historyList = document.getElementById('history-list');
+
+        let chatImagePreviewTrigger = null;
+        function openChatImagePreview(image) {
+            chatImagePreviewTrigger = image;
+            chatImagePreviewImage.src = image.currentSrc || image.src;
+            chatImagePreviewImage.alt = image.alt;
+            chatImagePreview.setAttribute('aria-label', image.alt || tIndex('imagePreviewTitle'));
+            chatImagePreviewClose.setAttribute('aria-label', tIndex('imagePreviewClose'));
+            chatImagePreview.setAttribute('aria-hidden', 'false');
+            chatImagePreview.classList.add('open');
+            document.body.classList.add('chat-image-preview-open');
+            chatImagePreviewClose.focus();
+        }
+
+        function closeChatImagePreview() {
+            if (!chatImagePreview.classList.contains('open')) return;
+            chatImagePreview.classList.remove('open');
+            chatImagePreview.setAttribute('aria-hidden', 'true');
+            document.body.classList.remove('chat-image-preview-open');
+            chatImagePreviewImage.removeAttribute('src');
+            if (chatImagePreviewTrigger?.isConnected) chatImagePreviewTrigger.focus();
+            chatImagePreviewTrigger = null;
+        }
+
+        function makeChatImagePreviewable(image) {
+            image.tabIndex = 0;
+            image.setAttribute('role', 'button');
+            image.setAttribute(
+                'aria-label',
+                `${image.alt || tIndex('imagePreviewTitle')} - ${tIndex('imagePreviewOpen')}`
+            );
+            image.addEventListener('click', () => openChatImagePreview(image));
+            image.addEventListener('keydown', event => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    openChatImagePreview(image);
+                }
+            });
+        }
+
+        chatImagePreviewClose.addEventListener('click', closeChatImagePreview);
+        chatImagePreview.addEventListener('click', event => {
+            if (event.target === chatImagePreview) closeChatImagePreview();
+        });
+        document.addEventListener('keydown', event => {
+            if (!chatImagePreview.classList.contains('open')) return;
+            if (event.key === 'Escape') {
+                closeChatImagePreview();
+            } else if (event.key === 'Tab') {
+                event.preventDefault();
+                chatImagePreviewClose.focus();
+            }
+        });
 
         const gameGenre = document.getElementById('game-genre');
         const gameStyle = document.getElementById('game-style');
@@ -3987,6 +4950,11 @@ window.addEventListener('pageshow', () => {
         const tabPlayBtn = document.getElementById('tab-play-btn');
         const tabCodeBtn = document.getElementById('tab-code-btn');
         const gamePreviewFrame = document.getElementById('game-preview-frame');
+        const gameRuntimeErrorPanel = document.getElementById('game-runtime-error-panel');
+        const gameRuntimeErrorTitle = document.getElementById('game-runtime-error-title');
+        const gameRuntimeErrorDetail = document.getElementById('game-runtime-error-detail');
+        const gameRuntimeShowCodeBtn = document.getElementById('game-runtime-show-code-btn');
+        const gameRuntimeRestartBtn = document.getElementById('game-runtime-restart-btn');
         const gameCodeView = document.getElementById('game-code-view');
         const recreateGameBtn = document.getElementById('recreate-game-btn');
         const copyCodeBtn = document.getElementById('copy-code-btn');
@@ -4193,8 +5161,8 @@ window.addEventListener('pageshow', () => {
             perFileBytes: 90 * 1024 * 1024,
             perSendOrMinuteBytes: 2 * 90 * 1024 * 1024,
             perMinuteCount: 2,
-            perDayCount: 100,
-            perDayBytes: 1500 * 1024 * 1024,
+            perDayCount: 30,
+            perDayBytes: 800 * 1024 * 1024,
             resetHourJst: 3
         };
         const VIDEO_USAGE_STORAGE_KEY = 'astral_video_usage_v1';
@@ -4311,6 +5279,129 @@ window.addEventListener('pageshow', () => {
         }
 
         let currentGeneratedGameCode = "";
+        let gamePreviewWatchdogId = null;
+        let gamePreviewLastPongAt = 0;
+        let gamePreviewRunToken = 0;
+
+        function stopGamePreviewWatchdog() {
+            if (gamePreviewWatchdogId !== null) {
+                clearInterval(gamePreviewWatchdogId);
+                gamePreviewWatchdogId = null;
+            }
+        }
+
+        function showGameRuntimeError(detail, unresponsive = false) {
+            stopGamePreviewWatchdog();
+            if (document.fullscreenElement === gamePreviewFrame && document.exitFullscreen) {
+                document.exitFullscreen().catch(error => {
+                    console.warn('Could not exit game fullscreen after a runtime error:', error);
+                });
+            }
+            gameRuntimeErrorTitle.textContent = tIndex('gameRuntimeErrorTitle');
+            gameRuntimeErrorDetail.textContent = unresponsive
+                ? tIndex('gameRuntimeUnresponsive')
+                : tIndex('gameRuntimeErrorDetail', String(detail || tIndex('gameRuntimeErrorTitle')).slice(0, 240));
+            gameRuntimeShowCodeBtn.textContent = tIndex('gameRuntimeShowCode');
+            gameRuntimeRestartBtn.textContent = tIndex('gameRuntimeRestart');
+            gameRuntimeErrorPanel.hidden = false;
+            if (gameView.style.display !== 'none') switchWorkspaceTab('play');
+        }
+
+        function addGameRuntimeReporter(html, runToken) {
+            const reporter = `<script>
+(() => {
+    let hasReportedError = false;
+    const report = error => {
+        if (hasReportedError) return;
+        hasReportedError = true;
+        let message = '';
+        try {
+            message = error instanceof Error ? error.message : String(error || '');
+        } catch (_) {
+            message = '';
+        }
+        parent.postMessage({
+            type: 'astral-game-runtime-error',
+            runToken: ${runToken},
+            message: message.slice(0, 240)
+        }, '*');
+    };
+    window.addEventListener('error', event => report(event.error || event.message || 'Script error'));
+    window.addEventListener('unhandledrejection', event => report(event.reason));
+    window.addEventListener('message', event => {
+        if (event.source !== parent || event.data?.type !== 'astral-game-watchdog-ping' ||
+            event.data.runToken !== ${runToken}) return;
+        parent.postMessage({ type: 'astral-game-watchdog-pong', runToken: ${runToken} }, '*');
+    });
+})();
+<\/script>`;
+
+            const firstScript = /<script\b/i.exec(html);
+            const headStart = /<head\b[^>]*>/i.exec(html);
+            if (headStart && (!firstScript || firstScript.index >= headStart.index + headStart[0].length)) {
+                const insertAt = headStart.index + headStart[0].length;
+                return html.slice(0, insertAt) + reporter + html.slice(insertAt);
+            }
+            if (firstScript) {
+                return html.slice(0, firstScript.index) + reporter + html.slice(firstScript.index);
+            }
+            const bodyStart = /<body\b[^>]*>/i.exec(html);
+            if (bodyStart) {
+                const insertAt = bodyStart.index + bodyStart[0].length;
+                return html.slice(0, insertAt) + reporter + html.slice(insertAt);
+            }
+            return html.replace(/<\/html\s*>/i, reporter + '</html>');
+        }
+
+        function loadGamePreview(html) {
+            stopGamePreviewWatchdog();
+            gameRuntimeErrorPanel.hidden = true;
+            const runToken = ++gamePreviewRunToken;
+            gamePreviewLastPongAt = Date.now();
+            gamePreviewFrame.srcdoc = addGameRuntimeReporter(html, runToken);
+            gamePreviewWatchdogId = window.setInterval(() => {
+                if (
+                    document.visibilityState === 'hidden' ||
+                    gameView.style.display === 'none' ||
+                    gamePreviewFrame.style.display === 'none'
+                ) {
+                    gamePreviewLastPongAt = Date.now();
+                    return;
+                }
+                if (Date.now() - gamePreviewLastPongAt > 10000) {
+                    stopGamePreviewWatchdog();
+                    gamePreviewRunToken++;
+                    gamePreviewFrame.srcdoc = '';
+                    showGameRuntimeError('', true);
+                    return;
+                }
+                gamePreviewFrame.contentWindow?.postMessage({
+                    type: 'astral-game-watchdog-ping',
+                    runToken
+                }, '*');
+            }, 1000);
+        }
+
+        window.addEventListener('message', event => {
+            if (event.source !== gamePreviewFrame.contentWindow || !event.data ||
+                event.data.runToken !== gamePreviewRunToken) return;
+            if (event.data.type === 'astral-game-watchdog-pong') {
+                gamePreviewLastPongAt = Date.now();
+            } else if (event.data.type === 'astral-game-runtime-error') {
+                showGameRuntimeError(event.data.message);
+            }
+        });
+
+        gameRuntimeShowCodeBtn.addEventListener('click', () => {
+            gameRuntimeErrorPanel.hidden = true;
+            switchWorkspaceTab('code');
+            gameCodeView.focus();
+        });
+        gameRuntimeRestartBtn.addEventListener('click', () => {
+            if (!currentGeneratedGameCode) return;
+            switchWorkspaceTab('play');
+            loadGamePreview(currentGeneratedGameCode);
+        });
 
         // あなたのCloudflare Workers URL
         const WORKER_URL = 'https://astral-api-proxy.thithuthuyvu868.workers.dev';
@@ -4787,7 +5878,7 @@ if (!isCompleteGameHtml(cleanHtml)) {
 
         currentGeneratedGameCode = cleanHtml;
         gameCodeView.value = cleanHtml;
-        gamePreviewFrame.srcdoc = cleanHtml;
+        loadGamePreview(cleanHtml);
 
         switchWorkspaceTab('play');
         copyCodeBtn.disabled = false;
@@ -4924,7 +6015,7 @@ if (!isCompleteGameHtml(cleanHtml)) {
                 return [{
                     id: 'chat_guest',
                     title: '新しいチャット',
-                    messages: [{ sender: 'ai', text: tIndex('chatWelcome') }]
+                    messages: [{ sender: 'ai', welcomeKey: 'chatWelcome', text: tIndex('chatWelcome') }]
                 }];
             }
             const key = 'gemini_chats_' + accountName;
@@ -4947,7 +6038,7 @@ if (!isCompleteGameHtml(cleanHtml)) {
                 chats = [{
                     id: 'chat_' + Date.now(),
                     title: '新しいチャット',
-                    messages: [{ sender: 'ai', text: tIndex('chatWelcome') }]
+                    messages: [{ sender: 'ai', welcomeKey: 'chatWelcome', text: tIndex('chatWelcome') }]
                 }];
                 localStorage.setItem(key, JSON.stringify(chats));
             }
@@ -5123,6 +6214,95 @@ if (!isCompleteGameHtml(cleanHtml)) {
             localStorage.setItem('gemini_current_chat_' + accountName, chatId);
         }
 
+        function cleanupUnansweredChatMessages(accountName) {
+            if (!accountName) return;
+            const chats = getChats(accountName);
+            const attachmentIdsToDelete = new Set();
+            let chatsChanged = false;
+
+            for (const chat of chats) {
+                if (!Array.isArray(chat.messages)) continue;
+                const messages = chat.messages;
+                const removedIndexes = new Set();
+
+                for (let i = 0; i < messages.length; i++) {
+                    const message = messages[i];
+                    if (message?.sender !== 'user') continue;
+
+                    let hasAiResponse = false;
+                    let errorIndex = -1;
+                    for (let j = i + 1; j < messages.length && messages[j]?.sender !== 'user'; j++) {
+                        if (messages[j]?.sender === 'ai') {
+                            hasAiResponse = true;
+                            break;
+                        }
+                        if (messages[j]?.sender === 'error' && errorIndex === -1) {
+                            errorIndex = j;
+                        }
+                    }
+
+                    if (hasAiResponse) {
+                        if (Object.prototype.hasOwnProperty.call(message, 'pendingRequestId')) {
+                            delete message.pendingRequestId;
+                            chatsChanged = true;
+                        }
+                        continue;
+                    }
+
+                    removedIndexes.add(i);
+                    for (const attachment of Array.isArray(message.attachments) ? message.attachments : []) {
+                        if (attachment?.id) attachmentIdsToDelete.add(attachment.id);
+                    }
+
+                    if (typeof message.pendingRequestId === 'string') {
+                        for (let j = 0; j < messages.length; j++) {
+                            if (messages[j]?.sender === 'error' && messages[j].requestId === message.pendingRequestId) {
+                                removedIndexes.add(j);
+                            }
+                        }
+                    } else if (errorIndex !== -1) {
+                        removedIndexes.add(errorIndex);
+                    }
+
+                    const failedText = typeof message.text === 'string' ? message.text : '';
+                    const derivedTitle = failedText.length > 15
+                        ? failedText.substring(0, 15) + '...'
+                        : failedText;
+                    const hadEarlierConversation = messages.slice(0, i).some(previous =>
+                        previous?.sender === 'user' ||
+                        (previous?.sender === 'ai' && !findInitialWelcomeKey(previous, accountName))
+                    );
+                    if (
+                        !hadEarlierConversation &&
+                        failedText &&
+                        chat.title === derivedTitle
+                    ) {
+                        chat.title = '新しいチャット';
+                        chatsChanged = true;
+                    }
+                    chatsChanged = true;
+                }
+
+                for (let i = 0; i < messages.length; i++) {
+                    if (messages[i]?.sender === 'error' && typeof messages[i].requestId === 'string') {
+                        removedIndexes.add(i);
+                    }
+                }
+
+                if (removedIndexes.size > 0) {
+                    chat.messages = messages.filter((_, index) => !removedIndexes.has(index));
+                    chatsChanged = true;
+                }
+            }
+
+            if (chatsChanged) saveChats(accountName, chats);
+            for (const attachmentId of attachmentIdsToDelete) {
+                deleteChatAttachment(attachmentId).catch(error => {
+                    console.error('Unanswered message attachment cleanup failed:', error);
+                });
+            }
+        }
+
         function initApp() {
             const initialMode = getTalkMode();
             const initialProfile = getTalkProfile(initialMode);
@@ -5144,6 +6324,7 @@ if (!isCompleteGameHtml(cleanHtml)) {
 
             const accounts = getAccounts();
             const currentAccount = getCurrentAccount();
+            cleanupUnansweredChatMessages(currentAccount);
 
             accountSelect.innerHTML = '';
             if (accounts.length === 0) {
@@ -5296,7 +6477,9 @@ function sortWithPinnedFirst(items) {
         async function renderChatMessage(message, renderToken, transientAttachments = new Map(), chat = null, chats = null, accountName = '') {
             if (message.sender !== 'user') {
                 const messageDiv = addMessageElement(message.text || '', message.sender);
-                if (message.sender === 'ai' && chat && chats && accountName) {
+                const isInitialWelcome = chat?.messages?.[0] === message &&
+                    Boolean(findInitialWelcomeKey(message, accountName));
+                if (message.sender === 'ai' && chat && chats && accountName && !isInitialWelcome) {
                     messageDiv.appendChild(createAiActionBar(message, messageDiv, chat, accountName, chats));
                 }
                 return messageDiv;
@@ -5327,6 +6510,7 @@ function sortWithPinnedFirst(items) {
                     const image = document.createElement('img');
                     image.src = url;
                     image.alt = attachment.name || '添付画像';
+                    makeChatImagePreviewable(image);
                     messageDiv.appendChild(image);
                 } else if (type.startsWith('video/')) {
                     const video = document.createElement('video');
@@ -5352,7 +6536,10 @@ function sortWithPinnedFirst(items) {
                 const element = document.createElement(media.tagName);
                 element.src = media.dataUrl;
                 if (media.tagName === 'video') element.controls = true;
-                if (media.tagName === 'img') element.alt = media.name;
+                if (media.tagName === 'img') {
+                    element.alt = media.name;
+                    makeChatImagePreviewable(element);
+                }
                 messageDiv.appendChild(element);
             });
 
@@ -5399,6 +6586,79 @@ function sortWithPinnedFirst(items) {
                     ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
                 });
             }
+        }
+
+        const THINKING_ANIMATIONS = ['bounce', 'pendulum', 'pulse', 'wave', 'sway'];
+        const thinkingAnimationTimers = new WeakMap();
+
+        function stopThinkingAnimation(indicator) {
+            const timerId = thinkingAnimationTimers.get(indicator);
+            if (timerId !== undefined) {
+                clearInterval(timerId);
+                thinkingAnimationTimers.delete(indicator);
+            }
+        }
+
+        function createThinkingIndicator() {
+            const indicator = document.createElement('div');
+            const labelText = tIndex('thinkingStatus');
+            indicator.className = 'message ai thinking-indicator';
+            indicator.setAttribute('role', 'status');
+            indicator.setAttribute('aria-live', 'polite');
+            indicator.setAttribute('aria-atomic', 'true');
+            indicator.setAttribute('aria-label', labelText + '...');
+            indicator.dataset.animation = THINKING_ANIMATIONS[Math.floor(Math.random() * THINKING_ANIMATIONS.length)];
+
+            const content = document.createElement('span');
+            content.className = 'thinking-content';
+            content.setAttribute('aria-hidden', 'true');
+
+            const label = document.createElement('span');
+            label.className = 'thinking-label';
+            Array.from(labelText).forEach((character, index) => {
+                const characterElement = document.createElement('span');
+                characterElement.textContent = character;
+                characterElement.style.setProperty('--thinking-delay', `${index * 45}ms`);
+                label.appendChild(characterElement);
+            });
+            content.appendChild(label);
+
+            const dots = document.createElement('span');
+            dots.className = 'thinking-dots';
+            dots.setAttribute('aria-hidden', 'true');
+            for (let index = 0; index < 3; index++) {
+                const dot = document.createElement('span');
+                dot.textContent = '.';
+                dots.appendChild(dot);
+            }
+            content.appendChild(dots);
+            indicator.appendChild(content);
+            chatMessages.appendChild(indicator);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            const reducedMotion = window.matchMedia &&
+                window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (!reducedMotion) {
+                let animationIndex = THINKING_ANIMATIONS.indexOf(indicator.dataset.animation);
+                const timerId = window.setInterval(() => {
+                    if (!indicator.isConnected) {
+                        stopThinkingAnimation(indicator);
+                        return;
+                    }
+                    let nextIndex = Math.floor(Math.random() * (THINKING_ANIMATIONS.length - 1));
+                    if (nextIndex >= animationIndex) nextIndex++;
+                    animationIndex = nextIndex;
+                    indicator.dataset.animation = THINKING_ANIMATIONS[animationIndex];
+                }, 5000);
+                thinkingAnimationTimers.set(indicator, timerId);
+            }
+            return indicator;
+        }
+
+        function removeLoadingIndicator(indicator) {
+            if (!indicator) return;
+            stopThinkingAnimation(indicator);
+            indicator.remove();
         }
 
         function addMessageElement(content, sender) {
@@ -5449,7 +6709,7 @@ function sortWithPinnedFirst(items) {
             const newChat = {
                 id: 'chat_' + Date.now(),
                 title: '新しいチャット',
-                messages: [{ sender: 'ai', text: tIndex('newRoomWelcome') }]
+                messages: [{ sender: 'ai', welcomeKey: 'newRoomWelcome', text: tIndex('newRoomWelcome') }]
             };
             chats.unshift(newChat);
             saveChats(currentAccount, chats);
@@ -6066,10 +7326,9 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
 
     const hasVideoInBatch = currentFiles.some(isVideoFile);
     const loadingDiv = isCurrentConversation()
-        ? addMessageElement(
-            hasVideoInBatch ? '動画をアップロード中（処理に少し時間がかかる場合があります）...' : '考え中...',
-            'ai'
-        )
+        ? hasVideoInBatch
+            ? addMessageElement('動画をアップロード中（処理に少し時間がかかる場合があります）...', 'ai')
+            : createThinkingIndicator()
         : null;
 
     let timedOut = false;
@@ -6086,7 +7345,7 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
     if (externalSignal) {
         if (externalSignal.aborted) {
             clearTimeout(timeoutId);
-            loadingDiv?.remove();
+            removeLoadingIndicator(loadingDiv);
             return { aborted: true };
         }
         externalSignal.addEventListener('abort', onExternalAbort, { once: true });
@@ -6096,7 +7355,7 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
     for (const file of currentFiles) {
         if (externalSignal?.aborted || timedOut) {
             clearTimeout(timeoutId);
-            loadingDiv?.remove();
+            removeLoadingIndicator(loadingDiv);
             return timedOut ? { error: '応答がタイムアウトしました（120秒以内に返答がありませんでした）。' } : { aborted: true };
         }
         try {
@@ -6115,7 +7374,7 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
         } catch (err) {
             clearTimeout(timeoutId);
             if (externalSignal) externalSignal.removeEventListener('abort', onExternalAbort);
-            loadingDiv?.remove();
+            removeLoadingIndicator(loadingDiv);
             if (externalSignal?.aborted || err?.name === 'AbortError') {
                 return timedOut ? { error: '応答がタイムアウトしました（120秒以内に返答がありませんでした）。' } : { aborted: true };
             }
@@ -6137,6 +7396,7 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
     if (historyMessages) {
         for (const msg of historyMessages) {
             if (msg.sender === 'user') {
+                if (typeof msg.pendingRequestId === 'string') continue;
                 const text = getLegacyChatText(msg);
                 if (text) contentsHistory.push({ role: 'user', parts: [{ text }] });
             } else if (msg.sender === 'ai') {
@@ -6161,7 +7421,7 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
         const data = await response.json();
         clearTimeout(timeoutId);
         if (externalSignal) externalSignal.removeEventListener('abort', onExternalAbort);
-        loadingDiv?.remove();
+        removeLoadingIndicator(loadingDiv);
 
         if (!response.ok || data.error) {
             const errorDetail = typeof data.error === 'string' ? data.error : data.error && data.error.message;
@@ -6175,7 +7435,7 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
     } catch (err) {
         clearTimeout(timeoutId);
         if (externalSignal) externalSignal.removeEventListener('abort', onExternalAbort);
-        loadingDiv?.remove();
+        removeLoadingIndicator(loadingDiv);
         if (timedOut) {
             return { error: tIndex('responseTimeout') };
         }
@@ -6213,6 +7473,8 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
     let chat;
     let conversationRenderToken = -1;
     let historyMessages = [];
+    let userMessage = null;
+    const requestId = `req_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
     const storedAttachments = [];
     let attachmentPersisted = false;
 
@@ -6229,18 +7491,21 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
         );
         const isCurrentConversation = () =>
             isSelectedConversation() && conversationRenderToken === chatRenderToken;
-        historyMessages = chat ? chat.messages.slice() : [];
+        historyMessages = chat
+            ? chat.messages.filter(message => typeof message.pendingRequestId !== 'string')
+            : [];
 
         for (const file of currentFiles) {
             storedAttachments.push(await storeChatAttachment(file));
         }
-        const userMessage = {
+        userMessage = {
             sender: 'user',
             text: text,
             promptText: text || (currentFiles.length > 1
                 ? 'これらのファイルについて説明してください。'
                 : 'このファイルについて説明してください。'),
-            attachments: storedAttachments
+            attachments: storedAttachments,
+            pendingRequestId: requestId
         };
         const transientAttachments = new Map(
             storedAttachments.map((attachment, index) => [attachment.id, currentFiles[index]])
@@ -6280,15 +7545,16 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
         const result = await getGeminiResponse(text, currentFiles, historyMessages, controller.signal, isCurrentConversation);
         if (result.aborted) {
             const stopText = '回答の生成を停止しました。';
-            if (chat) chat.messages.push({ sender: 'error', text: stopText });
+            if (chat) chat.messages.push({ sender: 'error', text: stopText, requestId });
             if (isCurrentConversation()) addMessageElement(stopText, 'error');
         } else if (result.error) {
-            if (chat) chat.messages.push({ sender: 'error', text: result.error });
+            if (chat) chat.messages.push({ sender: 'error', text: result.error, requestId });
             if (isCurrentConversation()) addMessageElement(result.error, 'error');
         } else {
             const aiMsg = { sender: 'ai', text: result.text, feedback: null };
             if (chat) {
                 chat.messages.push(aiMsg);
+                delete userMessage.pendingRequestId;
                 if (isCurrentConversation()) {
                     const aiDiv = addMessageElement(aiMsg.text, 'ai');
                     aiDiv.appendChild(createAiActionBar(aiMsg, aiDiv, chat, currentAccount, chats));
@@ -6323,7 +7589,7 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
             isSelectedConversation() && conversationRenderToken === chatRenderToken;
         if (isCurrentConversation()) addMessageElement(errorText, 'error');
         if (chat) {
-            chat.messages.push({ sender: 'error', text: errorText });
+            chat.messages.push({ sender: 'error', text: errorText, requestId });
             try {
                 saveChats(currentAccount, chats);
             } catch (storageError) {
@@ -6649,6 +7915,20 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
         let activeAudioFrame = null;
         let activeAudioMessageHandler = null;
         let audioPlaybackToken = 0;
+        let audioStartTimeoutId = null;
+        const MUSIC_RUNTIME_ERROR_KEYS = {
+            AUDIO_CODE_FAILED: 'musicAudioCodeFailed',
+            AUDIO_API_UNAVAILABLE: 'musicAudioApiUnavailable',
+            AUDIO_START_FAILED: 'musicAudioStartFailed',
+            AUDIO_TIMER_LIMIT: 'musicAudioTimerLimit',
+            AUDIO_TIMER_CALLBACK_INVALID: 'musicAudioTimerCallbackInvalid'
+        };
+
+        function localizeMusicRuntimeError(message) {
+            const rawMessage = typeof message === 'string' ? message : '';
+            const key = MUSIC_RUNTIME_ERROR_KEYS[rawMessage];
+            return key ? tIndex(key) : (rawMessage || tIndex('musicAudioCodeFailed')).slice(0, 160);
+        }
 
         const MUSIC_SANDBOX_DOCUMENT = `<!doctype html>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; connect-src 'none';">
@@ -6656,14 +7936,43 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
 (() => {
     let audioContext = null;
     const intervalIds = new Set();
+    const timeoutIds = new Set();
+    const MAX_INTERVALS = 12;
+    const MAX_PENDING_TIMEOUTS = 64;
+    const nativeSetInterval = window.setInterval.bind(window);
+    const nativeClearInterval = window.clearInterval.bind(window);
+    const nativeSetTimeout = window.setTimeout.bind(window);
+    const nativeClearTimeout = window.clearTimeout.bind(window);
+    let hasReportedError = false;
     const stop = () => {
-        intervalIds.forEach(id => window.clearInterval(id));
+        intervalIds.forEach(id => nativeClearInterval(id));
         intervalIds.clear();
+        timeoutIds.forEach(id => nativeClearTimeout(id));
+        timeoutIds.clear();
         if (audioContext) {
             audioContext.close().catch(() => {});
             audioContext = null;
         }
     };
+    const reportError = (err) => {
+        if (hasReportedError) return;
+        hasReportedError = true;
+        stop();
+        let message = '';
+        try {
+            message = err instanceof Error ? err.message : String(err || 'AUDIO_CODE_FAILED');
+        } catch (_) {
+            message = 'AUDIO_CODE_FAILED';
+        }
+        parent.postMessage({
+            type: 'error',
+            message: message.slice(0, 240)
+        }, '*');
+    };
+    window.addEventListener('error', (e) => {
+        if (e) reportError(e.error || e.message || 'AUDIO_CODE_FAILED');
+    });
+    window.addEventListener('unhandledrejection', event => reportError(event.reason));
     window.addEventListener('message', async event => {
         if (event.source !== parent || !event.data) return;
         if (event.data.type === 'stop') {
@@ -6674,23 +7983,57 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
 
         try {
             const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-            if (!AudioContextClass) throw new Error('このブラウザーはWeb Audio APIに対応していません。');
+            if (!AudioContextClass) throw new Error('AUDIO_API_UNAVAILABLE');
             audioContext = new AudioContextClass();
             if (audioContext.state === 'suspended') await audioContext.resume();
-            if (audioContext.state !== 'running') throw new Error(tIndex('musicStartError'));
+            if (audioContext.state !== 'running') throw new Error('AUDIO_START_FAILED');
 
-            const trackedSetInterval = (fn, delay) => {
-                const id = window.setInterval(fn, delay);
+            const trackedSetInterval = (fn, delay, ...args) => {
+                if (typeof fn !== 'function') throw new Error('AUDIO_TIMER_CALLBACK_INVALID');
+                if (intervalIds.size >= MAX_INTERVALS) throw new Error('AUDIO_TIMER_LIMIT');
+                const id = nativeSetInterval(() => {
+                    try {
+                        fn.apply(window, args);
+                    } catch (cbErr) {
+                        reportError(cbErr);
+                    }
+                }, Math.min(60000, Math.max(16, Number(delay) || 0)));
                 intervalIds.add(id);
                 return id;
             };
-            new Function('ctx', 'setInterval', event.data.code)(audioContext, trackedSetInterval);
+            const trackedSetTimeout = (fn, delay, ...args) => {
+                if (typeof fn !== 'function') throw new Error('AUDIO_TIMER_CALLBACK_INVALID');
+                if (timeoutIds.size >= MAX_PENDING_TIMEOUTS) throw new Error('AUDIO_TIMER_LIMIT');
+                let id;
+                id = nativeSetTimeout(() => {
+                    timeoutIds.delete(id);
+                    try {
+                        fn.apply(window, args);
+                    } catch (callbackError) {
+                        reportError(callbackError);
+                    }
+                }, Math.min(60000, Math.max(16, Number(delay) || 0)));
+                timeoutIds.add(id);
+                return id;
+            };
+            window.setInterval = trackedSetInterval;
+            window.clearInterval = id => {
+                nativeClearInterval(id);
+                intervalIds.delete(id);
+            };
+            window.setTimeout = trackedSetTimeout;
+            window.clearTimeout = id => {
+                nativeClearTimeout(id);
+                timeoutIds.delete(id);
+            };
+            new Function('ctx', 'setInterval', 'setTimeout', event.data.code)(
+                audioContext,
+                trackedSetInterval,
+                trackedSetTimeout
+            );
             parent.postMessage({ type: 'started' }, '*');
         } catch (error) {
-            parent.postMessage({
-                type: 'error',
-                message: error instanceof Error ? error.message : tIndex('musicStartError')
-            }, '*');
+            reportError(error);
         }
     });
 })();
@@ -6698,6 +8041,10 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
 
         function stopCurrentSound() {
             audioPlaybackToken++;
+            if (audioStartTimeoutId !== null) {
+                clearTimeout(audioStartTimeoutId);
+                audioStartTimeoutId = null;
+            }
             if (activeAudioFrame) {
                 activeAudioFrame.contentWindow?.postMessage({ type: 'stop' }, '*');
                 activeAudioFrame.remove();
@@ -6725,20 +8072,31 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
             activeAudioMessageHandler = event => {
                 if (event.source !== frame.contentWindow || playbackToken !== audioPlaybackToken) return;
                 if (event.data?.type === 'started') {
+                    if (audioStartTimeoutId !== null) {
+                        clearTimeout(audioStartTimeoutId);
+                        audioStartTimeoutId = null;
+                    }
                     musicStatusText.textContent = tIndex('musicStatusPlaying');
                     musicStatusText.style.color = '#34d399';
                 } else if (event.data?.type === 'error') {
                     console.error('Sandboxed audio playback failed:', event.data.message);
                     stopCurrentSound();
-                    musicStatusText.textContent = tIndex('musicPlaybackError', String(event.data.message || '').slice(0, 160));
+                    musicStatusText.textContent = tIndex('musicPlaybackError', localizeMusicRuntimeError(event.data.message));
                     musicStatusText.style.color = '#f87171';
                 }
             };
             window.addEventListener('message', activeAudioMessageHandler);
+            musicStatusText.textContent = tIndex('musicStatusStarting');
+            musicStatusText.style.color = '#34d399';
+            audioStartTimeoutId = window.setTimeout(() => {
+                if (activeAudioFrame !== frame || playbackToken !== audioPlaybackToken) return;
+                console.warn('Sandboxed audio did not start before the watchdog timeout.');
+                stopCurrentSound();
+                musicStatusText.textContent = tIndex('musicRuntimeTimeout');
+                musicStatusText.style.color = '#f87171';
+            }, 10000);
             frame.addEventListener('load', () => {
                 if (activeAudioFrame !== frame || playbackToken !== audioPlaybackToken) return;
-                musicStatusText.textContent = tIndex('musicStatusStarting');
-                musicStatusText.style.color = '#34d399';
                 frame.contentWindow?.postMessage({ type: 'start', code: currentMusicCode }, '*');
             }, { once: true });
             frame.srcdoc = MUSIC_SANDBOX_DOCUMENT;
@@ -6990,7 +8348,7 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
                     if (type === 'game') {
                         currentGeneratedGameCode = item.code;
                         gameCodeView.value = item.code;
-                        gamePreviewFrame.srcdoc = item.code;
+                        loadGamePreview(item.code);
                         gameNameInput.value = item.gameName || '';
                         if (item.genre) gameGenre.value = item.genre;
                         if (item.style) gameStyle.value = item.style;
@@ -7266,6 +8624,7 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
                         title: '新しいチャット',
                         messages: [{
                             sender: 'ai',
+                            welcomeKey: 'onboardingWelcome',
                             text: tIndex('onboardingWelcome', greetingName)
                         }]
                     }];
@@ -7481,7 +8840,7 @@ function createAiActionBar(messageObj, messageDiv, chat, currentAccount, chats) 
                     chats = [{
                         id: 'chat_' + Date.now(),
                         title: '新しいチャット',
-                        messages: [{ sender: 'ai', text: tIndex('newRoomWelcome') }]
+                        messages: [{ sender: 'ai', welcomeKey: 'newRoomWelcome', text: tIndex('newRoomWelcome') }]
                     }];
                 }
                 saveChats(acc, chats);

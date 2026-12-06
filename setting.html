@@ -333,6 +333,8 @@ body.light-theme .meter-endpoint {
             <option value="es" data-desktop-label="🇪🇸 Español" data-mobile-label="Español">🇪🇸 Español</option>
             <option value="zh-CN" data-desktop-label="🇨🇳 简体中文" data-mobile-label="简体中文">🇨🇳 简体中文</option>
             <option value="zh-TW" data-desktop-label="🇹🇼 繁體中文" data-mobile-label="繁體中文">🇹🇼 繁體中文</option>
+            <option value="ko" data-desktop-label="🇰🇷 한국어" data-mobile-label="한국어">🇰🇷 한국어</option>
+            <option value="id" data-desktop-label="🇮🇩 Bahasa Indonesia" data-mobile-label="Indonesia">🇮🇩 Bahasa Indonesia</option>
         </select>
         <div class="mode-hint" id="language-mode-hint"></div>
     </div>
@@ -568,7 +570,7 @@ body.light-theme .meter-endpoint {
         });
 
         const LANG_STORAGE_KEY = 'astral_lang';
-const SUPPORTED_LANGS = ['ja', 'en', 'vi', 'es', 'zh-CN', 'zh-TW'];
+const SUPPORTED_LANGS = ['ja', 'en', 'vi', 'es', 'zh-CN', 'zh-TW', 'ko', 'id'];
         const languageSelect = document.getElementById('language-select');
         const compactLanguageMedia = window.matchMedia('(max-width: 820px), (pointer: coarse)');
 
@@ -598,6 +600,8 @@ function detectDeviceLang() {
         if (tag === 'zh-tw' || tag.startsWith('zh-tw-') || tag === 'zh-hant' || tag.startsWith('zh-hant-') || tag === 'zh-hk' || tag.startsWith('zh-hk-') || tag === 'zh-mo' || tag.startsWith('zh-mo-')) return 'zh-TW';
         if (tag === 'zh' || tag.startsWith('zh-')) return 'zh-CN';
         if (tag === 'es' || tag.startsWith('es-')) return 'es';
+        if (tag === 'ko' || tag.startsWith('ko-')) return 'ko';
+        if (tag === 'id' || tag.startsWith('id-')) return 'id';
         if (tag === 'vi' || tag.startsWith('vi-')) return 'vi';
         if (tag === 'en' || tag.startsWith('en-')) return 'en';
         if (tag === 'ja' || tag.startsWith('ja-')) return 'ja';
@@ -621,7 +625,7 @@ const SETTING_I18N = {
         backButton: '戻る',
         languageLabel: '🌐 表示言語',
         languageSelectAria: '表示言語',
-        languageHint: '画面の表示言語を切り替えます（日本語 / English / Tiếng Việt / Español / 简体中文 / 繁體中文）',
+        languageHint: '画面の表示言語を切り替えます（日本語 / English / Tiếng Việt / Español / 简体中文 / 繁體中文 / 한국어 / Bahasa Indonesia）',
         talkStyleLabel: '1. 対話（トーク）スタイルを選択',
         talkStyleSelectAria: '対話スタイル',
         themeGroupAria: 'テーマ選択',
@@ -678,7 +682,7 @@ const SETTING_I18N = {
         backButton: 'Back',
         languageLabel: '🌐 Display Language',
         languageSelectAria: 'Display language',
-        languageHint: 'Switch the UI language (Japanese / English / Vietnamese / Spanish / Simplified Chinese / Traditional Chinese)',
+        languageHint: 'Switch the UI language (Japanese / English / Vietnamese / Spanish / Simplified Chinese / Traditional Chinese / Korean / Indonesian)',
         talkStyleLabel: '1. Select conversation style',
         talkStyleSelectAria: 'Conversation style',
         themeGroupAria: 'Theme selection',
@@ -735,7 +739,7 @@ const SETTING_I18N = {
         backButton: 'Quay lại',
         languageLabel: '🌐 Ngôn ngữ hiển thị',
         languageSelectAria: 'Ngôn ngữ hiển thị',
-        languageHint: 'Đổi ngôn ngữ giao diện (Tiếng Nhật / Tiếng Anh / Tiếng Việt / Tiếng Tây Ban Nha / Tiếng Trung giản thể / Tiếng Trung phồn thể)',
+        languageHint: 'Đổi ngôn ngữ giao diện (Tiếng Nhật / Tiếng Anh / Tiếng Việt / Tiếng Tây Ban Nha / Tiếng Trung giản thể / Tiếng Trung phồn thể / Tiếng Hàn / Tiếng Indonesia)',
         talkStyleLabel: '1. Chọn phong cách trò chuyện',
         talkStyleSelectAria: 'Phong cách trò chuyện',
         themeGroupAria: 'Chọn giao diện',
@@ -795,7 +799,7 @@ Object.assign(SETTING_I18N, {
         backButton: 'Volver',
         languageLabel: '🌐 Idioma de visualización',
         languageSelectAria: 'Idioma de visualización',
-        languageHint: 'Cambia el idioma de la interfaz (日本語 / English / Tiếng Việt / Español / 简体中文 / 繁體中文)',
+        languageHint: 'Cambia el idioma de la interfaz (日本語 / English / Tiếng Việt / Español / 简体中文 / 繁體中文 / 한국어 / Bahasa Indonesia)',
         talkStyleLabel: '1. Elige el estilo de conversación',
         talkStyleSelectAria: 'Estilo de conversación',
         themeGroupAria: 'Selección del tema',
@@ -852,7 +856,7 @@ Object.assign(SETTING_I18N, {
         backButton: '返回',
         languageLabel: '🌐 显示语言',
         languageSelectAria: '显示语言',
-        languageHint: '切换界面语言（日本語 / English / Tiếng Việt / Español / 简体中文 / 繁體中文）',
+        languageHint: '切换界面语言（日本語 / English / Tiếng Việt / Español / 简体中文 / 繁體中文 / 한국어 / Bahasa Indonesia）',
         talkStyleLabel: '1. 选择对话风格',
         talkStyleSelectAria: '对话风格',
         themeGroupAria: '主题选择',
@@ -909,7 +913,7 @@ Object.assign(SETTING_I18N, {
         backButton: '返回',
         languageLabel: '🌐 顯示語言',
         languageSelectAria: '顯示語言',
-        languageHint: '切換介面語言（日本語 / English / Tiếng Việt / Español / 簡體中文 / 繁體中文）',
+        languageHint: '切換介面語言（日本語 / English / Tiếng Việt / Español / 簡體中文 / 繁體中文 / 한국어 / Bahasa Indonesia）',
         talkStyleLabel: '1. 選擇對話風格',
         talkStyleSelectAria: '對話風格',
         themeGroupAria: '主題選擇',
@@ -958,6 +962,120 @@ Object.assign(SETTING_I18N, {
         errorSavedStylesUnreadable: '無法讀取已儲存的對話風格。',
         errorSavedStylesInvalid: '已儲存的對話風格格式無效。',
         errorUnknown: '發生了非預期的錯誤。'
+    },
+    ko: {
+        htmlLang: 'ko',
+        documentTitle: '설정',
+        pageTitle: '🤖 AI Studio - 설정',
+        backButton: '뒤로',
+        languageLabel: '🌐 표시 언어',
+        languageSelectAria: '표시 언어',
+        languageHint: '화면 표시 언어를 변경합니다 (日本語 / English / Tiếng Việt / Español / 简体中文 / 繁體中文 / 한국어 / Bahasa Indonesia)',
+        talkStyleLabel: '1. 대화 스타일 선택',
+        talkStyleSelectAria: '대화 스타일',
+        themeGroupAria: '테마 선택',
+        paramSectionLabel: '4. Astral 응답 스타일 매개변수 (고급 설정)',
+        warmthLabel: '따뜻함',
+        tempoLabel: '속도와 활기',
+        detailLabel: '상세함과 구체성',
+        placeholderAssistant: '예: 당신은 유능한 어시스턴트입니다. 논리적이고 명확하며 체계적으로 답변해 주세요.',
+        placeholderChat: '예: 자연스럽고 친근하며 활기차게 대화해 주세요.',
+        defaultChatInstruction: '당신은 활기차고 친근한 대화 상대입니다. 지나치게 격식을 차리지 말고 자연스럽고 인간적인 말투로 간결하게 반응해 주세요.',
+        assistantModelLabel: '2. 어시스턴트 모델',
+        chatModelLabel: '2. 자유 대화 모델',
+        assistantInstructionLabel: '3. 어시스턴트의 성격 및 역할 (시스템 지침)',
+        chatInstructionLabel: '3. 자유 대화의 성격 및 말투 (시스템 지침)',
+        readOnlyModelLabel: style => `2. ${style} 모델 (읽기 전용)`,
+        readOnlyInstructionLabel: style => `3. ${style} 지침 (읽기 전용)`,
+        readOnlyHint: '이 대화 스타일은 여기서 수정할 수 없습니다.',
+        styleAssistantLabel: '🧠 어시스턴트',
+        styleAssistantShort: '🧠 어시스턴트',
+        styleAssistantHint: '조사, 업무, 코딩 질문용 (명확하고 체계적인 답변)',
+        styleChatLabel: '💬 자유 대화',
+        styleChatShort: '💬 대화',
+        styleChatHint: '일상 대화와 기분 전환용 (가벼운 모델, 자연스러운 응답)',
+        styleCreativeLabel: '🎮 창작 파트너',
+        styleCreativeShort: '🎮 창작',
+        styleCreativeHint: '게임, 프로젝트, 브레인스토밍용 (아이디어를 확장하고 정리)',
+        styleCreativeInstruction: '당신은 게임 개발과 창작 활동의 아이디어 구상 및 구성을 돕는 창작 파트너입니다. 흥미로운 제안을 하고 실제로 구현하기 쉬운 방식으로 정리해 주세요.',
+        styleConciseLabel: '⚡ 핵심 요약',
+        styleConciseShort: '⚡ 간결하게',
+        styleConciseHint: '핵심을 먼저 간결하게 알고 싶을 때 적합',
+        styleConciseInstruction: '당신은 결론을 먼저 말하는 간결한 어시스턴트입니다. 불필요한 서론은 생략하고 짧은 문장이나 글머리 기호로 명확하게 답변해 주세요.',
+        themeLabel: '테마',
+        themeSystem: '🖥️ 시스템',
+        themeLight: '☀️ 라이트',
+        themeDark: '🌙 다크',
+        themeHintLight: '항상 밝은 라이트 테마를 사용합니다.',
+        themeHintDark: '항상 어두운 다크 테마를 사용합니다.',
+        themeHintSystem: eff => `기기의 테마 설정을 자동으로 따릅니다 (현재: ${eff === 'dark' ? '다크' : '라이트'}).`,
+        saveBtn: '설정 저장',
+        savedAssistant: '어시스턴트 설정을 저장했습니다!',
+        savedChat: '자유 대화 설정을 저장했습니다!',
+        savedGeneric: '설정을 저장했습니다!',
+        levelLow: '낮음',
+        levelMid: '보통',
+        levelHigh: '높음',
+        errorSavedStylesUnreadable: '저장된 대화 스타일을 읽을 수 없습니다.',
+        errorSavedStylesInvalid: '저장된 대화 스타일의 형식이 올바르지 않습니다.',
+        errorUnknown: '예기치 않은 오류가 발생했습니다.'
+    },
+    id: {
+        htmlLang: 'id',
+        documentTitle: 'Pengaturan',
+        pageTitle: '🤖 AI Studio - Pengaturan',
+        backButton: 'Kembali',
+        languageLabel: '🌐 Bahasa Tampilan',
+        languageSelectAria: 'Bahasa tampilan',
+        languageHint: 'Ubah bahasa tampilan (日本語 / English / Tiếng Việt / Español / 简体中文 / 繁體中文 / 한국어 / Bahasa Indonesia)',
+        talkStyleLabel: '1. Pilih gaya obrolan',
+        talkStyleSelectAria: 'Gaya obrolan',
+        themeGroupAria: 'Pilihan tema',
+        paramSectionLabel: '4. Parameter gaya respons Astral (pengaturan lanjutan)',
+        warmthLabel: 'Kehangatan',
+        tempoLabel: 'Tempo & Energi',
+        detailLabel: 'Detail & Kekhususan',
+        placeholderAssistant: 'Contoh: Anda adalah asisten yang andal. Berikan jawaban yang logis, jelas, dan terstruktur.',
+        placeholderChat: 'Contoh: Mengobrollah secara alami, ramah, dan bersemangat.',
+        defaultChatInstruction: 'Anda adalah teman mengobrol yang ramah dan bersemangat. Berbicaralah dengan alami dan tidak terlalu formal, serta berikan respons singkat dan terasa manusiawi.',
+        assistantModelLabel: '2. Model asisten',
+        chatModelLabel: '2. Model obrolan santai',
+        assistantInstructionLabel: '3. Kepribadian dan peran asisten (instruksi sistem)',
+        chatInstructionLabel: '3. Kepribadian dan gaya obrolan (instruksi sistem)',
+        readOnlyModelLabel: style => `2. Model ${style} (hanya baca)`,
+        readOnlyInstructionLabel: style => `3. Instruksi ${style} (hanya baca)`,
+        readOnlyHint: 'Gaya obrolan ini tidak dapat diedit di sini.',
+        styleAssistantLabel: '🧠 Asisten',
+        styleAssistantShort: '🧠 Asisten',
+        styleAssistantHint: 'Untuk riset, pekerjaan, dan pertanyaan pemrograman (jawaban jelas dan terstruktur)',
+        styleChatLabel: '💬 Obrolan Santai',
+        styleChatShort: '💬 Obrolan',
+        styleChatHint: 'Untuk obrolan sehari-hari dan bersantai (model ringan, respons alami)',
+        styleCreativeLabel: '🎮 Rekan Kreatif',
+        styleCreativeShort: '🎮 Kreatif',
+        styleCreativeHint: 'Untuk game, proyek, dan curah gagasan (kembangkan dan susun ide)',
+        styleCreativeInstruction: 'Anda adalah rekan kreatif yang membantu mengembangkan dan menyusun ide untuk pembuatan game serta karya kreatif lainnya. Berikan saran menarik dan susun agar mudah diterapkan.',
+        styleConciseLabel: '⚡ Ringkasan Cepat',
+        styleConciseShort: '⚡ Singkat',
+        styleConciseHint: 'Untuk jawaban singkat dengan inti disampaikan terlebih dahulu',
+        styleConciseInstruction: 'Anda adalah asisten ringkas yang mengutamakan kesimpulan. Lewati pengantar yang tidak perlu dan jawab dengan jelas menggunakan kalimat pendek atau poin-poin.',
+        themeLabel: 'Tema',
+        themeSystem: '🖥️ Sistem',
+        themeLight: '☀️ Terang',
+        themeDark: '🌙 Gelap',
+        themeHintLight: 'Selalu gunakan tema terang.',
+        themeHintDark: 'Selalu gunakan tema gelap.',
+        themeHintSystem: eff => `Ikuti tema perangkat secara otomatis (saat ini: ${eff === 'dark' ? 'Gelap' : 'Terang'}).`,
+        saveBtn: 'Simpan Pengaturan',
+        savedAssistant: 'Pengaturan asisten berhasil disimpan!',
+        savedChat: 'Pengaturan obrolan santai berhasil disimpan!',
+        savedGeneric: 'Pengaturan berhasil disimpan!',
+        levelLow: 'Rendah',
+        levelMid: 'Sedang',
+        levelHigh: 'Tinggi',
+        errorSavedStylesUnreadable: 'Gaya obrolan tersimpan tidak dapat dibaca.',
+        errorSavedStylesInvalid: 'Format gaya obrolan tersimpan tidak valid.',
+        errorUnknown: 'Terjadi kesalahan yang tidak terduga.'
     }
 });
 
